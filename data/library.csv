@@ -1,0 +1,1001 @@
+name,source,path,duration,family,pitch_hz,pitch_midi,note,brightness_hz,rms,tags
+synth_0000,synthetic,data/synthetic/synth_0000.wav,1.0,synthetic,70.88,37.39,C♯2,139.3,0.3919,low dark long loud triangle fm resonant plucky
+synth_0001,synthetic,data/synthetic/synth_0001.wav,1.0,synthetic,574.51,73.62,D5,642.4,0.1542,low dark long loud saw fm plucky
+synth_0002,synthetic,data/synthetic/synth_0002.wav,1.0,synthetic,346.39,64.86,F4,2319.7,0.35,mid bright long loud triangle fm resonant
+synth_0003,synthetic,data/synthetic/synth_0003.wav,1.0,synthetic,414.8,67.98,G♯4,1533.2,0.4273,mid warm long loud triangle fm
+synth_0004,synthetic,data/synthetic/synth_0004.wav,1.0,synthetic,204.31,55.72,G♯3,497.0,0.4766,low dark long loud sine fm resonant
+synth_0005,synthetic,data/synthetic/synth_0005.wav,1.0,synthetic,527.33,72.13,C5,4298.7,0.2725,mid bright long loud square fm plucky
+synth_0006,synthetic,data/synthetic/synth_0006.wav,1.0,synthetic,259.18,59.84,C4,510.2,0.2089,mid dark long loud saw
+synth_0007,synthetic,data/synthetic/synth_0007.wav,1.0,synthetic,183.88,53.9,F♯3,881.6,0.4267,low warm long loud triangle fm plucky
+synth_0008,synthetic,data/synthetic/synth_0008.wav,1.0,synthetic,154.99,50.94,D♯3,221.7,0.1297,low dark long loud saw fm resonant
+synth_0009,synthetic,data/synthetic/synth_0009.wav,1.0,synthetic,282.28,61.32,C♯4,1178.9,0.3871,low warm long loud saw
+synth_0010,synthetic,data/synthetic/synth_0010.wav,1.0,synthetic,391.03,66.96,G4,3585.1,0.0838,low bright long loud saw fm resonant
+synth_0011,synthetic,data/synthetic/synth_0011.wav,1.0,synthetic,264.15,60.17,C4,1947.4,0.3742,low warm long loud triangle fm resonant
+synth_0012,synthetic,data/synthetic/synth_0012.wav,1.0,synthetic,69.95,37.16,C♯2,519.3,0.313,low dark long loud saw plucky
+synth_0013,synthetic,data/synthetic/synth_0013.wav,1.0,synthetic,587.32,74.0,D5,663.2,0.3628,high dark long loud saw resonant
+synth_0014,synthetic,data/synthetic/synth_0014.wav,1.0,synthetic,77.65,38.97,D♯2,993.3,0.4931,noisy warm long loud saw fm
+synth_0015,synthetic,data/synthetic/synth_0015.wav,1.0,synthetic,193.44,54.77,G3,356.8,0.3695,mid dark long loud square fm
+synth_0016,synthetic,data/synthetic/synth_0016.wav,1.0,synthetic,680.27,76.54,F5,426.7,0.3632,mid dark long loud saw fm plucky
+synth_0017,synthetic,data/synthetic/synth_0017.wav,1.0,synthetic,176.2,53.16,F3,2792.1,0.0957,mid bright long loud sine fm resonant plucky
+synth_0018,synthetic,data/synthetic/synth_0018.wav,1.0,synthetic,76.95,38.81,D♯2,371.4,0.3459,low dark long loud square fm
+synth_0019,synthetic,data/synthetic/synth_0019.wav,1.0,synthetic,402.36,67.45,G4,1598.9,0.2026,mid warm long loud sine fm resonant
+synth_0020,synthetic,data/synthetic/synth_0020.wav,1.0,synthetic,188.55,54.33,F♯3,4013.2,0.1662,mid bright long loud square fm resonant
+synth_0021,synthetic,data/synthetic/synth_0021.wav,1.0,synthetic,421.69,68.26,G♯4,594.0,0.2246,mid dark long loud triangle fm plucky
+synth_0022,synthetic,data/synthetic/synth_0022.wav,1.0,synthetic,188.15,54.29,F♯3,576.3,0.3485,mid dark long loud triangle fm resonant
+synth_0023,synthetic,data/synthetic/synth_0023.wav,1.0,synthetic,418.73,68.14,G♯4,884.8,0.4677,mid warm long loud sine fm pad
+synth_0024,synthetic,data/synthetic/synth_0024.wav,1.0,synthetic,70.02,37.18,C♯2,311.7,0.3179,low dark long loud triangle
+synth_0025,synthetic,data/synthetic/synth_0025.wav,1.0,synthetic,533.78,72.35,C5,850.9,0.1558,high warm long loud triangle fm
+synth_0026,synthetic,data/synthetic/synth_0026.wav,1.0,synthetic,505.95,71.42,B4,846.7,0.1991,low warm long loud triangle fm
+synth_0027,synthetic,data/synthetic/synth_0027.wav,1.0,synthetic,154.24,50.85,D♯3,4091.6,0.2864,mid bright long loud square fm plucky
+synth_0028,synthetic,data/synthetic/synth_0028.wav,1.0,synthetic,194.59,54.88,G3,363.7,0.3273,mid dark long loud square fm resonant
+synth_0029,synthetic,data/synthetic/synth_0029.wav,1.0,synthetic,130.32,47.93,C3,733.8,0.3852,low dark long loud triangle fm
+synth_0030,synthetic,data/synthetic/synth_0030.wav,1.0,synthetic,241.25,58.6,B3,934.6,0.2448,mid warm long loud saw fm resonant
+synth_0031,synthetic,data/synthetic/synth_0031.wav,1.0,synthetic,156.37,51.09,D♯3,215.9,0.3938,mid dark long loud triangle fm resonant
+synth_0032,synthetic,data/synthetic/synth_0032.wav,1.0,synthetic,395.95,67.17,G4,2484.7,0.2206,mid bright long loud square fm
+synth_0033,synthetic,data/synthetic/synth_0033.wav,1.0,synthetic,334.01,64.23,E4,1245.8,0.2605,low warm long loud saw fm pad
+synth_0034,synthetic,data/synthetic/synth_0034.wav,1.0,synthetic,822.89,79.84,G♯5,2359.5,0.1045,mid bright long loud saw fm plucky
+synth_0035,synthetic,data/synthetic/synth_0035.wav,1.0,synthetic,98.04,43.01,G2,284.8,0.3119,low dark long loud saw fm
+synth_0036,synthetic,data/synthetic/synth_0036.wav,1.0,synthetic,215.95,56.68,A3,303.2,0.4202,mid dark long loud triangle fm plucky
+synth_0037,synthetic,data/synthetic/synth_0037.wav,1.0,synthetic,898.3,81.36,A5,598.9,0.1725,low dark long loud saw
+synth_0038,synthetic,data/synthetic/synth_0038.wav,1.0,synthetic,78.41,39.14,D♯2,2425.3,0.1443,low bright long loud saw fm resonant
+synth_0039,synthetic,data/synthetic/synth_0039.wav,1.0,synthetic,375.54,66.26,F♯4,542.3,0.1053,mid dark long loud square
+synth_0040,synthetic,data/synthetic/synth_0040.wav,1.0,synthetic,379.28,66.43,F♯4,2133.2,0.2528,mid bright long loud sine fm resonant plucky
+synth_0041,synthetic,data/synthetic/synth_0041.wav,1.0,synthetic,240.44,58.54,B3,938.8,0.4924,mid warm long loud square fm plucky
+synth_0042,synthetic,data/synthetic/synth_0042.wav,1.0,synthetic,189.1,54.38,F♯3,766.6,0.2234,low dark long loud saw fm plucky
+synth_0043,synthetic,data/synthetic/synth_0043.wav,1.0,synthetic,929.58,81.95,A♯5,527.5,0.4178,mid dark long loud sine fm pad
+synth_0044,synthetic,data/synthetic/synth_0044.wav,1.0,synthetic,341.85,64.63,F4,159.2,0.0913,low dark long loud sine
+synth_0045,synthetic,data/synthetic/synth_0045.wav,1.0,synthetic,156.25,51.08,D♯3,1127.0,0.1767,low warm long loud saw fm plucky
+synth_0046,synthetic,data/synthetic/synth_0046.wav,1.0,synthetic,413.41,67.92,G♯4,1102.1,0.2012,low warm long loud saw fm
+synth_0047,synthetic,data/synthetic/synth_0047.wav,1.0,synthetic,67.88,36.64,C♯2,2619.4,0.1155,low bright long loud saw fm resonant
+synth_0048,synthetic,data/synthetic/synth_0048.wav,1.0,synthetic,309.4,62.9,D♯4,603.4,0.1994,mid dark long loud triangle fm plucky
+synth_0049,synthetic,data/synthetic/synth_0049.wav,1.0,synthetic,80.01,39.49,D♯2,169.1,0.4612,low dark long loud saw resonant
+synth_0050,synthetic,data/synthetic/synth_0050.wav,1.0,synthetic,210.94,56.27,G♯3,331.6,0.3948,mid dark long loud square fm
+synth_0051,synthetic,data/synthetic/synth_0051.wav,1.0,synthetic,421.04,68.24,G♯4,429.8,0.1605,mid dark long loud saw fm resonant
+synth_0052,synthetic,data/synthetic/synth_0052.wav,1.0,synthetic,99.09,43.19,G2,902.9,0.3111,low warm long loud sine fm
+synth_0053,synthetic,data/synthetic/synth_0053.wav,1.0,synthetic,156.98,51.16,D♯3,425.6,0.1583,mid dark long loud triangle plucky
+synth_0054,synthetic,data/synthetic/synth_0054.wav,1.0,synthetic,169.87,52.52,F3,246.3,0.4961,mid dark long loud saw pad
+synth_0055,synthetic,data/synthetic/synth_0055.wav,1.0,synthetic,412.76,67.89,G♯4,2456.1,0.4683,mid bright long loud sine fm
+synth_0056,synthetic,data/synthetic/synth_0056.wav,1.0,synthetic,490.6,70.88,B4,1098.3,0.3054,mid warm long loud sine resonant plucky
+synth_0057,synthetic,data/synthetic/synth_0057.wav,1.0,synthetic,331.24,64.08,E4,866.5,0.2469,low warm long loud triangle fm plucky
+synth_0058,synthetic,data/synthetic/synth_0058.wav,1.0,synthetic,463.61,69.9,A♯4,2362.4,0.1861,low bright long loud square resonant
+synth_0059,synthetic,data/synthetic/synth_0059.wav,1.0,synthetic,248.81,59.13,B3,959.3,0.1283,mid warm long loud saw fm
+synth_0060,synthetic,data/synthetic/synth_0060.wav,1.0,synthetic,109.14,44.86,A2,948.2,0.464,low warm long loud saw fm plucky
+synth_0061,synthetic,data/synthetic/synth_0061.wav,1.0,synthetic,344.43,64.76,F4,649.7,0.4379,low dark long loud triangle fm
+synth_0062,synthetic,data/synthetic/synth_0062.wav,1.0,synthetic,580.42,73.79,D5,270.7,0.1686,low dark long loud triangle plucky
+synth_0063,synthetic,data/synthetic/synth_0063.wav,1.0,synthetic,356.0,65.33,F4,4394.2,0.1656,mid bright long loud square fm resonant plucky
+synth_0064,synthetic,data/synthetic/synth_0064.wav,1.0,synthetic,136.81,48.78,C♯3,266.4,0.4271,low dark long loud sine fm
+synth_0065,synthetic,data/synthetic/synth_0065.wav,1.0,synthetic,187.69,54.25,F♯3,349.2,0.1278,mid dark long loud saw fm plucky
+synth_0066,synthetic,data/synthetic/synth_0066.wav,1.0,synthetic,152.21,50.62,D♯3,1210.8,0.3222,low warm long loud square fm pad
+synth_0067,synthetic,data/synthetic/synth_0067.wav,1.0,synthetic,618.61,74.9,D♯5,1840.6,0.3135,low warm long loud saw fm resonant plucky
+synth_0068,synthetic,data/synthetic/synth_0068.wav,1.0,synthetic,71.01,37.42,C♯2,786.7,0.2988,low dark long loud square fm resonant plucky
+synth_0069,synthetic,data/synthetic/synth_0069.wav,1.0,synthetic,70.43,37.28,C♯2,318.9,0.2759,low dark long loud saw fm resonant
+synth_0070,synthetic,data/synthetic/synth_0070.wav,1.0,synthetic,409.12,67.74,G♯4,179.7,0.4229,low dark long loud square fm pad
+synth_0071,synthetic,data/synthetic/synth_0071.wav,1.0,synthetic,94.58,42.38,F♯2,1551.6,0.2822,low warm long loud triangle fm plucky
+synth_0072,synthetic,data/synthetic/synth_0072.wav,1.0,synthetic,246.36,58.96,B3,3689.0,0.1601,low bright long loud triangle fm plucky
+synth_0073,synthetic,data/synthetic/synth_0073.wav,1.0,synthetic,128.66,47.71,C3,402.2,0.1591,low dark long loud saw fm plucky
+synth_0074,synthetic,data/synthetic/synth_0074.wav,1.0,synthetic,253.3,59.44,B3,716.2,0.2227,mid dark long loud saw resonant pad
+synth_0075,synthetic,data/synthetic/synth_0075.wav,1.0,synthetic,95.87,42.62,G2,453.9,0.1377,low dark long loud sine plucky
+synth_0076,synthetic,data/synthetic/synth_0076.wav,1.0,synthetic,542.61,72.63,C♯5,1617.1,0.2579,high warm long loud triangle pad
+synth_0077,synthetic,data/synthetic/synth_0077.wav,1.0,synthetic,467.86,70.06,A♯4,858.8,0.1045,low warm long loud triangle resonant plucky
+synth_0078,synthetic,data/synthetic/synth_0078.wav,1.0,synthetic,333.26,64.19,E4,713.4,0.255,mid dark long loud saw pad
+synth_0079,synthetic,data/synthetic/synth_0079.wav,1.0,synthetic,328.7,63.95,E4,220.9,0.4399,low dark long loud sine fm resonant pad
+synth_0080,synthetic,data/synthetic/synth_0080.wav,1.0,synthetic,72.76,37.84,D2,1109.1,0.4329,mid warm long loud saw fm plucky
+synth_0081,synthetic,data/synthetic/synth_0081.wav,1.0,synthetic,142.7,49.51,D3,737.5,0.5921,low dark long loud sine plucky
+synth_0082,synthetic,data/synthetic/synth_0082.wav,1.0,synthetic,229.03,57.7,A♯3,2151.3,0.4196,low bright long loud triangle fm
+synth_0083,synthetic,data/synthetic/synth_0083.wav,1.0,synthetic,128.88,47.74,C3,536.5,0.4418,mid dark long loud triangle fm plucky
+synth_0084,synthetic,data/synthetic/synth_0084.wav,1.0,synthetic,470.46,70.16,A♯4,760.6,0.1267,low dark long loud saw fm plucky
+synth_0085,synthetic,data/synthetic/synth_0085.wav,1.0,synthetic,109.85,44.98,A2,835.4,0.2813,low warm long loud square fm
+synth_0086,synthetic,data/synthetic/synth_0086.wav,1.0,synthetic,409.44,67.75,G♯4,3279.4,0.1969,low bright long loud square fm resonant plucky
+synth_0087,synthetic,data/synthetic/synth_0087.wav,1.0,synthetic,917.71,81.73,A♯5,414.4,0.4821,high dark long loud triangle fm resonant plucky
+synth_0088,synthetic,data/synthetic/synth_0088.wav,1.0,synthetic,78.39,39.14,D♯2,1226.4,0.3975,low warm long loud square fm resonant plucky
+synth_0089,synthetic,data/synthetic/synth_0089.wav,1.0,synthetic,987.59,83.0,B5,906.6,0.2065,mid warm long loud saw fm
+synth_0090,synthetic,data/synthetic/synth_0090.wav,1.0,synthetic,105.6,44.29,G♯2,402.1,0.2797,low dark long loud sine fm
+synth_0091,synthetic,data/synthetic/synth_0091.wav,1.0,synthetic,422.18,68.28,G♯4,739.4,0.3438,low dark long loud triangle fm resonant plucky
+synth_0092,synthetic,data/synthetic/synth_0092.wav,1.0,synthetic,374.85,66.23,F♯4,593.0,0.0736,noisy dark long loud saw fm
+synth_0093,synthetic,data/synthetic/synth_0093.wav,1.0,synthetic,535.98,72.42,C5,640.6,0.198,mid dark long loud triangle pad
+synth_0094,synthetic,data/synthetic/synth_0094.wav,1.0,synthetic,158.43,51.32,D♯3,264.7,0.3275,low dark long loud square fm resonant pad
+synth_0095,synthetic,data/synthetic/synth_0095.wav,1.0,synthetic,71.31,37.5,C♯2,729.5,0.2282,low dark long loud triangle fm pad
+synth_0096,synthetic,data/synthetic/synth_0096.wav,1.0,synthetic,710.49,77.3,F5,746.5,0.2582,low dark long loud triangle
+synth_0097,synthetic,data/synthetic/synth_0097.wav,1.0,synthetic,373.28,66.15,F♯4,3457.2,0.2446,low bright long loud triangle fm resonant
+synth_0098,synthetic,data/synthetic/synth_0098.wav,1.0,synthetic,807.45,79.51,G♯5,981.3,0.2395,high warm long loud square fm
+synth_0099,synthetic,data/synthetic/synth_0099.wav,1.0,synthetic,259.82,59.88,C4,1077.1,0.3188,mid warm long loud triangle resonant plucky
+synth_0100,synthetic,data/synthetic/synth_0100.wav,1.0,synthetic,146.76,49.99,D3,405.1,0.182,low dark long loud square fm
+synth_0101,synthetic,data/synthetic/synth_0101.wav,1.0,synthetic,332.43,64.15,E4,4155.9,0.4668,mid bright long loud triangle fm
+synth_0102,synthetic,data/synthetic/synth_0102.wav,1.0,synthetic,131.56,48.1,C3,647.6,0.2846,low dark long loud saw fm plucky
+synth_0103,synthetic,data/synthetic/synth_0103.wav,1.0,synthetic,77.74,38.99,D♯2,1082.7,0.1513,low warm long loud saw
+synth_0104,synthetic,data/synthetic/synth_0104.wav,1.0,synthetic,213.87,56.51,A3,302.8,0.2186,mid dark long loud square plucky
+synth_0105,synthetic,data/synthetic/synth_0105.wav,1.0,synthetic,385.3,66.7,G4,546.5,0.3178,mid dark long loud saw fm
+synth_0106,synthetic,data/synthetic/synth_0106.wav,1.0,synthetic,915.0,81.68,A♯5,1232.6,0.401,low warm long loud triangle fm resonant pad
+synth_0107,synthetic,data/synthetic/synth_0107.wav,1.0,synthetic,538.85,72.51,C♯5,1215.6,0.1989,high warm long loud triangle fm
+synth_0108,synthetic,data/synthetic/synth_0108.wav,1.0,synthetic,312.04,63.05,D♯4,1758.1,0.1741,mid warm long loud saw fm plucky
+synth_0109,synthetic,data/synthetic/synth_0109.wav,1.0,synthetic,793.49,79.21,G5,361.3,0.3975,mid dark long loud square fm pad
+synth_0110,synthetic,data/synthetic/synth_0110.wav,1.0,synthetic,314.75,63.2,D♯4,2037.3,0.2121,low bright long loud triangle fm resonant
+synth_0111,synthetic,data/synthetic/synth_0111.wav,1.0,synthetic,501.63,71.27,B4,3336.8,0.3417,mid bright long loud square resonant
+synth_0112,synthetic,data/synthetic/synth_0112.wav,1.0,synthetic,171.13,52.65,F3,344.5,0.4218,mid dark long loud sine fm plucky
+synth_0113,synthetic,data/synthetic/synth_0113.wav,1.0,synthetic,258.86,59.82,C4,572.0,0.2939,mid dark long loud triangle fm pad
+synth_0114,synthetic,data/synthetic/synth_0114.wav,1.0,synthetic,624.0,75.05,D♯5,994.3,0.4893,high warm long loud square
+synth_0115,synthetic,data/synthetic/synth_0115.wav,1.0,synthetic,173.96,52.94,F3,1499.3,0.3278,mid warm long loud sine fm pad
+synth_0116,synthetic,data/synthetic/synth_0116.wav,1.0,synthetic,143.3,49.58,D3,608.4,0.0896,low dark long loud saw fm resonant
+synth_0117,synthetic,data/synthetic/synth_0117.wav,1.0,synthetic,258.41,59.79,C4,1355.1,0.3711,mid warm long loud triangle fm plucky
+synth_0118,synthetic,data/synthetic/synth_0118.wav,1.0,synthetic,822.27,79.83,G♯5,328.8,0.3452,mid dark long loud triangle plucky
+synth_0119,synthetic,data/synthetic/synth_0119.wav,1.0,synthetic,65.82,36.11,C2,433.8,0.2316,low dark long loud saw fm plucky
+synth_0120,synthetic,data/synthetic/synth_0120.wav,1.0,synthetic,218.69,56.9,A3,2136.3,0.2766,low bright long loud saw fm resonant pad
+synth_0121,synthetic,data/synthetic/synth_0121.wav,1.0,synthetic,138.67,49.01,C♯3,1681.8,0.3216,low warm long loud sine fm
+synth_0122,synthetic,data/synthetic/synth_0122.wav,1.0,synthetic,137.92,48.92,C♯3,594.8,0.2427,low dark long loud triangle fm
+synth_0123,synthetic,data/synthetic/synth_0123.wav,1.0,synthetic,326.54,63.84,E4,418.7,0.1811,low dark long loud triangle fm resonant
+synth_0124,synthetic,data/synthetic/synth_0124.wav,1.0,synthetic,560.55,73.19,C♯5,685.4,0.4535,high dark long loud saw
+synth_0125,synthetic,data/synthetic/synth_0125.wav,1.0,synthetic,146.83,50.0,D3,466.9,0.4322,mid dark long loud square pad
+synth_0126,synthetic,data/synthetic/synth_0126.wav,1.0,synthetic,132.91,48.27,C3,1450.8,0.1809,mid warm long loud triangle fm plucky
+synth_0127,synthetic,data/synthetic/synth_0127.wav,1.0,synthetic,217.47,56.8,A3,376.9,0.2952,mid dark long loud saw fm resonant pad
+synth_0128,synthetic,data/synthetic/synth_0128.wav,1.0,synthetic,99.18,43.21,G2,556.3,0.2735,low dark long loud square fm plucky
+synth_0129,synthetic,data/synthetic/synth_0129.wav,1.0,synthetic,436.31,68.85,A4,3059.7,0.1809,low bright long loud square fm plucky
+synth_0130,synthetic,data/synthetic/synth_0130.wav,1.0,synthetic,126.2,47.38,B2,474.3,0.3885,low dark long loud square fm plucky
+synth_0131,synthetic,data/synthetic/synth_0131.wav,1.0,synthetic,153.17,50.73,D♯3,1912.4,0.1908,mid warm long loud saw fm
+synth_0132,synthetic,data/synthetic/synth_0132.wav,1.0,synthetic,403.16,67.49,G4,538.4,0.3037,mid dark long loud triangle fm
+synth_0133,synthetic,data/synthetic/synth_0133.wav,1.0,synthetic,80.67,39.63,E2,353.8,0.0554,mid dark long loud triangle fm plucky
+synth_0134,synthetic,data/synthetic/synth_0134.wav,1.0,synthetic,236.13,58.23,A♯3,1732.0,0.0812,mid warm long loud triangle fm resonant plucky
+synth_0135,synthetic,data/synthetic/synth_0135.wav,1.0,synthetic,190.11,54.47,F♯3,941.3,0.5345,mid warm long loud sine fm plucky
+synth_0136,synthetic,data/synthetic/synth_0136.wav,1.0,synthetic,148.46,50.19,D3,1215.0,0.2876,low warm long loud saw fm pad
+synth_0137,synthetic,data/synthetic/synth_0137.wav,1.0,synthetic,125.35,47.26,B2,1074.0,0.1689,low warm long loud square fm resonant
+synth_0138,synthetic,data/synthetic/synth_0138.wav,1.0,synthetic,76.21,38.65,D♯2,292.5,0.3071,low dark long loud saw pad
+synth_0139,synthetic,data/synthetic/synth_0139.wav,1.0,synthetic,288.26,61.68,D4,440.9,0.2031,mid dark long loud saw fm
+synth_0140,synthetic,data/synthetic/synth_0140.wav,1.0,synthetic,114.54,45.7,A♯2,479.5,0.4431,low dark long loud triangle
+synth_0141,synthetic,data/synthetic/synth_0141.wav,1.0,synthetic,252.64,59.4,B3,2327.9,0.3188,low bright long loud square fm resonant
+synth_0142,synthetic,data/synthetic/synth_0142.wav,1.0,synthetic,743.18,78.07,F♯5,250.5,0.51,low dark long loud saw fm
+synth_0143,synthetic,data/synthetic/synth_0143.wav,1.0,synthetic,795.05,79.24,G5,1277.0,0.2724,mid warm long loud square fm
+synth_0144,synthetic,data/synthetic/synth_0144.wav,1.0,synthetic,96.1,42.66,G2,373.3,0.1928,low dark long loud saw fm plucky
+synth_0145,synthetic,data/synthetic/synth_0145.wav,1.0,synthetic,265.03,60.22,C4,316.9,0.5044,low dark long loud triangle resonant plucky
+synth_0146,synthetic,data/synthetic/synth_0146.wav,1.0,synthetic,74.82,38.33,D2,309.9,0.1916,noisy dark long loud saw resonant
+synth_0147,synthetic,data/synthetic/synth_0147.wav,1.0,synthetic,128.39,47.68,C3,3125.9,0.3031,low bright long loud saw fm
+synth_0148,synthetic,data/synthetic/synth_0148.wav,1.0,synthetic,175.63,53.1,F3,255.4,0.4108,mid dark long loud sine pad
+synth_0149,synthetic,data/synthetic/synth_0149.wav,1.0,synthetic,674.26,76.39,E5,213.4,0.2124,low dark long loud square plucky
+synth_0150,synthetic,data/synthetic/synth_0150.wav,1.0,synthetic,410.93,67.82,G♯4,3639.5,0.0856,mid bright long loud saw fm resonant
+synth_0151,synthetic,data/synthetic/synth_0151.wav,1.0,synthetic,762.07,78.51,G5,1982.9,0.4454,high warm long loud square pad
+synth_0152,synthetic,data/synthetic/synth_0152.wav,1.0,synthetic,345.95,64.84,F4,5432.0,0.4525,mid bright long loud triangle fm plucky
+synth_0153,synthetic,data/synthetic/synth_0153.wav,1.0,synthetic,472.55,70.24,A♯4,3528.4,0.4129,low bright long loud triangle fm
+synth_0154,synthetic,data/synthetic/synth_0154.wav,1.0,synthetic,111.54,45.24,A2,428.4,0.2524,low dark long loud sine plucky
+synth_0155,synthetic,data/synthetic/synth_0155.wav,1.0,synthetic,142.64,49.5,C♯3,940.6,0.151,low warm long loud saw fm
+synth_0156,synthetic,data/synthetic/synth_0156.wav,1.0,synthetic,1042.06,83.93,C6,2002.0,0.3115,low bright long loud square fm pad
+synth_0157,synthetic,data/synthetic/synth_0157.wav,1.0,synthetic,311.32,63.01,D♯4,385.8,0.0732,mid dark long loud square fm resonant plucky
+synth_0158,synthetic,data/synthetic/synth_0158.wav,1.0,synthetic,447.8,69.3,A4,237.6,0.4262,low dark long loud saw fm
+synth_0159,synthetic,data/synthetic/synth_0159.wav,1.0,synthetic,106.81,44.49,G♯2,828.9,0.2254,low warm long loud triangle fm
+synth_0160,synthetic,data/synthetic/synth_0160.wav,1.0,synthetic,497.29,71.12,B4,780.4,0.1472,low dark long loud saw fm resonant pad
+synth_0161,synthetic,data/synthetic/synth_0161.wav,1.0,synthetic,917.93,81.73,A♯5,699.5,0.116,low dark long loud triangle fm resonant
+synth_0162,synthetic,data/synthetic/synth_0162.wav,1.0,synthetic,644.71,75.61,E5,1413.4,0.3726,low warm long loud square fm plucky
+synth_0163,synthetic,data/synthetic/synth_0163.wav,1.0,synthetic,519.76,71.88,C5,1214.1,0.3508,low warm long loud saw fm plucky
+synth_0164,synthetic,data/synthetic/synth_0164.wav,1.0,synthetic,94.88,42.44,F♯2,1101.5,0.3937,low warm long loud square fm plucky
+synth_0165,synthetic,data/synthetic/synth_0165.wav,1.0,synthetic,122.73,46.9,B2,725.1,0.191,low dark long loud saw fm pad
+synth_0166,synthetic,data/synthetic/synth_0166.wav,1.0,synthetic,439.47,68.98,A4,1181.0,0.3669,low warm long loud saw pad
+synth_0167,synthetic,data/synthetic/synth_0167.wav,1.0,synthetic,142.16,49.44,C♯3,212.0,0.3543,mid dark long loud sine fm
+synth_0168,synthetic,data/synthetic/synth_0168.wav,1.0,synthetic,759.49,78.45,F♯5,395.6,0.3228,high dark long loud square resonant pad
+synth_0169,synthetic,data/synthetic/synth_0169.wav,1.0,synthetic,92.42,41.99,F♯2,193.0,0.4091,low dark long loud triangle fm plucky
+synth_0170,synthetic,data/synthetic/synth_0170.wav,1.0,synthetic,336.56,64.36,E4,999.6,0.2968,low warm long loud triangle plucky
+synth_0171,synthetic,data/synthetic/synth_0171.wav,1.0,synthetic,177.09,53.24,F3,393.0,0.2588,mid dark long loud triangle fm pad
+synth_0172,synthetic,data/synthetic/synth_0172.wav,1.0,synthetic,110.59,45.09,A2,880.1,0.5394,low warm long loud triangle fm
+synth_0173,synthetic,data/synthetic/synth_0173.wav,1.0,synthetic,132.16,48.18,C3,763.7,0.547,mid dark long loud saw plucky
+synth_0174,synthetic,data/synthetic/synth_0174.wav,1.0,synthetic,103.05,43.87,G♯2,331.9,0.4132,low dark long loud triangle fm resonant plucky
+synth_0175,synthetic,data/synthetic/synth_0175.wav,1.0,synthetic,293.92,62.02,D4,5137.8,0.1413,mid bright long loud square fm resonant
+synth_0176,synthetic,data/synthetic/synth_0176.wav,1.0,synthetic,261.94,60.02,C4,1861.2,0.181,mid warm long loud sine fm plucky
+synth_0177,synthetic,data/synthetic/synth_0177.wav,1.0,synthetic,91.03,41.72,F♯2,558.0,0.2964,mid dark long loud square fm plucky
+synth_0178,synthetic,data/synthetic/synth_0178.wav,1.0,synthetic,428.48,68.54,A4,1134.4,0.22,mid warm long loud sine fm
+synth_0179,synthetic,data/synthetic/synth_0179.wav,1.0,synthetic,230.52,57.81,A♯3,494.0,0.3755,low dark long loud triangle resonant
+synth_0180,synthetic,data/synthetic/synth_0180.wav,1.0,synthetic,453.22,69.51,A♯4,1641.8,0.2029,mid warm long loud triangle fm resonant
+synth_0181,synthetic,data/synthetic/synth_0181.wav,1.0,synthetic,707.41,77.22,F5,516.0,0.2451,mid dark long loud saw pad
+synth_0182,synthetic,data/synthetic/synth_0182.wav,1.0,synthetic,359.21,65.49,F4,524.7,0.5502,mid dark long loud sine plucky
+synth_0183,synthetic,data/synthetic/synth_0183.wav,1.0,synthetic,858.88,80.58,A5,709.8,0.2248,mid dark long loud triangle fm plucky
+synth_0184,synthetic,data/synthetic/synth_0184.wav,1.0,synthetic,73.83,38.1,D2,3674.4,0.299,low bright long loud square fm
+synth_0185,synthetic,data/synthetic/synth_0185.wav,1.0,synthetic,72.4,37.76,D2,431.4,0.4159,low dark long loud triangle pad
+synth_0186,synthetic,data/synthetic/synth_0186.wav,1.0,synthetic,185.48,54.05,F♯3,298.5,0.0673,mid dark long loud square fm resonant plucky
+synth_0187,synthetic,data/synthetic/synth_0187.wav,1.0,synthetic,979.99,82.86,B5,1360.1,0.1096,mid warm long loud sine fm
+synth_0188,synthetic,data/synthetic/synth_0188.wav,1.0,synthetic,304.94,62.65,D♯4,2197.8,0.4879,mid bright long loud square fm
+synth_0189,synthetic,data/synthetic/synth_0189.wav,1.0,synthetic,228.03,57.62,A♯3,350.6,0.4106,mid dark long loud triangle fm resonant plucky
+synth_0190,synthetic,data/synthetic/synth_0190.wav,1.0,synthetic,90.15,41.55,F♯2,1168.2,0.43,low warm long loud triangle fm pad
+synth_0191,synthetic,data/synthetic/synth_0191.wav,1.0,synthetic,640.73,75.51,E5,2123.5,0.0863,low bright long loud saw
+synth_0192,synthetic,data/synthetic/synth_0192.wav,1.0,synthetic,167.59,52.29,E3,865.4,0.182,low warm long loud square fm resonant plucky
+synth_0193,synthetic,data/synthetic/synth_0193.wav,1.0,synthetic,225.78,57.45,A3,416.2,0.364,mid dark long loud sine fm plucky
+synth_0194,synthetic,data/synthetic/synth_0194.wav,1.0,synthetic,705.0,77.16,F5,303.5,0.375,mid dark long loud sine fm pad
+synth_0195,synthetic,data/synthetic/synth_0195.wav,1.0,synthetic,670.99,76.31,E5,1865.8,0.1993,mid warm long loud triangle fm resonant
+synth_0196,synthetic,data/synthetic/synth_0196.wav,1.0,synthetic,623.79,75.04,D♯5,424.8,0.3023,mid dark long loud sine fm pad
+synth_0197,synthetic,data/synthetic/synth_0197.wav,1.0,synthetic,66.99,36.41,C2,144.0,0.2203,low dark long loud triangle fm
+synth_0198,synthetic,data/synthetic/synth_0198.wav,1.0,synthetic,374.94,66.23,F♯4,1212.1,0.4292,low warm long loud square fm
+synth_0199,synthetic,data/synthetic/synth_0199.wav,1.0,synthetic,872.92,80.86,A5,1558.3,0.2449,low warm long loud triangle fm
+synth_0200,synthetic,data/synthetic/synth_0200.wav,1.0,synthetic,434.83,68.8,A4,2557.2,0.3024,mid bright long loud triangle fm resonant plucky
+synth_0201,synthetic,data/synthetic/synth_0201.wav,1.0,synthetic,128.28,47.66,C3,3810.5,0.2556,low bright long loud saw fm
+synth_0202,synthetic,data/synthetic/synth_0202.wav,1.0,synthetic,194.58,54.87,G3,1755.9,0.3951,low warm long loud square fm resonant
+synth_0203,synthetic,data/synthetic/synth_0203.wav,1.0,synthetic,389.73,66.9,G4,2545.7,0.4498,low bright long loud sine fm resonant plucky
+synth_0204,synthetic,data/synthetic/synth_0204.wav,1.0,synthetic,89.06,41.34,F2,979.2,0.4343,mid warm long loud square fm pad
+synth_0205,synthetic,data/synthetic/synth_0205.wav,1.0,synthetic,592.74,74.16,D5,1778.5,0.2359,low warm long loud saw fm plucky
+synth_0206,synthetic,data/synthetic/synth_0206.wav,1.0,synthetic,71.25,37.48,C♯2,1937.9,0.3173,low warm long loud square fm
+synth_0207,synthetic,data/synthetic/synth_0207.wav,1.0,synthetic,135.28,48.58,C♯3,2455.1,0.2364,low bright long loud saw fm
+synth_0208,synthetic,data/synthetic/synth_0208.wav,1.0,synthetic,358.27,65.44,F4,423.9,0.2793,mid dark long loud saw fm resonant
+synth_0209,synthetic,data/synthetic/synth_0209.wav,1.0,synthetic,656.03,75.92,E5,665.5,0.3571,mid dark long loud sine fm
+synth_0210,synthetic,data/synthetic/synth_0210.wav,1.0,synthetic,103.37,43.92,G♯2,195.5,0.4514,low dark long loud saw plucky
+synth_0211,synthetic,data/synthetic/synth_0211.wav,1.0,synthetic,286.17,61.55,D4,328.2,0.1964,mid dark long loud triangle fm resonant plucky
+synth_0212,synthetic,data/synthetic/synth_0212.wav,1.0,synthetic,112.85,45.44,A2,818.0,0.4316,low warm long loud saw fm
+synth_0213,synthetic,data/synthetic/synth_0213.wav,1.0,synthetic,536.12,72.42,C5,5239.5,0.26,mid bright long loud square fm resonant
+synth_0214,synthetic,data/synthetic/synth_0214.wav,1.0,synthetic,413.89,67.94,G♯4,498.5,0.4093,mid dark long loud saw fm resonant
+synth_0215,synthetic,data/synthetic/synth_0215.wav,1.0,synthetic,154.71,50.9,D♯3,735.0,0.2144,mid dark long loud saw resonant
+synth_0216,synthetic,data/synthetic/synth_0216.wav,1.0,synthetic,776.27,78.83,G5,878.0,0.2231,low warm long loud saw plucky
+synth_0217,synthetic,data/synthetic/synth_0217.wav,1.0,synthetic,120.5,46.58,B2,897.7,0.1834,low warm long loud triangle fm resonant
+synth_0218,synthetic,data/synthetic/synth_0218.wav,1.0,synthetic,1009.79,83.38,B5,2063.0,0.3528,mid bright long loud saw fm pad
+synth_0219,synthetic,data/synthetic/synth_0219.wav,1.0,synthetic,256.88,59.68,C4,4442.2,0.2605,mid bright long loud saw fm
+synth_0220,synthetic,data/synthetic/synth_0220.wav,1.0,synthetic,466.18,70.0,A♯4,322.9,0.2984,mid dark long loud square fm resonant plucky
+synth_0221,synthetic,data/synthetic/synth_0221.wav,1.0,synthetic,158.94,51.37,D♯3,847.9,0.3275,low warm long loud sine fm resonant
+synth_0222,synthetic,data/synthetic/synth_0222.wav,1.0,synthetic,248.0,59.07,B3,1395.1,0.3787,low warm long loud square fm
+synth_0223,synthetic,data/synthetic/synth_0223.wav,1.0,synthetic,351.37,65.11,F4,500.2,0.3476,low dark long loud square fm
+synth_0224,synthetic,data/synthetic/synth_0224.wav,1.0,synthetic,275.92,60.92,C♯4,2512.0,0.314,low bright long loud square plucky
+synth_0225,synthetic,data/synthetic/synth_0225.wav,1.0,synthetic,787.42,79.08,G5,2840.0,0.2006,mid bright long loud sine fm
+synth_0226,synthetic,data/synthetic/synth_0226.wav,1.0,synthetic,78.05,39.06,D♯2,529.2,0.418,low dark long loud triangle fm plucky
+synth_0227,synthetic,data/synthetic/synth_0227.wav,1.0,synthetic,271.92,60.67,C♯4,507.1,0.1895,mid dark long loud sine fm
+synth_0228,synthetic,data/synthetic/synth_0228.wav,1.0,synthetic,74.38,38.22,D2,1237.6,0.2568,low warm long loud triangle fm resonant
+synth_0229,synthetic,data/synthetic/synth_0229.wav,1.0,synthetic,326.45,63.83,E4,1320.0,0.3522,low warm long loud triangle fm
+synth_0230,synthetic,data/synthetic/synth_0230.wav,1.0,synthetic,320.94,63.54,E4,1583.4,0.3296,mid warm long loud saw resonant
+synth_0231,synthetic,data/synthetic/synth_0231.wav,1.0,synthetic,140.36,49.22,C♯3,266.0,0.2263,mid dark long loud sine fm resonant pad
+synth_0232,synthetic,data/synthetic/synth_0232.wav,1.0,synthetic,169.79,52.52,F3,319.5,0.4399,low dark long loud saw
+synth_0233,synthetic,data/synthetic/synth_0233.wav,1.0,synthetic,368.03,65.91,F♯4,659.7,0.2897,low dark long loud triangle fm pad
+synth_0234,synthetic,data/synthetic/synth_0234.wav,1.0,synthetic,865.91,80.72,A5,428.9,0.2482,low dark long loud triangle pad
+synth_0235,synthetic,data/synthetic/synth_0235.wav,1.0,synthetic,223.23,57.25,A3,1738.9,0.3978,mid warm long loud saw plucky
+synth_0236,synthetic,data/synthetic/synth_0236.wav,1.0,synthetic,96.19,42.68,G2,386.5,0.2604,mid dark long loud saw fm
+synth_0237,synthetic,data/synthetic/synth_0237.wav,1.0,synthetic,131.72,48.12,C3,241.0,0.3341,low dark long loud saw fm resonant
+synth_0238,synthetic,data/synthetic/synth_0238.wav,1.0,synthetic,75.94,38.59,D♯2,392.2,0.2897,mid dark long loud sine fm resonant plucky
+synth_0239,synthetic,data/synthetic/synth_0239.wav,1.0,synthetic,748.47,78.2,F♯5,2025.5,0.2425,low bright long loud sine fm plucky
+synth_0240,synthetic,data/synthetic/synth_0240.wav,1.0,synthetic,106.9,44.51,A2,777.3,0.4072,low dark long loud sine resonant
+synth_0241,synthetic,data/synthetic/synth_0241.wav,1.0,synthetic,706.11,77.19,F5,533.1,0.3877,low dark long loud saw resonant plucky
+synth_0242,synthetic,data/synthetic/synth_0242.wav,1.0,synthetic,95.46,42.55,G2,695.4,0.3562,low dark long loud triangle fm plucky
+synth_0243,synthetic,data/synthetic/synth_0243.wav,1.0,synthetic,302.44,62.51,D♯4,2638.1,0.4605,mid bright long loud square fm plucky
+synth_0244,synthetic,data/synthetic/synth_0244.wav,1.0,synthetic,309.76,62.92,D♯4,872.4,0.3528,low warm long loud triangle pad
+synth_0245,synthetic,data/synthetic/synth_0245.wav,1.0,synthetic,71.99,37.66,D2,1193.7,0.0856,low warm long loud saw fm resonant plucky
+synth_0246,synthetic,data/synthetic/synth_0246.wav,1.0,synthetic,133.54,48.36,C3,1153.3,0.4042,low warm long loud saw fm
+synth_0247,synthetic,data/synthetic/synth_0247.wav,1.0,synthetic,326.42,63.83,E4,2131.2,0.4088,mid bright long loud triangle
+synth_0248,synthetic,data/synthetic/synth_0248.wav,1.0,synthetic,166.86,52.21,E3,701.6,0.3188,low dark long loud triangle fm
+synth_0249,synthetic,data/synthetic/synth_0249.wav,1.0,synthetic,479.25,70.48,A♯4,4006.1,0.5268,mid bright long loud square fm pad
+synth_0250,synthetic,data/synthetic/synth_0250.wav,1.0,synthetic,687.45,76.73,F5,240.8,0.445,mid dark long loud saw fm resonant
+synth_0251,synthetic,data/synthetic/synth_0251.wav,1.0,synthetic,72.38,37.75,D2,342.5,0.3408,low dark long loud square fm plucky
+synth_0252,synthetic,data/synthetic/synth_0252.wav,1.0,synthetic,939.13,82.13,A♯5,1518.2,0.2745,high warm long loud triangle fm plucky
+synth_0253,synthetic,data/synthetic/synth_0253.wav,1.0,synthetic,69.69,37.1,C♯2,288.0,0.1631,low dark long loud triangle fm
+synth_0254,synthetic,data/synthetic/synth_0254.wav,1.0,synthetic,167.59,52.29,E3,309.1,0.2339,mid dark long loud sine fm plucky
+synth_0255,synthetic,data/synthetic/synth_0255.wav,1.0,synthetic,288.67,61.7,D4,2249.5,0.3484,mid bright long loud triangle fm plucky
+synth_0256,synthetic,data/synthetic/synth_0256.wav,1.0,synthetic,227.04,57.55,A♯3,1025.7,0.1718,mid warm long loud triangle fm plucky
+synth_0257,synthetic,data/synthetic/synth_0257.wav,1.0,synthetic,245.26,58.88,B3,300.3,0.4703,mid dark long loud saw
+synth_0258,synthetic,data/synthetic/synth_0258.wav,1.0,synthetic,129.87,47.88,C3,3362.2,0.1706,low bright long loud saw fm resonant plucky
+synth_0259,synthetic,data/synthetic/synth_0259.wav,1.0,synthetic,111.01,45.16,A2,454.0,0.2007,low dark long loud triangle
+synth_0260,synthetic,data/synthetic/synth_0260.wav,1.0,synthetic,176.62,53.2,F3,1367.7,0.1071,low warm long loud saw resonant
+synth_0261,synthetic,data/synthetic/synth_0261.wav,1.0,synthetic,412.72,67.89,G♯4,505.9,0.18,low dark long loud square fm pad
+synth_0262,synthetic,data/synthetic/synth_0262.wav,1.0,synthetic,149.71,50.34,D3,1281.1,0.0417,low warm long quiet triangle fm plucky
+synth_0263,synthetic,data/synthetic/synth_0263.wav,1.0,synthetic,79.68,39.42,D♯2,779.4,0.3303,low dark long loud square fm
+synth_0264,synthetic,data/synthetic/synth_0264.wav,1.0,synthetic,442.79,69.11,A4,2022.2,0.211,low bright long loud saw fm pad
+synth_0265,synthetic,data/synthetic/synth_0265.wav,1.0,synthetic,65.52,36.03,C2,580.3,0.1079,low dark long loud triangle fm
+synth_0266,synthetic,data/synthetic/synth_0266.wav,1.0,synthetic,135.08,48.56,C♯3,867.5,0.3958,low warm long loud triangle fm pad
+synth_0267,synthetic,data/synthetic/synth_0267.wav,1.0,synthetic,122.42,46.85,B2,2218.5,0.2596,mid bright long loud triangle fm pad
+synth_0268,synthetic,data/synthetic/synth_0268.wav,1.0,synthetic,1041.51,83.92,C6,174.1,0.2326,high dark long loud sine fm
+synth_0269,synthetic,data/synthetic/synth_0269.wav,1.0,synthetic,328.89,63.96,E4,781.1,0.2902,high dark long loud saw fm resonant
+synth_0270,synthetic,data/synthetic/synth_0270.wav,1.0,synthetic,105.13,44.22,G♯2,262.3,0.0913,low dark long loud saw fm resonant
+synth_0271,synthetic,data/synthetic/synth_0271.wav,1.0,synthetic,166.69,52.2,E3,573.2,0.2756,mid dark long loud saw resonant
+synth_0272,synthetic,data/synthetic/synth_0272.wav,1.0,synthetic,168.04,52.34,E3,429.5,0.2935,mid dark long loud saw plucky
+synth_0273,synthetic,data/synthetic/synth_0273.wav,1.0,synthetic,868.05,80.76,A5,460.6,0.1997,low dark long loud triangle fm resonant pad
+synth_0274,synthetic,data/synthetic/synth_0274.wav,1.0,synthetic,661.91,76.07,E5,808.5,0.0892,low warm long loud saw fm resonant
+synth_0275,synthetic,data/synthetic/synth_0275.wav,1.0,synthetic,308.79,62.87,D♯4,735.9,0.2108,low dark long loud square fm
+synth_0276,synthetic,data/synthetic/synth_0276.wav,1.0,synthetic,929.47,81.95,A♯5,5181.1,0.0461,mid bright long quiet saw fm resonant
+synth_0277,synthetic,data/synthetic/synth_0277.wav,1.0,synthetic,333.06,64.18,E4,622.3,0.4545,mid dark long loud saw fm resonant
+synth_0278,synthetic,data/synthetic/synth_0278.wav,1.0,synthetic,325.78,63.8,E4,1132.9,0.3823,mid warm long loud triangle plucky
+synth_0279,synthetic,data/synthetic/synth_0279.wav,1.0,synthetic,130.0,47.89,C3,1058.4,0.4361,low warm long loud saw
+synth_0280,synthetic,data/synthetic/synth_0280.wav,1.0,synthetic,138.24,48.96,C♯3,218.7,0.2252,mid dark long loud saw plucky
+synth_0281,synthetic,data/synthetic/synth_0281.wav,1.0,synthetic,84.85,40.5,F2,3852.5,0.1454,low bright long loud saw fm
+synth_0282,synthetic,data/synthetic/synth_0282.wav,1.0,synthetic,248.59,59.12,B3,2806.9,0.3505,low bright long loud saw fm plucky
+synth_0283,synthetic,data/synthetic/synth_0283.wav,1.0,synthetic,950.31,82.33,A♯5,656.1,0.3111,mid dark long loud triangle fm resonant
+synth_0284,synthetic,data/synthetic/synth_0284.wav,1.0,synthetic,94.55,42.38,F♯2,2491.5,0.2049,low bright long loud sine fm resonant pad
+synth_0285,synthetic,data/synthetic/synth_0285.wav,1.0,synthetic,598.18,74.32,D5,1060.5,0.2611,mid warm long loud sine fm pad
+synth_0286,synthetic,data/synthetic/synth_0286.wav,1.0,synthetic,204.25,55.71,G♯3,948.8,0.3517,mid warm long loud triangle fm plucky
+synth_0287,synthetic,data/synthetic/synth_0287.wav,1.0,synthetic,122.48,46.86,B2,612.8,0.1144,low dark long loud triangle fm plucky
+synth_0288,synthetic,data/synthetic/synth_0288.wav,1.0,synthetic,154.27,50.86,D♯3,409.6,0.3723,low dark long loud saw pad
+synth_0289,synthetic,data/synthetic/synth_0289.wav,1.0,synthetic,66.08,36.18,C2,1650.7,0.2291,low warm long loud saw
+synth_0290,synthetic,data/synthetic/synth_0290.wav,1.0,synthetic,291.47,61.87,D4,3968.3,0.1659,low bright long loud saw fm
+synth_0291,synthetic,data/synthetic/synth_0291.wav,1.0,synthetic,478.84,70.46,A♯4,2100.6,0.1555,high bright long loud saw fm resonant
+synth_0292,synthetic,data/synthetic/synth_0292.wav,1.0,synthetic,1044.44,83.97,C6,513.9,0.1657,mid dark long loud triangle fm resonant
+synth_0293,synthetic,data/synthetic/synth_0293.wav,1.0,synthetic,849.17,80.38,G♯5,2077.3,0.2913,mid bright long loud square fm
+synth_0294,synthetic,data/synthetic/synth_0294.wav,1.0,synthetic,160.14,51.5,E3,1933.6,0.5212,mid warm long loud saw plucky
+synth_0295,synthetic,data/synthetic/synth_0295.wav,1.0,synthetic,73.22,37.95,D2,145.7,0.5582,low dark long loud square plucky
+synth_0296,synthetic,data/synthetic/synth_0296.wav,1.0,synthetic,403.4,67.5,G4,612.1,0.3205,mid dark long loud saw fm resonant
+synth_0297,synthetic,data/synthetic/synth_0297.wav,1.0,synthetic,121.07,46.66,B2,1426.3,0.3096,mid warm long loud triangle fm resonant
+synth_0298,synthetic,data/synthetic/synth_0298.wav,1.0,synthetic,111.12,45.18,A2,177.5,0.5243,low dark long loud saw resonant
+synth_0299,synthetic,data/synthetic/synth_0299.wav,1.0,synthetic,538.32,72.49,C5,985.0,0.2558,mid warm long loud sine fm
+synth_0300,synthetic,data/synthetic/synth_0300.wav,1.0,synthetic,107.65,44.63,A2,1302.8,0.2338,low warm long loud saw fm resonant
+synth_0301,synthetic,data/synthetic/synth_0301.wav,1.0,synthetic,675.55,76.42,E5,1526.6,0.3912,high warm long loud triangle fm resonant plucky
+synth_0302,synthetic,data/synthetic/synth_0302.wav,1.0,synthetic,959.56,82.5,A♯5,1155.2,0.5521,high warm long loud sine fm plucky
+synth_0303,synthetic,data/synthetic/synth_0303.wav,1.0,synthetic,589.34,74.06,D5,1330.8,0.3077,high warm long loud triangle fm pad
+synth_0304,synthetic,data/synthetic/synth_0304.wav,1.0,synthetic,229.43,57.73,A♯3,477.6,0.2294,low dark long loud triangle resonant pad
+synth_0305,synthetic,data/synthetic/synth_0305.wav,1.0,synthetic,117.67,46.17,A♯2,277.1,0.2848,low dark long loud sine fm plucky
+synth_0306,synthetic,data/synthetic/synth_0306.wav,1.0,synthetic,260.74,59.94,C4,1217.8,0.0741,low warm long loud saw fm
+synth_0307,synthetic,data/synthetic/synth_0307.wav,1.0,synthetic,471.99,70.21,A♯4,880.6,0.3862,mid warm long loud saw
+synth_0308,synthetic,data/synthetic/synth_0308.wav,1.0,synthetic,78.43,39.14,D♯2,468.3,0.1945,low dark long loud saw fm plucky
+synth_0309,synthetic,data/synthetic/synth_0309.wav,1.0,synthetic,120.5,46.58,B2,1394.1,0.2026,low warm long loud triangle resonant
+synth_0310,synthetic,data/synthetic/synth_0310.wav,1.0,synthetic,74.94,38.35,D2,1922.6,0.3429,low warm long loud saw fm pad
+synth_0311,synthetic,data/synthetic/synth_0311.wav,1.0,synthetic,120.69,46.61,B2,748.4,0.106,low dark long loud saw fm
+synth_0312,synthetic,data/synthetic/synth_0312.wav,1.0,synthetic,587.37,74.0,D5,370.4,0.545,low dark long loud triangle fm
+synth_0313,synthetic,data/synthetic/synth_0313.wav,1.0,synthetic,69.21,36.98,C♯2,385.7,0.2361,low dark long loud triangle
+synth_0314,synthetic,data/synthetic/synth_0314.wav,1.0,synthetic,140.17,49.2,C♯3,475.6,0.2307,low dark long loud saw fm plucky
+synth_0315,synthetic,data/synthetic/synth_0315.wav,1.0,synthetic,1046.24,84.0,C6,2392.0,0.2226,high bright long loud triangle fm plucky
+synth_0316,synthetic,data/synthetic/synth_0316.wav,1.0,synthetic,108.65,44.79,A2,2479.8,0.2537,low bright long loud saw fm resonant
+synth_0317,synthetic,data/synthetic/synth_0317.wav,1.0,synthetic,314.12,63.17,D♯4,845.6,0.2125,low warm long loud square fm
+synth_0318,synthetic,data/synthetic/synth_0318.wav,1.0,synthetic,102.22,43.73,G♯2,1763.8,0.3944,low warm long loud triangle fm
+synth_0319,synthetic,data/synthetic/synth_0319.wav,1.0,synthetic,190.06,54.47,F♯3,2370.5,0.314,low bright long loud square fm
+synth_0320,synthetic,data/synthetic/synth_0320.wav,1.0,synthetic,98.69,43.12,G2,147.6,0.2551,low dark long loud saw
+synth_0321,synthetic,data/synthetic/synth_0321.wav,1.0,synthetic,678.94,76.51,F5,1786.6,0.1239,mid warm long loud saw fm
+synth_0322,synthetic,data/synthetic/synth_0322.wav,1.0,synthetic,78.88,39.24,D♯2,1044.7,0.2741,low warm long loud saw fm plucky
+synth_0323,synthetic,data/synthetic/synth_0323.wav,1.0,synthetic,651.95,75.81,E5,2161.7,0.1725,high bright long loud triangle fm resonant plucky
+synth_0324,synthetic,data/synthetic/synth_0324.wav,1.0,synthetic,164.57,51.97,E3,2070.1,0.0744,mid bright long loud saw fm resonant
+synth_0325,synthetic,data/synthetic/synth_0325.wav,1.0,synthetic,908.67,81.56,A♯5,2055.6,0.2112,low bright long loud triangle fm
+synth_0326,synthetic,data/synthetic/synth_0326.wav,1.0,synthetic,329.14,63.97,E4,594.8,0.485,low dark long loud triangle plucky
+synth_0327,synthetic,data/synthetic/synth_0327.wav,1.0,synthetic,377.33,66.34,F♯4,517.4,0.0902,mid dark long loud triangle fm plucky
+synth_0328,synthetic,data/synthetic/synth_0328.wav,1.0,synthetic,138.28,48.96,C♯3,204.2,0.3504,mid dark long loud square fm resonant pad
+synth_0329,synthetic,data/synthetic/synth_0329.wav,1.0,synthetic,270.5,60.58,C♯4,973.8,0.1441,low warm long loud saw fm
+synth_0330,synthetic,data/synthetic/synth_0330.wav,1.0,synthetic,97.49,42.91,G2,213.1,0.4624,low dark long loud sine fm
+synth_0331,synthetic,data/synthetic/synth_0331.wav,1.0,synthetic,681.34,76.57,F5,715.7,0.1598,low dark long loud triangle fm plucky
+synth_0332,synthetic,data/synthetic/synth_0332.wav,1.0,synthetic,320.97,63.54,E4,710.1,0.2573,mid dark long loud saw plucky
+synth_0333,synthetic,data/synthetic/synth_0333.wav,1.0,synthetic,907.34,81.53,A♯5,1047.0,0.2903,mid warm long loud saw plucky
+synth_0334,synthetic,data/synthetic/synth_0334.wav,1.0,synthetic,73.65,38.05,D2,1035.3,0.4975,low warm long loud square resonant pad
+synth_0335,synthetic,data/synthetic/synth_0335.wav,1.0,synthetic,122.56,46.87,B2,788.1,0.2867,low dark long loud saw fm
+synth_0336,synthetic,data/synthetic/synth_0336.wav,1.0,synthetic,264.1,60.16,C4,268.1,0.076,low dark long loud saw fm plucky
+synth_0337,synthetic,data/synthetic/synth_0337.wav,1.0,synthetic,72.46,37.77,D2,1180.8,0.3131,low warm long loud saw fm
+synth_0338,synthetic,data/synthetic/synth_0338.wav,1.0,synthetic,880.1,81.0,A5,1806.3,0.2035,low warm long loud saw fm
+synth_0339,synthetic,data/synthetic/synth_0339.wav,1.0,synthetic,563.9,73.3,C♯5,617.5,0.335,high dark long loud triangle pad
+synth_0340,synthetic,data/synthetic/synth_0340.wav,1.0,synthetic,113.92,45.61,A♯2,1511.6,0.3463,low warm long loud sine fm resonant plucky
+synth_0341,synthetic,data/synthetic/synth_0341.wav,1.0,synthetic,1026.62,83.67,C6,483.0,0.1437,mid dark long loud triangle fm plucky
+synth_0342,synthetic,data/synthetic/synth_0342.wav,1.0,synthetic,234.79,58.13,A♯3,346.4,0.1742,low dark long loud triangle fm plucky
+synth_0343,synthetic,data/synthetic/synth_0343.wav,1.0,synthetic,616.23,74.83,D♯5,760.6,0.1899,low dark long loud triangle fm resonant
+synth_0344,synthetic,data/synthetic/synth_0344.wav,1.0,synthetic,922.28,81.81,A♯5,821.3,0.1414,low warm long loud sine fm
+synth_0345,synthetic,data/synthetic/synth_0345.wav,1.0,synthetic,216.64,56.73,A3,415.3,0.2601,mid dark long loud sine
+synth_0346,synthetic,data/synthetic/synth_0346.wav,1.0,synthetic,338.04,64.44,E4,2652.1,0.2333,mid bright long loud triangle fm
+synth_0347,synthetic,data/synthetic/synth_0347.wav,1.0,synthetic,73.7,38.07,D2,722.6,0.3721,low dark long loud triangle fm resonant plucky
+synth_0348,synthetic,data/synthetic/synth_0348.wav,1.0,synthetic,469.64,70.13,A♯4,2874.2,0.0994,low bright long loud triangle fm resonant
+synth_0349,synthetic,data/synthetic/synth_0349.wav,1.0,synthetic,172.1,52.75,F3,1600.7,0.1779,low warm long loud triangle fm
+synth_0350,synthetic,data/synthetic/synth_0350.wav,1.0,synthetic,451.34,69.44,A4,839.4,0.2258,low warm long loud sine resonant plucky
+synth_0351,synthetic,data/synthetic/synth_0351.wav,1.0,synthetic,65.7,36.08,C2,757.0,0.4987,low dark long loud sine fm resonant plucky
+synth_0352,synthetic,data/synthetic/synth_0352.wav,1.0,synthetic,794.3,79.23,G5,739.0,0.2517,mid dark long loud triangle plucky
+synth_0353,synthetic,data/synthetic/synth_0353.wav,1.0,synthetic,112.84,45.44,A2,145.7,0.1336,low dark long loud triangle
+synth_0354,synthetic,data/synthetic/synth_0354.wav,1.0,synthetic,922.18,81.81,A♯5,4360.6,0.4545,low bright long loud saw fm
+synth_0355,synthetic,data/synthetic/synth_0355.wav,1.0,synthetic,228.77,57.68,A♯3,1106.8,0.1777,low warm long loud saw fm plucky
+synth_0356,synthetic,data/synthetic/synth_0356.wav,1.0,synthetic,397.12,67.23,G4,1128.9,0.3905,mid warm long loud triangle fm
+synth_0357,synthetic,data/synthetic/synth_0357.wav,1.0,synthetic,427.57,68.5,A4,972.2,0.1624,low warm long loud triangle fm resonant pad
+synth_0358,synthetic,data/synthetic/synth_0358.wav,1.0,synthetic,185.87,54.08,F♯3,1873.5,0.2773,mid warm long loud saw
+synth_0359,synthetic,data/synthetic/synth_0359.wav,1.0,synthetic,124.15,47.1,B2,428.9,0.3597,low dark long loud saw pad
+synth_0360,synthetic,data/synthetic/synth_0360.wav,1.0,synthetic,135.7,48.64,C♯3,1117.5,0.2456,mid warm long loud triangle fm pad
+synth_0361,synthetic,data/synthetic/synth_0361.wav,1.0,synthetic,478.03,70.44,A♯4,2584.5,0.1244,mid bright long loud triangle fm resonant plucky
+synth_0362,synthetic,data/synthetic/synth_0362.wav,1.0,synthetic,86.7,40.88,F2,202.4,0.1885,low dark long loud sine fm resonant
+synth_0363,synthetic,data/synthetic/synth_0363.wav,1.0,synthetic,369.95,66.0,F♯4,390.5,0.0929,low dark long loud triangle fm
+synth_0364,synthetic,data/synthetic/synth_0364.wav,1.0,synthetic,898.3,81.36,A5,380.9,0.1204,low dark long loud saw fm
+synth_0365,synthetic,data/synthetic/synth_0365.wav,1.0,synthetic,637.34,75.41,D♯5,2080.7,0.2775,mid bright long loud triangle fm resonant
+synth_0366,synthetic,data/synthetic/synth_0366.wav,1.0,synthetic,93.82,42.25,F♯2,661.3,0.1705,mid dark long loud saw fm
+synth_0367,synthetic,data/synthetic/synth_0367.wav,1.0,synthetic,66.39,36.26,C2,111.8,0.1857,low dark long loud triangle
+synth_0368,synthetic,data/synthetic/synth_0368.wav,1.0,synthetic,1039.4,83.88,C6,1302.0,0.3047,high warm long loud triangle
+synth_0369,synthetic,data/synthetic/synth_0369.wav,1.0,synthetic,234.28,58.09,A♯3,2865.3,0.1095,mid bright long loud saw fm
+synth_0370,synthetic,data/synthetic/synth_0370.wav,1.0,synthetic,779.59,78.9,G5,1622.0,0.2094,high warm long loud saw resonant pad
+synth_0371,synthetic,data/synthetic/synth_0371.wav,1.0,synthetic,177.72,53.3,F3,303.7,0.1812,mid dark long loud square fm
+synth_0372,synthetic,data/synthetic/synth_0372.wav,1.0,synthetic,81.42,39.79,E2,3719.8,0.3294,low bright long loud saw fm plucky
+synth_0373,synthetic,data/synthetic/synth_0373.wav,1.0,synthetic,395.12,67.14,G4,1820.9,0.3913,mid warm long loud triangle pad
+synth_0374,synthetic,data/synthetic/synth_0374.wav,1.0,synthetic,243.78,58.78,B3,2814.8,0.1607,low bright long loud square fm resonant
+synth_0375,synthetic,data/synthetic/synth_0375.wav,1.0,synthetic,303.5,62.57,D♯4,649.2,0.0939,mid dark long loud saw fm
+synth_0376,synthetic,data/synthetic/synth_0376.wav,1.0,synthetic,92.24,41.95,F♯2,2208.4,0.125,low bright long loud square fm resonant
+synth_0377,synthetic,data/synthetic/synth_0377.wav,1.0,synthetic,1000.88,83.23,B5,625.9,0.1818,low dark long loud saw fm plucky
+synth_0378,synthetic,data/synthetic/synth_0378.wav,1.0,synthetic,71.3,37.49,C♯2,434.7,0.2879,mid dark long loud saw fm resonant plucky
+synth_0379,synthetic,data/synthetic/synth_0379.wav,1.0,synthetic,661.27,76.05,E5,2583.3,0.2454,mid bright long loud saw fm
+synth_0380,synthetic,data/synthetic/synth_0380.wav,1.0,synthetic,79.95,39.48,D♯2,1972.6,0.1523,low warm long loud saw fm
+synth_0381,synthetic,data/synthetic/synth_0381.wav,1.0,synthetic,91.38,41.79,F♯2,799.1,0.2033,low dark long loud saw fm resonant
+synth_0382,synthetic,data/synthetic/synth_0382.wav,1.0,synthetic,136.54,48.74,C♯3,444.8,0.1516,mid dark long loud triangle fm plucky
+synth_0383,synthetic,data/synthetic/synth_0383.wav,1.0,synthetic,356.54,65.36,F4,2477.4,0.235,mid bright long loud saw resonant
+synth_0384,synthetic,data/synthetic/synth_0384.wav,1.0,synthetic,198.26,55.2,G3,371.3,0.2496,mid dark long loud square fm pad
+synth_0385,synthetic,data/synthetic/synth_0385.wav,1.0,synthetic,104.48,44.11,G♯2,403.8,0.3184,low dark long loud saw fm plucky
+synth_0386,synthetic,data/synthetic/synth_0386.wav,1.0,synthetic,71.81,37.62,D2,392.3,0.5546,low dark long loud square
+synth_0387,synthetic,data/synthetic/synth_0387.wav,1.0,synthetic,89.89,41.51,F♯2,436.0,0.2169,low dark long loud triangle fm plucky
+synth_0388,synthetic,data/synthetic/synth_0388.wav,1.0,synthetic,137.05,48.81,C♯3,1336.2,0.309,mid warm long loud square fm plucky
+synth_0389,synthetic,data/synthetic/synth_0389.wav,1.0,synthetic,135.16,48.57,C♯3,3418.1,0.045,low bright long quiet square fm resonant plucky
+synth_0390,synthetic,data/synthetic/synth_0390.wav,1.0,synthetic,164.74,51.99,E3,276.0,0.4591,low dark long loud sine plucky
+synth_0391,synthetic,data/synthetic/synth_0391.wav,1.0,synthetic,936.94,82.09,A♯5,3090.1,0.2706,mid bright long loud saw fm resonant
+synth_0392,synthetic,data/synthetic/synth_0392.wav,1.0,synthetic,313.76,63.15,D♯4,327.0,0.2257,low dark long loud square fm resonant pad
+synth_0393,synthetic,data/synthetic/synth_0393.wav,1.0,synthetic,72.71,37.83,D2,241.1,0.3319,low dark long loud sine fm plucky
+synth_0394,synthetic,data/synthetic/synth_0394.wav,1.0,synthetic,202.59,55.57,G♯3,360.3,0.3783,mid dark long loud sine pad
+synth_0395,synthetic,data/synthetic/synth_0395.wav,1.0,synthetic,165.83,52.11,E3,279.5,0.4126,low dark long loud square fm
+synth_0396,synthetic,data/synthetic/synth_0396.wav,1.0,synthetic,78.71,39.2,D♯2,335.1,0.2697,low dark long loud sine fm
+synth_0397,synthetic,data/synthetic/synth_0397.wav,1.0,synthetic,108.88,44.82,A2,1093.5,0.1083,high warm long loud saw fm resonant plucky
+synth_0398,synthetic,data/synthetic/synth_0398.wav,1.0,synthetic,591.0,74.11,D5,2983.7,0.459,high bright long loud triangle fm plucky
+synth_0399,synthetic,data/synthetic/synth_0399.wav,1.0,synthetic,642.32,75.55,E5,1607.4,0.1496,high warm long loud saw fm resonant plucky
+synth_0400,synthetic,data/synthetic/synth_0400.wav,1.0,synthetic,438.66,68.95,A4,3736.9,0.2772,mid bright long loud saw resonant
+synth_0401,synthetic,data/synthetic/synth_0401.wav,1.0,synthetic,345.42,64.81,F4,181.5,0.439,low dark long loud square fm
+synth_0402,synthetic,data/synthetic/synth_0402.wav,1.0,synthetic,112.07,45.32,A2,1109.5,0.3313,low warm long loud square fm
+synth_0403,synthetic,data/synthetic/synth_0403.wav,1.0,synthetic,761.25,78.49,F♯5,1687.9,0.1494,low warm long loud square fm resonant
+synth_0404,synthetic,data/synthetic/synth_0404.wav,1.0,synthetic,409.2,67.74,G♯4,596.9,0.2213,mid dark long loud saw fm
+synth_0405,synthetic,data/synthetic/synth_0405.wav,1.0,synthetic,103.69,43.98,G♯2,361.5,0.3253,low dark long loud triangle fm plucky
+synth_0406,synthetic,data/synthetic/synth_0406.wav,1.0,synthetic,204.14,55.7,G♯3,499.4,0.2706,low dark long loud saw fm resonant plucky
+synth_0407,synthetic,data/synthetic/synth_0407.wav,1.0,synthetic,323.96,63.7,E4,3045.8,0.1514,low bright long loud square fm plucky
+synth_0408,synthetic,data/synthetic/synth_0408.wav,1.0,synthetic,190.18,54.48,F♯3,3976.9,0.1382,low bright long loud saw fm resonant pad
+synth_0409,synthetic,data/synthetic/synth_0409.wav,1.0,synthetic,449.17,69.36,A4,3093.4,0.3034,low bright long loud triangle fm
+synth_0410,synthetic,data/synthetic/synth_0410.wav,1.0,synthetic,322.26,63.61,E4,371.3,0.3227,mid dark long loud triangle
+synth_0411,synthetic,data/synthetic/synth_0411.wav,1.0,synthetic,681.72,76.58,F5,923.5,0.1104,mid warm long loud square fm plucky
+synth_0412,synthetic,data/synthetic/synth_0412.wav,1.0,synthetic,104.12,44.05,G♯2,1697.6,0.4708,low warm long loud triangle fm
+synth_0413,synthetic,data/synthetic/synth_0413.wav,1.0,synthetic,281.93,61.29,C♯4,632.9,0.1885,low dark long loud sine fm
+synth_0414,synthetic,data/synthetic/synth_0414.wav,1.0,synthetic,900.22,81.39,A5,907.7,0.4137,high warm long loud sine plucky
+synth_0415,synthetic,data/synthetic/synth_0415.wav,1.0,synthetic,105.3,44.24,G♯2,1322.0,0.2635,low warm long loud saw fm plucky
+synth_0416,synthetic,data/synthetic/synth_0416.wav,1.0,synthetic,1041.03,83.91,C6,843.1,0.2685,mid warm long loud square plucky
+synth_0417,synthetic,data/synthetic/synth_0417.wav,1.0,synthetic,534.5,72.37,C5,4962.4,0.2683,mid bright long loud triangle fm
+synth_0418,synthetic,data/synthetic/synth_0418.wav,1.0,synthetic,104.08,44.04,G♯2,162.3,0.5088,low dark long loud sine resonant
+synth_0419,synthetic,data/synthetic/synth_0419.wav,1.0,synthetic,110.44,45.07,A2,197.2,0.4062,mid dark long loud triangle fm resonant
+synth_0420,synthetic,data/synthetic/synth_0420.wav,1.0,synthetic,137.39,48.85,C♯3,1141.0,0.1371,mid warm long loud saw fm resonant
+synth_0421,synthetic,data/synthetic/synth_0421.wav,1.0,synthetic,412.56,67.89,G♯4,295.9,0.2843,low dark long loud square plucky
+synth_0422,synthetic,data/synthetic/synth_0422.wav,1.0,synthetic,133.27,48.32,C3,683.5,0.2741,mid dark long loud triangle
+synth_0423,synthetic,data/synthetic/synth_0423.wav,1.0,synthetic,993.9,83.11,B5,1573.9,0.3107,mid warm long loud triangle fm pad
+synth_0424,synthetic,data/synthetic/synth_0424.wav,1.0,synthetic,524.14,72.03,C5,3390.2,0.3635,low bright long loud square fm
+synth_0425,synthetic,data/synthetic/synth_0425.wav,1.0,synthetic,79.21,39.32,D♯2,607.8,0.5756,low dark long loud sine fm plucky
+synth_0426,synthetic,data/synthetic/synth_0426.wav,1.0,synthetic,588.47,74.03,D5,262.2,0.202,low dark long loud sine fm
+synth_0427,synthetic,data/synthetic/synth_0427.wav,1.0,synthetic,219.51,56.96,A3,738.9,0.27,mid dark long loud triangle fm resonant
+synth_0428,synthetic,data/synthetic/synth_0428.wav,1.0,synthetic,149.85,50.35,D3,577.9,0.2966,mid dark long loud saw fm plucky
+synth_0429,synthetic,data/synthetic/synth_0429.wav,1.0,synthetic,565.76,73.35,C♯5,661.6,0.2507,high dark long loud triangle fm
+synth_0430,synthetic,data/synthetic/synth_0430.wav,1.0,synthetic,183.13,53.82,F♯3,1532.7,0.4258,low warm long loud square fm
+synth_0431,synthetic,data/synthetic/synth_0431.wav,1.0,synthetic,122.43,46.85,B2,2591.3,0.1566,low bright long loud saw fm plucky
+synth_0432,synthetic,data/synthetic/synth_0432.wav,1.0,synthetic,233.3,58.02,A♯3,926.4,0.1096,noisy warm long loud saw fm
+synth_0433,synthetic,data/synthetic/synth_0433.wav,1.0,synthetic,871.42,80.83,A5,1507.0,0.243,mid warm long loud triangle fm resonant
+synth_0434,synthetic,data/synthetic/synth_0434.wav,1.0,synthetic,115.54,45.85,A♯2,799.3,0.3099,low dark long loud saw
+synth_0435,synthetic,data/synthetic/synth_0435.wav,1.0,synthetic,189.65,54.43,F♯3,418.1,0.1643,mid dark long loud triangle fm plucky
+synth_0436,synthetic,data/synthetic/synth_0436.wav,1.0,synthetic,108.87,44.82,A2,639.5,0.3271,low dark long loud triangle fm
+synth_0437,synthetic,data/synthetic/synth_0437.wav,1.0,synthetic,421.83,68.27,G♯4,629.5,0.1695,mid dark long loud saw fm resonant plucky
+synth_0438,synthetic,data/synthetic/synth_0438.wav,1.0,synthetic,686.87,76.71,F5,980.3,0.3172,mid warm long loud triangle fm plucky
+synth_0439,synthetic,data/synthetic/synth_0439.wav,1.0,synthetic,190.0,54.46,F♯3,267.1,0.5798,mid dark long loud sine fm
+synth_0440,synthetic,data/synthetic/synth_0440.wav,1.0,synthetic,1045.82,83.99,C6,993.1,0.1082,high warm long loud saw fm
+synth_0441,synthetic,data/synthetic/synth_0441.wav,1.0,synthetic,87.98,41.13,F2,370.6,0.1972,low dark long loud triangle plucky
+synth_0442,synthetic,data/synthetic/synth_0442.wav,1.0,synthetic,231.93,57.91,A♯3,328.4,0.1336,low dark long loud saw plucky
+synth_0443,synthetic,data/synthetic/synth_0443.wav,1.0,synthetic,335.45,64.3,E4,4226.3,0.3055,mid bright long loud saw fm plucky
+synth_0444,synthetic,data/synthetic/synth_0444.wav,1.0,synthetic,286.08,61.55,D4,633.3,0.4806,mid dark long loud triangle plucky
+synth_0445,synthetic,data/synthetic/synth_0445.wav,1.0,synthetic,192.57,54.69,G3,542.4,0.2663,mid dark long loud triangle fm
+synth_0446,synthetic,data/synthetic/synth_0446.wav,1.0,synthetic,112.77,45.43,A2,364.1,0.2368,low dark long loud saw fm pad
+synth_0447,synthetic,data/synthetic/synth_0447.wav,1.0,synthetic,660.44,76.03,E5,2343.6,0.4459,mid bright long loud saw
+synth_0448,synthetic,data/synthetic/synth_0448.wav,1.0,synthetic,145.76,49.87,D3,2065.4,0.2483,low bright long loud saw fm
+synth_0449,synthetic,data/synthetic/synth_0449.wav,1.0,synthetic,90.17,41.56,F♯2,481.6,0.3416,low dark long loud saw
+synth_0450,synthetic,data/synthetic/synth_0450.wav,1.0,synthetic,105.37,44.26,G♯2,1579.8,0.118,low warm long loud square
+synth_0451,synthetic,data/synthetic/synth_0451.wav,1.0,synthetic,106.84,44.5,G♯2,1615.3,0.196,low warm long loud triangle fm resonant pad
+synth_0452,synthetic,data/synthetic/synth_0452.wav,1.0,synthetic,89.47,41.42,F2,550.0,0.2475,low dark long loud saw fm
+synth_0453,synthetic,data/synthetic/synth_0453.wav,1.0,synthetic,89.41,41.41,F2,309.4,0.3033,low dark long loud saw fm plucky
+synth_0454,synthetic,data/synthetic/synth_0454.wav,1.0,synthetic,83.35,40.2,E2,509.9,0.2958,low dark long loud sine resonant plucky
+synth_0455,synthetic,data/synthetic/synth_0455.wav,1.0,synthetic,335.3,64.3,E4,1561.1,0.1635,low warm long loud saw fm pad
+synth_0456,synthetic,data/synthetic/synth_0456.wav,1.0,synthetic,95.56,42.56,G2,2374.8,0.3881,low bright long loud saw fm
+synth_0457,synthetic,data/synthetic/synth_0457.wav,1.0,synthetic,840.58,80.21,G♯5,372.5,0.2139,low dark long loud saw fm
+synth_0458,synthetic,data/synthetic/synth_0458.wav,1.0,synthetic,941.48,82.17,A♯5,1234.2,0.479,mid warm long loud triangle plucky
+synth_0459,synthetic,data/synthetic/synth_0459.wav,1.0,synthetic,180.52,53.58,F♯3,2310.2,0.1161,low bright long loud saw fm
+synth_0460,synthetic,data/synthetic/synth_0460.wav,1.0,synthetic,84.96,40.53,F2,434.8,0.4334,low dark long loud saw fm plucky
+synth_0461,synthetic,data/synthetic/synth_0461.wav,1.0,synthetic,626.57,75.12,D♯5,1161.5,0.3191,high warm long loud square plucky
+synth_0462,synthetic,data/synthetic/synth_0462.wav,1.0,synthetic,1039.5,83.88,C6,454.5,0.1998,low dark long loud triangle fm pad
+synth_0463,synthetic,data/synthetic/synth_0463.wav,1.0,synthetic,193.91,54.81,G3,1071.5,0.1783,mid warm long loud sine fm resonant plucky
+synth_0464,synthetic,data/synthetic/synth_0464.wav,1.0,synthetic,773.28,78.76,G5,1913.1,0.5227,low warm long loud triangle fm plucky
+synth_0465,synthetic,data/synthetic/synth_0465.wav,1.0,synthetic,381.5,66.53,G4,305.6,0.2561,low dark long loud saw fm
+synth_0466,synthetic,data/synthetic/synth_0466.wav,1.0,synthetic,85.14,40.56,F2,715.3,0.4738,low dark long loud sine fm
+synth_0467,synthetic,data/synthetic/synth_0467.wav,1.0,synthetic,77.55,38.95,D♯2,1050.2,0.1752,low warm long loud triangle fm
+synth_0468,synthetic,data/synthetic/synth_0468.wav,1.0,synthetic,234.79,58.13,A♯3,326.3,0.0908,mid dark long loud saw resonant plucky
+synth_0469,synthetic,data/synthetic/synth_0469.wav,1.0,synthetic,129.3,47.8,C3,548.6,0.2877,low dark long loud square pad
+synth_0470,synthetic,data/synthetic/synth_0470.wav,1.0,synthetic,229.86,57.76,A♯3,593.5,0.4722,noisy dark long loud square fm plucky
+synth_0471,synthetic,data/synthetic/synth_0471.wav,1.0,synthetic,89.0,41.33,F2,558.1,0.2029,low dark long loud triangle fm
+synth_0472,synthetic,data/synthetic/synth_0472.wav,1.0,synthetic,380.41,66.48,F♯4,2698.4,0.3735,low bright long loud square fm plucky
+synth_0473,synthetic,data/synthetic/synth_0473.wav,1.0,synthetic,133.09,48.3,C3,2511.9,0.274,low bright long loud square fm
+synth_0474,synthetic,data/synthetic/synth_0474.wav,1.0,synthetic,763.76,78.55,G5,1238.4,0.2045,low warm long loud sine fm resonant
+synth_0475,synthetic,data/synthetic/synth_0475.wav,1.0,synthetic,135.78,48.65,C♯3,243.5,0.3261,low dark long loud triangle fm pad
+synth_0476,synthetic,data/synthetic/synth_0476.wav,1.0,synthetic,126.21,47.38,B2,965.3,0.3164,low warm long loud square fm
+synth_0477,synthetic,data/synthetic/synth_0477.wav,1.0,synthetic,324.64,63.74,E4,1477.1,0.1336,mid warm long loud saw fm
+synth_0478,synthetic,data/synthetic/synth_0478.wav,1.0,synthetic,439.38,68.98,A4,1773.7,0.1412,mid warm long loud saw fm
+synth_0479,synthetic,data/synthetic/synth_0479.wav,1.0,synthetic,155.19,50.96,D♯3,281.7,0.3413,low dark long loud sine fm pad
+synth_0480,synthetic,data/synthetic/synth_0480.wav,1.0,synthetic,86.02,40.74,F2,779.6,0.3191,low dark long loud sine fm
+synth_0481,synthetic,data/synthetic/synth_0481.wav,1.0,synthetic,79.91,39.47,D♯2,2204.5,0.2328,low bright long loud saw fm
+synth_0482,synthetic,data/synthetic/synth_0482.wav,1.0,synthetic,243.82,58.78,B3,528.3,0.2855,mid dark long loud triangle plucky
+synth_0483,synthetic,data/synthetic/synth_0483.wav,1.0,synthetic,405.38,67.58,G♯4,619.4,0.3923,mid dark long loud triangle fm resonant plucky
+synth_0484,synthetic,data/synthetic/synth_0484.wav,1.0,synthetic,226.94,57.54,A♯3,1123.5,0.4865,mid warm long loud triangle
+synth_0485,synthetic,data/synthetic/synth_0485.wav,1.0,synthetic,873.29,80.87,A5,2048.1,0.3653,low bright long loud square fm
+synth_0486,synthetic,data/synthetic/synth_0486.wav,1.0,synthetic,354.09,65.24,F4,1983.2,0.3801,mid warm long loud sine fm
+synth_0487,synthetic,data/synthetic/synth_0487.wav,1.0,synthetic,257.09,59.7,C4,1987.2,0.144,mid warm long loud saw plucky
+synth_0488,synthetic,data/synthetic/synth_0488.wav,1.0,synthetic,258.55,59.79,C4,2519.7,0.4388,mid bright long loud saw fm
+synth_0489,synthetic,data/synthetic/synth_0489.wav,1.0,synthetic,265.64,60.26,C4,2843.7,0.1485,mid bright long loud saw fm
+synth_0490,synthetic,data/synthetic/synth_0490.wav,1.0,synthetic,70.55,37.31,C♯2,1745.7,0.228,low warm long loud saw fm
+synth_0491,synthetic,data/synthetic/synth_0491.wav,1.0,synthetic,784.82,79.02,G5,1290.2,0.3218,mid warm long loud saw pad
+synth_0492,synthetic,data/synthetic/synth_0492.wav,1.0,synthetic,145.76,49.87,D3,705.5,0.4643,low dark long loud triangle fm plucky
+synth_0493,synthetic,data/synthetic/synth_0493.wav,1.0,synthetic,108.49,44.76,A2,641.7,0.4948,mid dark long loud triangle fm plucky
+synth_0494,synthetic,data/synthetic/synth_0494.wav,1.0,synthetic,381.16,66.51,G4,361.7,0.1508,low dark long loud saw fm
+synth_0495,synthetic,data/synthetic/synth_0495.wav,1.0,synthetic,150.88,50.47,D3,382.7,0.2375,mid dark long loud sine fm
+synth_0496,synthetic,data/synthetic/synth_0496.wav,1.0,synthetic,733.82,77.86,F♯5,1324.8,0.3095,low warm long loud saw fm pad
+synth_0497,synthetic,data/synthetic/synth_0497.wav,1.0,synthetic,235.98,58.21,A♯3,817.9,0.2317,low warm long loud saw fm plucky
+synth_0498,synthetic,data/synthetic/synth_0498.wav,1.0,synthetic,104.85,44.17,G♯2,1581.6,0.2174,low warm long loud square fm plucky
+synth_0499,synthetic,data/synthetic/synth_0499.wav,1.0,synthetic,508.16,71.49,B4,3057.8,0.1425,low bright long loud triangle fm plucky
+synth_0500,synthetic,data/synthetic/synth_0500.wav,1.0,synthetic,342.69,64.67,F4,169.2,0.3529,mid dark long loud triangle
+synth_0501,synthetic,data/synthetic/synth_0501.wav,1.0,synthetic,288.16,61.67,D4,1870.3,0.2726,mid warm long loud sine resonant pad
+synth_0502,synthetic,data/synthetic/synth_0502.wav,1.0,synthetic,570.92,73.51,D5,570.1,0.2441,mid dark long loud square fm resonant plucky
+synth_0503,synthetic,data/synthetic/synth_0503.wav,1.0,synthetic,338.21,64.45,E4,1292.0,0.3556,low warm long loud triangle resonant plucky
+synth_0504,synthetic,data/synthetic/synth_0504.wav,1.0,synthetic,912.68,81.63,A♯5,1786.1,0.2159,mid warm long loud triangle fm resonant pad
+synth_0505,synthetic,data/synthetic/synth_0505.wav,1.0,synthetic,810.91,79.58,G♯5,487.1,0.316,mid dark long loud triangle fm pad
+synth_0506,synthetic,data/synthetic/synth_0506.wav,1.0,synthetic,98.65,43.11,G2,298.0,0.2719,mid dark long loud triangle fm resonant
+synth_0507,synthetic,data/synthetic/synth_0507.wav,1.0,synthetic,162.54,51.76,E3,301.5,0.3107,mid dark long loud triangle fm pad
+synth_0508,synthetic,data/synthetic/synth_0508.wav,1.0,synthetic,89.16,41.36,F2,142.0,0.3393,low dark long loud sine fm plucky
+synth_0509,synthetic,data/synthetic/synth_0509.wav,1.0,synthetic,212.42,56.39,G♯3,1549.5,0.3527,mid warm long loud square fm
+synth_0510,synthetic,data/synthetic/synth_0510.wav,1.0,synthetic,248.52,59.11,B3,1115.3,0.479,mid warm long loud saw fm plucky
+synth_0511,synthetic,data/synthetic/synth_0511.wav,1.0,synthetic,106.16,44.39,G♯2,240.5,0.2921,low dark long loud square fm plucky
+synth_0512,synthetic,data/synthetic/synth_0512.wav,1.0,synthetic,95.94,42.63,G2,185.0,0.17,low dark long loud sine fm plucky
+synth_0513,synthetic,data/synthetic/synth_0513.wav,1.0,synthetic,103.25,43.9,G♯2,439.1,0.1286,low dark long loud saw resonant plucky
+synth_0514,synthetic,data/synthetic/synth_0514.wav,1.0,synthetic,778.6,78.88,G5,996.0,0.2726,high warm long loud sine fm
+synth_0515,synthetic,data/synthetic/synth_0515.wav,1.0,synthetic,201.04,55.44,G3,2634.1,0.1803,low bright long loud triangle fm
+synth_0516,synthetic,data/synthetic/synth_0516.wav,1.0,synthetic,263.77,60.14,C4,1977.8,0.3989,mid warm long loud square fm plucky
+synth_0517,synthetic,data/synthetic/synth_0517.wav,1.0,synthetic,144.99,49.78,D3,641.6,0.3345,mid dark long loud sine fm pad
+synth_0518,synthetic,data/synthetic/synth_0518.wav,1.0,synthetic,291.97,61.9,D4,266.5,0.2253,mid dark long loud saw resonant
+synth_0519,synthetic,data/synthetic/synth_0519.wav,1.0,synthetic,342.97,64.69,F4,463.2,0.1946,mid dark long loud sine
+synth_0520,synthetic,data/synthetic/synth_0520.wav,1.0,synthetic,713.02,77.36,F5,3480.4,0.2182,mid bright long loud triangle fm pad
+synth_0521,synthetic,data/synthetic/synth_0521.wav,1.0,synthetic,645.66,75.64,E5,1520.0,0.3473,mid warm long loud sine fm
+synth_0522,synthetic,data/synthetic/synth_0522.wav,1.0,synthetic,198.3,55.2,G3,426.0,0.2966,mid dark long loud saw plucky
+synth_0523,synthetic,data/synthetic/synth_0523.wav,1.0,synthetic,107.72,44.64,A2,658.7,0.1989,low dark long loud square fm resonant
+synth_0524,synthetic,data/synthetic/synth_0524.wav,1.0,synthetic,92.88,42.07,F♯2,302.3,0.2339,low dark long loud sine fm plucky
+synth_0525,synthetic,data/synthetic/synth_0525.wav,1.0,synthetic,146.79,49.99,D3,437.6,0.4117,mid dark long loud sine fm pad
+synth_0526,synthetic,data/synthetic/synth_0526.wav,1.0,synthetic,546.88,72.76,C♯5,579.8,0.2382,mid dark long loud triangle fm resonant pad
+synth_0527,synthetic,data/synthetic/synth_0527.wav,1.0,synthetic,341.54,64.61,F4,1518.5,0.3611,low warm long loud saw fm plucky
+synth_0528,synthetic,data/synthetic/synth_0528.wav,1.0,synthetic,899.0,81.37,A5,1192.2,0.3146,low warm long loud triangle fm
+synth_0529,synthetic,data/synthetic/synth_0529.wav,1.0,synthetic,298.85,62.3,D4,1852.0,0.3038,mid warm long loud saw
+synth_0530,synthetic,data/synthetic/synth_0530.wav,1.0,synthetic,569.72,73.47,C♯5,895.7,0.1924,mid warm long loud triangle plucky
+synth_0531,synthetic,data/synthetic/synth_0531.wav,1.0,synthetic,440.69,69.03,A4,3937.3,0.4525,low bright long loud saw fm plucky
+synth_0532,synthetic,data/synthetic/synth_0532.wav,1.0,synthetic,104.32,44.08,G♯2,262.9,0.4927,low dark long loud saw
+synth_0533,synthetic,data/synthetic/synth_0533.wav,1.0,synthetic,788.89,79.11,G5,2966.2,0.3666,low bright long loud square fm
+synth_0534,synthetic,data/synthetic/synth_0534.wav,1.0,synthetic,674.42,76.39,E5,4828.5,0.4184,low bright long loud square fm
+synth_0535,synthetic,data/synthetic/synth_0535.wav,1.0,synthetic,579.41,73.77,D5,3674.2,0.325,low bright long loud saw fm
+synth_0536,synthetic,data/synthetic/synth_0536.wav,1.0,synthetic,73.26,37.96,D2,147.2,0.2717,low dark long loud sine plucky
+synth_0537,synthetic,data/synthetic/synth_0537.wav,1.0,synthetic,999.17,83.2,B5,585.8,0.1666,low dark long loud square fm pad
+synth_0538,synthetic,data/synthetic/synth_0538.wav,1.0,synthetic,92.54,42.01,F♯2,268.7,0.3118,low dark long loud triangle
+synth_0539,synthetic,data/synthetic/synth_0539.wav,1.0,synthetic,449.3,69.36,A4,603.2,0.2106,low dark long loud triangle fm
+synth_0540,synthetic,data/synthetic/synth_0540.wav,1.0,synthetic,162.67,51.77,E3,1132.1,0.2203,mid warm long loud square fm resonant
+synth_0541,synthetic,data/synthetic/synth_0541.wav,1.0,synthetic,411.62,67.85,G♯4,1939.6,0.1512,low warm long loud saw fm
+synth_0542,synthetic,data/synthetic/synth_0542.wav,1.0,synthetic,273.16,60.75,C♯4,2794.0,0.1621,mid bright long loud triangle fm pad
+synth_0543,synthetic,data/synthetic/synth_0543.wav,1.0,synthetic,492.72,70.96,B4,2278.7,0.3981,mid bright long loud sine fm resonant
+synth_0544,synthetic,data/synthetic/synth_0544.wav,1.0,synthetic,165.23,52.04,E3,248.7,0.1571,low dark long loud saw fm
+synth_0545,synthetic,data/synthetic/synth_0545.wav,1.0,synthetic,402.62,67.46,G4,571.9,0.0882,mid dark long loud triangle plucky
+synth_0546,synthetic,data/synthetic/synth_0546.wav,1.0,synthetic,772.15,78.74,G5,2158.9,0.2117,low bright long loud saw fm
+synth_0547,synthetic,data/synthetic/synth_0547.wav,1.0,synthetic,66.11,36.18,C2,549.9,0.3688,low dark long loud saw plucky
+synth_0548,synthetic,data/synthetic/synth_0548.wav,1.0,synthetic,325.25,63.77,E4,1595.6,0.3305,low warm long loud sine resonant plucky
+synth_0549,synthetic,data/synthetic/synth_0549.wav,1.0,synthetic,252.55,59.39,B3,239.0,0.2369,mid dark long loud triangle fm plucky
+synth_0550,synthetic,data/synthetic/synth_0550.wav,1.0,synthetic,99.59,43.28,G2,207.4,0.3223,low dark long loud triangle plucky
+synth_0551,synthetic,data/synthetic/synth_0551.wav,1.0,synthetic,105.24,44.23,G♯2,2388.0,0.2237,low bright long loud square
+synth_0552,synthetic,data/synthetic/synth_0552.wav,1.0,synthetic,251.61,59.32,B3,1065.3,0.1921,low warm long loud triangle fm
+synth_0553,synthetic,data/synthetic/synth_0553.wav,1.0,synthetic,113.25,45.5,A♯2,1091.9,0.2825,mid warm long loud sine fm resonant pad
+synth_0554,synthetic,data/synthetic/synth_0554.wav,1.0,synthetic,308.01,62.83,D♯4,847.1,0.2794,low warm long loud triangle fm
+synth_0555,synthetic,data/synthetic/synth_0555.wav,1.0,synthetic,126.96,47.48,B2,1052.5,0.236,low warm long loud saw fm pad
+synth_0556,synthetic,data/synthetic/synth_0556.wav,1.0,synthetic,68.6,36.82,C♯2,2003.0,0.1471,noisy bright long loud saw fm resonant
+synth_0557,synthetic,data/synthetic/synth_0557.wav,1.0,synthetic,74.4,38.23,D2,380.9,0.2424,mid dark long loud square fm resonant
+synth_0558,synthetic,data/synthetic/synth_0558.wav,1.0,synthetic,84.99,40.53,F2,265.8,0.1412,low dark long loud saw fm pad
+synth_0559,synthetic,data/synthetic/synth_0559.wav,1.0,synthetic,400.38,67.37,G4,2377.1,0.2862,mid bright long loud triangle fm plucky
+synth_0560,synthetic,data/synthetic/synth_0560.wav,1.0,synthetic,106.09,44.37,G♯2,186.3,0.3845,low dark long loud sine fm
+synth_0561,synthetic,data/synthetic/synth_0561.wav,1.0,synthetic,210.77,56.26,G♯3,561.5,0.458,mid dark long loud sine fm plucky
+synth_0562,synthetic,data/synthetic/synth_0562.wav,1.0,synthetic,114.4,45.68,A♯2,189.6,0.4165,low dark long loud square fm plucky
+synth_0563,synthetic,data/synthetic/synth_0563.wav,1.0,synthetic,97.39,42.89,G2,562.9,0.4419,low dark long loud sine fm
+synth_0564,synthetic,data/synthetic/synth_0564.wav,1.0,synthetic,577.64,73.71,D5,2386.8,0.2466,mid bright long loud saw fm pad
+synth_0565,synthetic,data/synthetic/synth_0565.wav,1.0,synthetic,607.72,74.59,D♯5,1684.6,0.4252,mid warm long loud square fm plucky
+synth_0566,synthetic,data/synthetic/synth_0566.wav,1.0,synthetic,813.97,79.65,G♯5,1411.3,0.2172,mid warm long loud sine fm plucky
+synth_0567,synthetic,data/synthetic/synth_0567.wav,1.0,synthetic,184.64,53.97,F♯3,3601.4,0.1439,mid bright long loud triangle fm resonant plucky
+synth_0568,synthetic,data/synthetic/synth_0568.wav,1.0,synthetic,355.51,65.31,F4,991.9,0.1819,low warm long loud saw fm pad
+synth_0569,synthetic,data/synthetic/synth_0569.wav,1.0,synthetic,74.08,38.16,D2,1510.3,0.0848,low warm long loud square plucky
+synth_0570,synthetic,data/synthetic/synth_0570.wav,1.0,synthetic,281.58,61.27,C♯4,4619.8,0.2807,low bright long loud square fm resonant
+synth_0571,synthetic,data/synthetic/synth_0571.wav,1.0,synthetic,88.42,41.22,F2,571.1,0.3369,low dark long loud triangle fm resonant pad
+synth_0572,synthetic,data/synthetic/synth_0572.wav,1.0,synthetic,620.35,74.95,D♯5,2186.3,0.2249,low bright long loud saw fm plucky
+synth_0573,synthetic,data/synthetic/synth_0573.wav,1.0,synthetic,809.94,79.56,G♯5,506.6,0.1981,low dark long loud square fm
+synth_0574,synthetic,data/synthetic/synth_0574.wav,1.0,synthetic,95.08,42.48,F♯2,314.0,0.2929,noisy dark long loud sine fm
+synth_0575,synthetic,data/synthetic/synth_0575.wav,1.0,synthetic,872.34,80.85,A5,1990.8,0.2167,noisy warm long loud saw fm resonant pad
+synth_0576,synthetic,data/synthetic/synth_0576.wav,1.0,synthetic,119.91,46.49,A♯2,571.9,0.3322,low dark long loud saw fm
+synth_0577,synthetic,data/synthetic/synth_0577.wav,1.0,synthetic,271.82,60.66,C♯4,2662.2,0.0641,mid bright long loud sine fm plucky
+synth_0578,synthetic,data/synthetic/synth_0578.wav,1.0,synthetic,195.81,54.98,G3,588.1,0.4019,mid dark long loud sine fm resonant
+synth_0579,synthetic,data/synthetic/synth_0579.wav,1.0,synthetic,80.64,39.62,E2,245.4,0.4325,low dark long loud square
+synth_0580,synthetic,data/synthetic/synth_0580.wav,1.0,synthetic,108.57,44.77,A2,2989.2,0.3002,low bright long loud saw fm resonant
+synth_0581,synthetic,data/synthetic/synth_0581.wav,1.0,synthetic,425.85,68.43,G♯4,2696.6,0.2707,low bright long loud square fm
+synth_0582,synthetic,data/synthetic/synth_0582.wav,1.0,synthetic,152.07,50.61,D♯3,1848.8,0.292,mid warm long loud square fm plucky
+synth_0583,synthetic,data/synthetic/synth_0583.wav,1.0,synthetic,91.61,41.83,F♯2,269.0,0.2483,mid dark long loud triangle fm
+synth_0584,synthetic,data/synthetic/synth_0584.wav,1.0,synthetic,810.65,79.58,G♯5,1423.7,0.4398,mid warm long loud sine fm
+synth_0585,synthetic,data/synthetic/synth_0585.wav,1.0,synthetic,523.95,72.02,C5,2717.3,0.3521,mid bright long loud sine fm resonant plucky
+synth_0586,synthetic,data/synthetic/synth_0586.wav,1.0,synthetic,487.61,70.78,B4,1157.8,0.1463,mid warm long loud triangle plucky
+synth_0587,synthetic,data/synthetic/synth_0587.wav,1.0,synthetic,632.15,75.27,D♯5,3492.6,0.4292,high bright long loud saw
+synth_0588,synthetic,data/synthetic/synth_0588.wav,1.0,synthetic,147.47,50.08,D3,994.0,0.3627,mid warm long loud square fm plucky
+synth_0589,synthetic,data/synthetic/synth_0589.wav,1.0,synthetic,452.68,69.49,A4,1516.7,0.4717,mid warm long loud triangle fm resonant plucky
+synth_0590,synthetic,data/synthetic/synth_0590.wav,1.0,synthetic,331.32,64.09,E4,597.6,0.3884,mid dark long loud triangle resonant
+synth_0591,synthetic,data/synthetic/synth_0591.wav,1.0,synthetic,119.56,46.44,A♯2,281.0,0.2384,low dark long loud triangle pad
+synth_0592,synthetic,data/synthetic/synth_0592.wav,1.0,synthetic,989.85,83.04,B5,679.7,0.282,low dark long loud triangle fm resonant plucky
+synth_0593,synthetic,data/synthetic/synth_0593.wav,1.0,synthetic,110.14,45.02,A2,378.8,0.4271,low dark long loud triangle fm
+synth_0594,synthetic,data/synthetic/synth_0594.wav,1.0,synthetic,127.99,47.62,C3,167.6,0.229,low dark long loud triangle fm plucky
+synth_0595,synthetic,data/synthetic/synth_0595.wav,1.0,synthetic,173.07,52.85,F3,666.6,0.1805,mid dark long loud saw fm resonant plucky
+synth_0596,synthetic,data/synthetic/synth_0596.wav,1.0,synthetic,667.13,76.21,E5,3986.6,0.1805,mid bright long loud saw resonant pad
+synth_0597,synthetic,data/synthetic/synth_0597.wav,1.0,synthetic,634.94,75.35,D♯5,571.5,0.2439,low dark long loud triangle resonant
+synth_0598,synthetic,data/synthetic/synth_0598.wav,1.0,synthetic,836.73,80.13,G♯5,418.7,0.2539,low dark long loud saw fm resonant pad
+synth_0599,synthetic,data/synthetic/synth_0599.wav,1.0,synthetic,234.24,58.09,A♯3,473.9,0.3031,low dark long loud saw fm
+synth_0600,synthetic,data/synthetic/synth_0600.wav,1.0,synthetic,168.94,52.43,E3,439.8,0.3236,mid dark long loud triangle fm resonant
+synth_0601,synthetic,data/synthetic/synth_0601.wav,1.0,synthetic,146.01,49.9,D3,996.5,0.2842,mid warm long loud triangle fm plucky
+synth_0602,synthetic,data/synthetic/synth_0602.wav,1.0,synthetic,143.35,49.58,D3,281.2,0.2165,low dark long loud triangle fm plucky
+synth_0603,synthetic,data/synthetic/synth_0603.wav,1.0,synthetic,627.49,75.15,D♯5,2864.1,0.419,low bright long loud triangle fm plucky
+synth_0604,synthetic,data/synthetic/synth_0604.wav,1.0,synthetic,73.81,38.09,D2,184.0,0.1921,low dark long loud square resonant plucky
+synth_0605,synthetic,data/synthetic/synth_0605.wav,1.0,synthetic,155.83,51.03,D♯3,395.3,0.1792,mid dark long loud triangle fm
+synth_0606,synthetic,data/synthetic/synth_0606.wav,1.0,synthetic,552.08,72.93,C♯5,3233.0,0.2697,low bright long loud triangle fm resonant plucky
+synth_0607,synthetic,data/synthetic/synth_0607.wav,1.0,synthetic,387.75,66.81,G4,1237.8,0.2737,mid warm long loud triangle fm plucky
+synth_0608,synthetic,data/synthetic/synth_0608.wav,1.0,synthetic,173.83,52.92,F3,578.7,0.3037,low dark long loud triangle fm resonant
+synth_0609,synthetic,data/synthetic/synth_0609.wav,1.0,synthetic,787.42,79.08,G5,1745.4,0.1379,mid warm long loud triangle fm pad
+synth_0610,synthetic,data/synthetic/synth_0610.wav,1.0,synthetic,442.27,69.09,A4,1188.1,0.1732,mid warm long loud triangle fm resonant
+synth_0611,synthetic,data/synthetic/synth_0611.wav,1.0,synthetic,99.56,43.27,G2,809.3,0.3455,noisy warm long loud saw fm plucky
+synth_0612,synthetic,data/synthetic/synth_0612.wav,1.0,synthetic,113.25,45.5,A♯2,942.4,0.2667,low warm long loud square fm resonant pad
+synth_0613,synthetic,data/synthetic/synth_0613.wav,1.0,synthetic,203.87,55.68,G♯3,347.8,0.2902,mid dark long loud saw resonant plucky
+synth_0614,synthetic,data/synthetic/synth_0614.wav,1.0,synthetic,246.91,59.0,B3,182.5,0.16,low dark long loud triangle fm resonant plucky
+synth_0615,synthetic,data/synthetic/synth_0615.wav,1.0,synthetic,584.11,73.9,D5,364.5,0.11,low dark long loud square fm resonant plucky
+synth_0616,synthetic,data/synthetic/synth_0616.wav,1.0,synthetic,231.13,57.85,A♯3,2502.0,0.485,low bright long loud triangle plucky
+synth_0617,synthetic,data/synthetic/synth_0617.wav,1.0,synthetic,590.82,74.1,D5,579.4,0.2314,low dark long loud saw fm
+synth_0618,synthetic,data/synthetic/synth_0618.wav,1.0,synthetic,570.25,73.49,C♯5,880.7,0.3154,low warm long loud square fm plucky
+synth_0619,synthetic,data/synthetic/synth_0619.wav,1.0,synthetic,411.59,67.84,G♯4,694.5,0.3045,mid dark long loud sine resonant
+synth_0620,synthetic,data/synthetic/synth_0620.wav,1.0,synthetic,269.84,60.54,C♯4,843.7,0.2966,mid warm long loud triangle fm plucky
+synth_0621,synthetic,data/synthetic/synth_0621.wav,1.0,synthetic,65.58,36.05,C2,129.7,0.1954,low dark long loud triangle fm pad
+synth_0622,synthetic,data/synthetic/synth_0622.wav,1.0,synthetic,87.93,41.12,F2,879.6,0.3948,low warm long loud saw fm plucky
+synth_0623,synthetic,data/synthetic/synth_0623.wav,1.0,synthetic,361.55,65.6,F♯4,957.3,0.3804,mid warm long loud square plucky
+synth_0624,synthetic,data/synthetic/synth_0624.wav,1.0,synthetic,373.31,66.15,F♯4,667.5,0.2713,low dark long loud saw fm
+synth_0625,synthetic,data/synthetic/synth_0625.wav,1.0,synthetic,643.75,75.59,E5,2484.5,0.1978,mid bright long loud saw fm pad
+synth_0626,synthetic,data/synthetic/synth_0626.wav,1.0,synthetic,83.46,40.22,E2,2411.5,0.3572,low bright long loud square fm
+synth_0627,synthetic,data/synthetic/synth_0627.wav,1.0,synthetic,171.99,52.74,F3,1006.6,0.2685,low warm long loud triangle fm plucky
+synth_0628,synthetic,data/synthetic/synth_0628.wav,1.0,synthetic,111.39,45.22,A2,329.1,0.284,mid dark long loud saw fm resonant
+synth_0629,synthetic,data/synthetic/synth_0629.wav,1.0,synthetic,134.69,48.51,C♯3,273.9,0.3693,low dark long loud sine fm resonant pad
+synth_0630,synthetic,data/synthetic/synth_0630.wav,1.0,synthetic,148.19,50.16,D3,576.9,0.0841,low dark long loud saw fm resonant
+synth_0631,synthetic,data/synthetic/synth_0631.wav,1.0,synthetic,264.68,60.2,C4,639.9,0.1434,low dark long loud triangle fm resonant
+synth_0632,synthetic,data/synthetic/synth_0632.wav,1.0,synthetic,703.72,77.13,F5,373.5,0.2796,mid dark long loud saw fm
+synth_0633,synthetic,data/synthetic/synth_0633.wav,1.0,synthetic,262.6,60.06,C4,726.7,0.1885,low dark long loud triangle fm resonant pad
+synth_0634,synthetic,data/synthetic/synth_0634.wav,1.0,synthetic,756.22,78.38,F♯5,1199.7,0.2904,low warm long loud saw fm plucky
+synth_0635,synthetic,data/synthetic/synth_0635.wav,1.0,synthetic,72.64,37.82,D2,534.4,0.386,low dark long loud square fm plucky
+synth_0636,synthetic,data/synthetic/synth_0636.wav,1.0,synthetic,303.4,62.56,D♯4,190.2,0.2046,low dark long loud triangle fm plucky
+synth_0637,synthetic,data/synthetic/synth_0637.wav,1.0,synthetic,200.46,55.39,G3,344.2,0.3899,mid dark long loud sine fm resonant plucky
+synth_0638,synthetic,data/synthetic/synth_0638.wav,1.0,synthetic,630.17,75.22,D♯5,760.9,0.3591,low dark long loud sine fm resonant
+synth_0639,synthetic,data/synthetic/synth_0639.wav,1.0,synthetic,69.33,37.01,C♯2,3945.7,0.1158,low bright long loud saw fm resonant pad
+synth_0640,synthetic,data/synthetic/synth_0640.wav,1.0,synthetic,381.51,66.53,G4,1632.2,0.3856,low warm long loud triangle fm
+synth_0641,synthetic,data/synthetic/synth_0641.wav,1.0,synthetic,82.72,40.07,E2,133.9,0.0671,low dark long loud sine resonant plucky
+synth_0642,synthetic,data/synthetic/synth_0642.wav,1.0,synthetic,421.59,68.26,G♯4,3458.8,0.199,low bright long loud saw fm
+synth_0643,synthetic,data/synthetic/synth_0643.wav,1.0,synthetic,115.95,45.91,A♯2,336.5,0.2818,low dark long loud saw fm resonant
+synth_0644,synthetic,data/synthetic/synth_0644.wav,1.0,synthetic,170.69,52.61,F3,433.3,0.383,low dark long loud triangle fm
+synth_0645,synthetic,data/synthetic/synth_0645.wav,1.0,synthetic,165.55,52.08,E3,174.0,0.3442,mid dark long loud sine plucky
+synth_0646,synthetic,data/synthetic/synth_0646.wav,1.0,synthetic,572.5,73.56,D5,2498.1,0.2281,low bright long loud saw fm pad
+synth_0647,synthetic,data/synthetic/synth_0647.wav,1.0,synthetic,138.87,49.03,C♯3,161.1,0.3169,mid dark long loud saw
+synth_0648,synthetic,data/synthetic/synth_0648.wav,1.0,synthetic,606.87,74.57,D♯5,2547.9,0.341,mid bright long loud sine fm
+synth_0649,synthetic,data/synthetic/synth_0649.wav,1.0,synthetic,997.66,83.17,B5,2486.8,0.3977,mid bright long loud sine fm
+synth_0650,synthetic,data/synthetic/synth_0650.wav,1.0,synthetic,102.58,43.79,G♯2,833.6,0.2413,low warm long loud square fm resonant
+synth_0651,synthetic,data/synthetic/synth_0651.wav,1.0,synthetic,234.81,58.13,A♯3,277.3,0.5891,mid dark long loud saw resonant plucky
+synth_0652,synthetic,data/synthetic/synth_0652.wav,1.0,synthetic,68.09,36.69,C♯2,386.2,0.1391,noisy dark long loud saw resonant
+synth_0653,synthetic,data/synthetic/synth_0653.wav,1.0,synthetic,429.05,68.56,A4,1123.7,0.4742,mid warm long loud saw fm
+synth_0654,synthetic,data/synthetic/synth_0654.wav,1.0,synthetic,109.01,44.84,A2,435.7,0.2434,low dark long loud saw plucky
+synth_0655,synthetic,data/synthetic/synth_0655.wav,1.0,synthetic,248.54,59.11,B3,2086.5,0.1958,low bright long loud triangle fm
+synth_0656,synthetic,data/synthetic/synth_0656.wav,1.0,synthetic,68.8,36.87,C♯2,272.2,0.3185,low dark long loud triangle fm plucky
+synth_0657,synthetic,data/synthetic/synth_0657.wav,1.0,synthetic,225.55,57.43,A3,298.5,0.5386,low dark long loud triangle
+synth_0658,synthetic,data/synthetic/synth_0658.wav,1.0,synthetic,962.26,82.55,B5,3170.4,0.3579,low bright long loud saw fm resonant
+synth_0659,synthetic,data/synthetic/synth_0659.wav,1.0,synthetic,551.6,72.91,C♯5,1694.3,0.3368,mid warm long loud triangle fm
+synth_0660,synthetic,data/synthetic/synth_0660.wav,1.0,synthetic,165.94,52.12,E3,196.1,0.3613,mid dark long loud saw fm pad
+synth_0661,synthetic,data/synthetic/synth_0661.wav,1.0,synthetic,172.45,52.78,F3,902.7,0.6646,low warm long loud saw
+synth_0662,synthetic,data/synthetic/synth_0662.wav,1.0,synthetic,243.85,58.78,B3,2213.5,0.4656,mid bright long loud triangle fm plucky
+synth_0663,synthetic,data/synthetic/synth_0663.wav,1.0,synthetic,559.82,73.17,C♯5,885.3,0.4199,mid warm long loud sine fm
+synth_0664,synthetic,data/synthetic/synth_0664.wav,1.0,synthetic,663.07,76.1,E5,1715.4,0.2012,mid warm long loud square resonant pad
+synth_0665,synthetic,data/synthetic/synth_0665.wav,1.0,synthetic,196.34,55.03,G3,557.9,0.1446,low dark long loud saw fm plucky
+synth_0666,synthetic,data/synthetic/synth_0666.wav,1.0,synthetic,82.9,40.1,E2,317.3,0.3628,low dark long loud square fm
+synth_0667,synthetic,data/synthetic/synth_0667.wav,1.0,synthetic,69.92,37.16,C♯2,421.0,0.3292,low dark long loud triangle fm
+synth_0668,synthetic,data/synthetic/synth_0668.wav,1.0,synthetic,210.11,56.2,G♯3,316.1,0.3008,mid dark long loud sine fm resonant
+synth_0669,synthetic,data/synthetic/synth_0669.wav,1.0,synthetic,104.08,44.04,G♯2,557.9,0.0549,low dark long loud square fm plucky
+synth_0670,synthetic,data/synthetic/synth_0670.wav,1.0,synthetic,126.08,47.36,B2,857.5,0.298,low warm long loud saw fm resonant
+synth_0671,synthetic,data/synthetic/synth_0671.wav,1.0,synthetic,712.02,77.33,F5,1861.7,0.2187,high warm long loud saw fm pad
+synth_0672,synthetic,data/synthetic/synth_0672.wav,1.0,synthetic,184.05,53.91,F♯3,1643.8,0.4194,low warm long loud saw fm
+synth_0673,synthetic,data/synthetic/synth_0673.wav,1.0,synthetic,903.56,81.46,A5,1243.5,0.4509,high warm long loud triangle fm resonant plucky
+synth_0674,synthetic,data/synthetic/synth_0674.wav,1.0,synthetic,664.02,76.12,E5,1513.6,0.2078,high warm long loud sine resonant pad
+synth_0675,synthetic,data/synthetic/synth_0675.wav,1.0,synthetic,205.63,55.83,G♯3,587.4,0.4543,low dark long loud triangle fm
+synth_0676,synthetic,data/synthetic/synth_0676.wav,1.0,synthetic,201.16,55.45,G3,212.6,0.3942,low dark long loud sine fm plucky
+synth_0677,synthetic,data/synthetic/synth_0677.wav,1.0,synthetic,302.76,62.53,D♯4,2250.1,0.2552,mid bright long loud sine fm
+synth_0678,synthetic,data/synthetic/synth_0678.wav,1.0,synthetic,102.69,43.81,G♯2,510.5,0.0602,low dark long loud saw fm resonant plucky
+synth_0679,synthetic,data/synthetic/synth_0679.wav,1.0,synthetic,244.76,58.85,B3,795.4,0.2872,low dark long loud sine fm resonant
+synth_0680,synthetic,data/synthetic/synth_0680.wav,1.0,synthetic,373.38,66.16,F♯4,460.7,0.204,low dark long loud square fm resonant
+synth_0681,synthetic,data/synthetic/synth_0681.wav,1.0,synthetic,335.28,64.29,E4,3521.7,0.284,mid bright long loud triangle fm resonant
+synth_0682,synthetic,data/synthetic/synth_0682.wav,1.0,synthetic,500.69,71.24,B4,2503.3,0.2271,low bright long loud saw fm
+synth_0683,synthetic,data/synthetic/synth_0683.wav,1.0,synthetic,180.07,53.53,F♯3,1822.1,0.4793,mid warm long loud square fm pad
+synth_0684,synthetic,data/synthetic/synth_0684.wav,1.0,synthetic,143.59,49.61,D3,1030.4,0.1967,mid warm long loud sine fm pad
+synth_0685,synthetic,data/synthetic/synth_0685.wav,1.0,synthetic,929.93,81.96,A♯5,1631.4,0.3261,high warm long loud saw
+synth_0686,synthetic,data/synthetic/synth_0686.wav,1.0,synthetic,91.09,41.73,F♯2,173.5,0.1322,mid dark long loud triangle fm resonant
+synth_0687,synthetic,data/synthetic/synth_0687.wav,1.0,synthetic,888.72,81.17,A5,3008.1,0.3384,low bright long loud square resonant plucky
+synth_0688,synthetic,data/synthetic/synth_0688.wav,1.0,synthetic,100.64,43.46,G2,802.9,0.1256,low warm long loud sine fm plucky
+synth_0689,synthetic,data/synthetic/synth_0689.wav,1.0,synthetic,639.28,75.47,D♯5,3535.0,0.1512,mid bright long loud triangle fm plucky
+synth_0690,synthetic,data/synthetic/synth_0690.wav,1.0,synthetic,183.14,53.83,F♯3,747.6,0.3078,low dark long loud saw fm plucky
+synth_0691,synthetic,data/synthetic/synth_0691.wav,1.0,synthetic,122.45,46.86,B2,686.1,0.3699,low dark long loud triangle fm pad
+synth_0692,synthetic,data/synthetic/synth_0692.wav,1.0,synthetic,847.38,80.35,G♯5,3181.8,0.2593,low bright long loud square fm
+synth_0693,synthetic,data/synthetic/synth_0693.wav,1.0,synthetic,321.34,63.56,E4,1001.8,0.4791,mid warm long loud saw fm plucky
+synth_0694,synthetic,data/synthetic/synth_0694.wav,1.0,synthetic,286.82,61.59,D4,1557.2,0.1634,mid warm long loud square fm
+synth_0695,synthetic,data/synthetic/synth_0695.wav,1.0,synthetic,206.62,55.91,G♯3,1015.3,0.4486,high warm long loud triangle fm plucky
+synth_0696,synthetic,data/synthetic/synth_0696.wav,1.0,synthetic,450.83,69.42,A4,366.0,0.2354,mid dark long loud square resonant
+synth_0697,synthetic,data/synthetic/synth_0697.wav,1.0,synthetic,67.05,36.43,C2,326.3,0.275,mid dark long loud triangle fm resonant pad
+synth_0698,synthetic,data/synthetic/synth_0698.wav,1.0,synthetic,590.43,74.09,D5,4677.7,0.3902,low bright long loud saw fm pad
+synth_0699,synthetic,data/synthetic/synth_0699.wav,1.0,synthetic,76.64,38.74,D♯2,300.7,0.4862,low dark long loud triangle
+synth_0700,synthetic,data/synthetic/synth_0700.wav,1.0,synthetic,966.4,82.62,B5,194.8,0.421,low dark long loud saw fm
+synth_0701,synthetic,data/synthetic/synth_0701.wav,1.0,synthetic,1033.95,83.79,C6,552.5,0.211,mid dark long loud saw fm
+synth_0702,synthetic,data/synthetic/synth_0702.wav,1.0,synthetic,169.64,52.5,E3,1213.0,0.1917,mid warm long loud saw resonant plucky
+synth_0703,synthetic,data/synthetic/synth_0703.wav,1.0,synthetic,759.55,78.45,F♯5,1596.7,0.5048,low warm long loud triangle fm plucky
+synth_0704,synthetic,data/synthetic/synth_0704.wav,1.0,synthetic,88.55,41.25,F2,965.9,0.3349,mid warm long loud saw fm resonant
+synth_0705,synthetic,data/synthetic/synth_0705.wav,1.0,synthetic,306.84,62.76,D♯4,223.6,0.549,low dark long loud square fm pad
+synth_0706,synthetic,data/synthetic/synth_0706.wav,1.0,synthetic,834.73,80.09,G♯5,1183.9,0.38,mid warm long loud saw fm pad
+synth_0707,synthetic,data/synthetic/synth_0707.wav,1.0,synthetic,355.23,65.3,F4,3037.6,0.2927,mid bright long loud sine fm pad
+synth_0708,synthetic,data/synthetic/synth_0708.wav,1.0,synthetic,136.86,48.78,C♯3,119.2,0.3853,low dark long loud triangle fm resonant
+synth_0709,synthetic,data/synthetic/synth_0709.wav,1.0,synthetic,144.86,49.77,D3,300.2,0.2631,mid dark long loud sine
+synth_0710,synthetic,data/synthetic/synth_0710.wav,1.0,synthetic,628.85,75.18,D♯5,489.3,0.5086,mid dark long loud sine fm
+synth_0711,synthetic,data/synthetic/synth_0711.wav,1.0,synthetic,422.31,68.29,G♯4,407.6,0.1343,mid dark long loud triangle fm resonant plucky
+synth_0712,synthetic,data/synthetic/synth_0712.wav,1.0,synthetic,481.33,70.55,B4,1531.3,0.225,mid warm long loud square fm
+synth_0713,synthetic,data/synthetic/synth_0713.wav,1.0,synthetic,159.12,51.39,D♯3,284.1,0.1893,low dark long loud saw fm
+synth_0714,synthetic,data/synthetic/synth_0714.wav,1.0,synthetic,627.15,75.14,D♯5,173.2,0.3837,low dark long loud sine fm pad
+synth_0715,synthetic,data/synthetic/synth_0715.wav,1.0,synthetic,457.91,69.69,A♯4,1337.6,0.2746,high warm long loud square fm resonant pad
+synth_0716,synthetic,data/synthetic/synth_0716.wav,1.0,synthetic,96.55,42.74,G2,221.2,0.4703,low dark long loud sine resonant
+synth_0717,synthetic,data/synthetic/synth_0717.wav,1.0,synthetic,572.68,73.56,D5,1905.0,0.0997,low warm long loud saw fm plucky
+synth_0718,synthetic,data/synthetic/synth_0718.wav,1.0,synthetic,533.73,72.34,C5,2559.6,0.1794,high bright long loud square fm resonant plucky
+synth_0719,synthetic,data/synthetic/synth_0719.wav,1.0,synthetic,161.87,51.69,E3,1789.5,0.2119,mid warm long loud saw plucky
+synth_0720,synthetic,data/synthetic/synth_0720.wav,1.0,synthetic,122.92,46.92,B2,1498.1,0.2207,low warm long loud saw fm plucky
+synth_0721,synthetic,data/synthetic/synth_0721.wav,1.0,synthetic,76.2,38.64,D♯2,1538.9,0.4946,low warm long loud sine fm
+synth_0722,synthetic,data/synthetic/synth_0722.wav,1.0,synthetic,554.4,73.0,C♯5,482.7,0.3373,high dark long loud saw
+synth_0723,synthetic,data/synthetic/synth_0723.wav,1.0,synthetic,801.84,79.39,G5,894.0,0.1293,mid warm long loud saw fm plucky
+synth_0724,synthetic,data/synthetic/synth_0724.wav,1.0,synthetic,239.58,58.48,A♯3,1354.5,0.3543,low warm long loud triangle fm pad
+synth_0725,synthetic,data/synthetic/synth_0725.wav,1.0,synthetic,89.74,41.48,F2,578.5,0.3431,low dark long loud sine fm
+synth_0726,synthetic,data/synthetic/synth_0726.wav,1.0,synthetic,349.61,65.02,F4,3982.6,0.2179,mid bright long loud saw plucky
+synth_0727,synthetic,data/synthetic/synth_0727.wav,1.0,synthetic,120.29,46.55,B2,815.6,0.3042,low warm long loud triangle fm
+synth_0728,synthetic,data/synthetic/synth_0728.wav,1.0,synthetic,671.86,76.33,E5,686.2,0.2356,mid dark long loud triangle fm pad
+synth_0729,synthetic,data/synthetic/synth_0729.wav,1.0,synthetic,146.57,49.97,D3,853.1,0.2942,mid warm long loud triangle fm
+synth_0730,synthetic,data/synthetic/synth_0730.wav,1.0,synthetic,490.01,70.86,B4,867.4,0.1897,high warm long loud sine fm plucky
+synth_0731,synthetic,data/synthetic/synth_0731.wav,1.0,synthetic,114.51,45.7,A♯2,1170.7,0.4119,low warm long loud triangle plucky
+synth_0732,synthetic,data/synthetic/synth_0732.wav,1.0,synthetic,557.76,73.11,C♯5,658.4,0.2084,mid dark long loud triangle fm plucky
+synth_0733,synthetic,data/synthetic/synth_0733.wav,1.0,synthetic,1014.03,83.45,B5,1069.3,0.1695,mid warm long loud sine fm pad
+synth_0734,synthetic,data/synthetic/synth_0734.wav,1.0,synthetic,91.62,41.83,F♯2,972.1,0.4457,low warm long loud sine fm
+synth_0735,synthetic,data/synthetic/synth_0735.wav,1.0,synthetic,472.46,70.23,A♯4,983.1,0.2269,mid warm long loud saw fm
+synth_0736,synthetic,data/synthetic/synth_0736.wav,1.0,synthetic,248.85,59.13,B3,433.2,0.3276,low dark long loud triangle fm resonant plucky
+synth_0737,synthetic,data/synthetic/synth_0737.wav,1.0,synthetic,323.22,63.66,E4,388.3,0.1699,mid dark long loud sine fm resonant
+synth_0738,synthetic,data/synthetic/synth_0738.wav,1.0,synthetic,684.96,76.66,F5,430.5,0.4142,mid dark long loud triangle fm resonant plucky
+synth_0739,synthetic,data/synthetic/synth_0739.wav,1.0,synthetic,279.09,61.12,C♯4,583.8,0.3356,low dark long loud saw fm
+synth_0740,synthetic,data/synthetic/synth_0740.wav,1.0,synthetic,215.73,56.66,A3,1284.4,0.4747,low warm long loud triangle fm plucky
+synth_0741,synthetic,data/synthetic/synth_0741.wav,1.0,synthetic,90.49,41.62,F♯2,2468.6,0.3673,low bright long loud triangle fm resonant plucky
+synth_0742,synthetic,data/synthetic/synth_0742.wav,1.0,synthetic,441.43,69.06,A4,2903.0,0.3388,mid bright long loud square fm resonant
+synth_0743,synthetic,data/synthetic/synth_0743.wav,1.0,synthetic,841.81,80.23,G♯5,743.8,0.2001,high dark long loud triangle
+synth_0744,synthetic,data/synthetic/synth_0744.wav,1.0,synthetic,139.73,49.14,C♯3,344.9,0.2527,low dark long loud saw fm plucky
+synth_0745,synthetic,data/synthetic/synth_0745.wav,1.0,synthetic,825.47,79.89,G♯5,428.9,0.3453,mid dark long loud triangle fm resonant
+synth_0746,synthetic,data/synthetic/synth_0746.wav,1.0,synthetic,386.82,66.77,G4,741.4,0.3151,mid dark long loud sine fm
+synth_0747,synthetic,data/synthetic/synth_0747.wav,1.0,synthetic,168.27,52.36,E3,579.5,0.4983,low dark long loud saw plucky
+synth_0748,synthetic,data/synthetic/synth_0748.wav,1.0,synthetic,108.96,44.84,A2,386.0,0.2508,low dark long loud triangle fm plucky
+synth_0749,synthetic,data/synthetic/synth_0749.wav,1.0,synthetic,156.34,51.09,D♯3,1750.7,0.227,mid warm long loud saw fm
+synth_0750,synthetic,data/synthetic/synth_0750.wav,1.0,synthetic,70.67,37.34,C♯2,157.3,0.3725,low dark long loud square
+synth_0751,synthetic,data/synthetic/synth_0751.wav,1.0,synthetic,598.52,74.33,D5,1272.0,0.0833,low warm long loud sine fm
+synth_0752,synthetic,data/synthetic/synth_0752.wav,1.0,synthetic,877.62,80.95,A5,4122.6,0.1748,high bright long loud triangle fm resonant plucky
+synth_0753,synthetic,data/synthetic/synth_0753.wav,1.0,synthetic,579.01,73.75,D5,241.9,0.5354,low dark long loud triangle fm pad
+synth_0754,synthetic,data/synthetic/synth_0754.wav,1.0,synthetic,109.46,44.91,A2,169.1,0.3453,low dark long loud sine fm pad
+synth_0755,synthetic,data/synthetic/synth_0755.wav,1.0,synthetic,89.81,41.49,F2,151.8,0.4316,low dark long loud saw fm plucky
+synth_0756,synthetic,data/synthetic/synth_0756.wav,1.0,synthetic,174.79,53.02,F3,641.7,0.2127,mid dark long loud triangle fm plucky
+synth_0757,synthetic,data/synthetic/synth_0757.wav,1.0,synthetic,66.35,36.25,C2,1280.9,0.25,low warm long loud square fm plucky
+synth_0758,synthetic,data/synthetic/synth_0758.wav,1.0,synthetic,263.06,60.09,C4,997.8,0.3467,low warm long loud saw fm plucky
+synth_0759,synthetic,data/synthetic/synth_0759.wav,1.0,synthetic,536.05,72.42,C5,623.0,0.3738,high dark long loud saw fm resonant plucky
+synth_0760,synthetic,data/synthetic/synth_0760.wav,1.0,synthetic,386.76,66.77,G4,581.8,0.1685,low dark long loud triangle fm plucky
+synth_0761,synthetic,data/synthetic/synth_0761.wav,1.0,synthetic,171.06,52.64,F3,511.2,0.0944,low dark long loud saw fm
+synth_0762,synthetic,data/synthetic/synth_0762.wav,1.0,synthetic,251.64,59.33,B3,935.1,0.3392,low warm long loud saw fm plucky
+synth_0763,synthetic,data/synthetic/synth_0763.wav,1.0,synthetic,229.84,57.76,A♯3,895.5,0.276,low warm long loud sine fm
+synth_0764,synthetic,data/synthetic/synth_0764.wav,1.0,synthetic,754.65,78.34,F♯5,1100.5,0.4381,high warm long loud triangle fm plucky
+synth_0765,synthetic,data/synthetic/synth_0765.wav,1.0,synthetic,114.04,45.62,A♯2,226.2,0.2685,low dark long loud sine fm resonant
+synth_0766,synthetic,data/synthetic/synth_0766.wav,1.0,synthetic,673.05,76.36,E5,2648.7,0.442,mid bright long loud triangle fm
+synth_0767,synthetic,data/synthetic/synth_0767.wav,1.0,synthetic,696.12,76.94,F5,1312.7,0.437,mid warm long loud triangle fm plucky
+synth_0768,synthetic,data/synthetic/synth_0768.wav,1.0,synthetic,71.49,37.54,D2,273.0,0.0621,low dark long loud sine fm plucky
+synth_0769,synthetic,data/synthetic/synth_0769.wav,1.0,synthetic,75.21,38.42,D2,208.9,0.207,noisy dark long loud triangle fm resonant
+synth_0770,synthetic,data/synthetic/synth_0770.wav,1.0,synthetic,859.3,80.59,A5,907.0,0.2988,mid warm long loud saw fm
+synth_0771,synthetic,data/synthetic/synth_0771.wav,1.0,synthetic,123.11,46.95,B2,578.3,0.1206,low dark long loud triangle fm plucky
+synth_0772,synthetic,data/synthetic/synth_0772.wav,1.0,synthetic,94.63,42.39,F♯2,1363.3,0.3323,low warm long loud triangle fm plucky
+synth_0773,synthetic,data/synthetic/synth_0773.wav,1.0,synthetic,99.88,43.33,G2,396.7,0.2158,low dark long loud saw
+synth_0774,synthetic,data/synthetic/synth_0774.wav,1.0,synthetic,280.81,61.22,C♯4,2437.3,0.392,mid bright long loud triangle fm
+synth_0775,synthetic,data/synthetic/synth_0775.wav,1.0,synthetic,524.41,72.04,C5,918.1,0.2158,mid warm long loud square fm plucky
+synth_0776,synthetic,data/synthetic/synth_0776.wav,1.0,synthetic,251.07,59.29,B3,3051.3,0.355,low bright long loud saw fm
+synth_0777,synthetic,data/synthetic/synth_0777.wav,1.0,synthetic,259.76,59.88,C4,1538.6,0.2473,mid warm long loud saw fm resonant pad
+synth_0778,synthetic,data/synthetic/synth_0778.wav,1.0,synthetic,516.31,71.77,C5,573.2,0.3686,low dark long loud triangle fm
+synth_0779,synthetic,data/synthetic/synth_0779.wav,1.0,synthetic,169.42,52.48,E3,1871.7,0.3962,mid warm long loud saw fm plucky
+synth_0780,synthetic,data/synthetic/synth_0780.wav,1.0,synthetic,98.85,43.15,G2,993.4,0.2065,low warm long loud triangle fm
+synth_0781,synthetic,data/synthetic/synth_0781.wav,1.0,synthetic,101.0,43.52,G♯2,2382.5,0.1489,low bright long loud square fm plucky
+synth_0782,synthetic,data/synthetic/synth_0782.wav,1.0,synthetic,567.78,73.41,C♯5,981.2,0.4035,mid warm long loud sine fm resonant
+synth_0783,synthetic,data/synthetic/synth_0783.wav,1.0,synthetic,140.3,49.21,C♯3,665.7,0.2693,mid dark long loud sine fm resonant
+synth_0784,synthetic,data/synthetic/synth_0784.wav,1.0,synthetic,209.46,56.15,G♯3,604.9,0.5203,low dark long loud sine plucky
+synth_0785,synthetic,data/synthetic/synth_0785.wav,1.0,synthetic,101.83,43.66,G♯2,200.0,0.2885,low dark long loud sine fm plucky
+synth_0786,synthetic,data/synthetic/synth_0786.wav,1.0,synthetic,110.01,45.0,A2,524.2,0.3401,low dark long loud saw plucky
+synth_0787,synthetic,data/synthetic/synth_0787.wav,1.0,synthetic,155.01,50.94,D♯3,1528.7,0.2954,mid warm long loud square fm pad
+synth_0788,synthetic,data/synthetic/synth_0788.wav,1.0,synthetic,202.58,55.57,G♯3,342.0,0.3598,low dark long loud sine fm
+synth_0789,synthetic,data/synthetic/synth_0789.wav,1.0,synthetic,114.46,45.69,A♯2,323.7,0.2265,low dark long loud sine fm
+synth_0790,synthetic,data/synthetic/synth_0790.wav,1.0,synthetic,208.52,56.07,G♯3,616.2,0.2469,low dark long loud triangle fm plucky
+synth_0791,synthetic,data/synthetic/synth_0791.wav,1.0,synthetic,166.77,52.2,E3,1514.4,0.2412,mid warm long loud square plucky
+synth_0792,synthetic,data/synthetic/synth_0792.wav,1.0,synthetic,720.12,77.53,F♯5,878.6,0.2488,high warm long loud saw plucky
+synth_0793,synthetic,data/synthetic/synth_0793.wav,1.0,synthetic,874.71,80.9,A5,5065.1,0.4232,high bright long loud sine fm resonant
+synth_0794,synthetic,data/synthetic/synth_0794.wav,1.0,synthetic,264.33,60.18,C4,1321.2,0.45,mid warm long loud square fm plucky
+synth_0795,synthetic,data/synthetic/synth_0795.wav,1.0,synthetic,89.64,41.46,F2,524.6,0.3776,mid dark long loud square fm resonant plucky
+synth_0796,synthetic,data/synthetic/synth_0796.wav,1.0,synthetic,442.03,69.08,A4,4328.6,0.1933,low bright long loud triangle fm resonant plucky
+synth_0797,synthetic,data/synthetic/synth_0797.wav,1.0,synthetic,89.14,41.36,F2,481.9,0.2149,low dark long loud saw fm plucky
+synth_0798,synthetic,data/synthetic/synth_0798.wav,1.0,synthetic,118.0,46.22,A♯2,1271.2,0.3501,low warm long loud triangle fm resonant pad
+synth_0799,synthetic,data/synthetic/synth_0799.wav,1.0,synthetic,273.59,60.77,C♯4,399.5,0.5677,mid dark long loud sine plucky
+synth_0800,synthetic,data/synthetic/synth_0800.wav,1.0,synthetic,937.4,82.09,A♯5,1266.9,0.3864,high warm long loud sine plucky
+synth_0801,synthetic,data/synthetic/synth_0801.wav,1.0,synthetic,487.27,70.77,B4,2914.3,0.3571,low bright long loud triangle fm
+synth_0802,synthetic,data/synthetic/synth_0802.wav,1.0,synthetic,752.98,78.3,F♯5,866.8,0.2491,high warm long loud sine resonant
+synth_0803,synthetic,data/synthetic/synth_0803.wav,1.0,synthetic,287.14,61.61,D4,4476.9,0.0872,low bright long loud triangle fm resonant plucky
+synth_0804,synthetic,data/synthetic/synth_0804.wav,1.0,synthetic,493.47,70.99,B4,2586.2,0.1481,mid bright long loud triangle fm plucky
+synth_0805,synthetic,data/synthetic/synth_0805.wav,1.0,synthetic,85.89,40.72,F2,637.7,0.4203,low dark long loud triangle
+synth_0806,synthetic,data/synthetic/synth_0806.wav,1.0,synthetic,143.97,49.66,D3,1140.7,0.2514,low warm long loud saw fm pad
+synth_0807,synthetic,data/synthetic/synth_0807.wav,1.0,synthetic,502.45,71.3,B4,3528.0,0.2775,mid bright long loud saw fm pad
+synth_0808,synthetic,data/synthetic/synth_0808.wav,1.0,synthetic,127.91,47.61,C3,3163.7,0.2129,low bright long loud saw fm
+synth_0809,synthetic,data/synthetic/synth_0809.wav,1.0,synthetic,234.88,58.13,A♯3,327.5,0.2862,low dark long loud triangle fm resonant plucky
+synth_0810,synthetic,data/synthetic/synth_0810.wav,1.0,synthetic,164.86,52.0,E3,1305.4,0.121,mid warm long loud triangle fm resonant plucky
+synth_0811,synthetic,data/synthetic/synth_0811.wav,1.0,synthetic,395.52,67.15,G4,3831.9,0.1326,mid bright long loud triangle fm plucky
+synth_0812,synthetic,data/synthetic/synth_0812.wav,1.0,synthetic,102.67,43.81,G♯2,198.0,0.1421,low dark long loud saw fm
+synth_0813,synthetic,data/synthetic/synth_0813.wav,1.0,synthetic,69.51,37.05,C♯2,243.7,0.2324,low dark long loud sine fm resonant plucky
+synth_0814,synthetic,data/synthetic/synth_0814.wav,1.0,synthetic,155.57,51.0,D♯3,1349.0,0.4829,mid warm long loud triangle fm
+synth_0815,synthetic,data/synthetic/synth_0815.wav,1.0,synthetic,419.84,68.19,G♯4,869.8,0.3303,mid warm long loud triangle resonant
+synth_0816,synthetic,data/synthetic/synth_0816.wav,1.0,synthetic,509.66,71.54,C5,1056.9,0.3369,low warm long loud square fm resonant
+synth_0817,synthetic,data/synthetic/synth_0817.wav,1.0,synthetic,448.52,69.33,A4,593.9,0.3321,low dark long loud sine
+synth_0818,synthetic,data/synthetic/synth_0818.wav,1.0,synthetic,149.91,50.36,D3,396.4,0.3535,mid dark long loud triangle resonant
+synth_0819,synthetic,data/synthetic/synth_0819.wav,1.0,synthetic,74.09,38.16,D2,1532.5,0.2786,low warm long loud triangle fm
+synth_0820,synthetic,data/synthetic/synth_0820.wav,1.0,synthetic,701.09,77.07,F5,1806.5,0.2909,low warm long loud saw fm resonant pad
+synth_0821,synthetic,data/synthetic/synth_0821.wav,1.0,synthetic,133.59,48.36,C3,651.7,0.3452,low dark long loud triangle pad
+synth_0822,synthetic,data/synthetic/synth_0822.wav,1.0,synthetic,95.64,42.58,G2,876.7,0.3633,low warm long loud triangle fm
+synth_0823,synthetic,data/synthetic/synth_0823.wav,1.0,synthetic,317.32,63.34,D♯4,395.2,0.4495,noisy dark long loud square fm plucky
+synth_0824,synthetic,data/synthetic/synth_0824.wav,1.0,synthetic,81.44,39.8,E2,1588.8,0.4652,low warm long loud saw fm
+synth_0825,synthetic,data/synthetic/synth_0825.wav,1.0,synthetic,157.27,51.19,D♯3,1189.6,0.2512,mid warm long loud saw fm pad
+synth_0826,synthetic,data/synthetic/synth_0826.wav,1.0,synthetic,1023.77,83.62,C6,532.8,0.2383,mid dark long loud saw fm resonant plucky
+synth_0827,synthetic,data/synthetic/synth_0827.wav,1.0,synthetic,823.37,79.85,G♯5,2361.8,0.1349,mid bright long loud square fm resonant
+synth_0828,synthetic,data/synthetic/synth_0828.wav,1.0,synthetic,547.02,72.77,C♯5,5473.1,0.2476,mid bright long loud square fm resonant
+synth_0829,synthetic,data/synthetic/synth_0829.wav,1.0,synthetic,398.56,67.29,G4,625.9,0.3339,mid dark long loud sine fm plucky
+synth_0830,synthetic,data/synthetic/synth_0830.wav,1.0,synthetic,131.82,48.13,C3,187.7,0.3602,low dark long loud triangle fm resonant plucky
+synth_0831,synthetic,data/synthetic/synth_0831.wav,1.0,synthetic,664.92,76.15,E5,731.2,0.4124,low dark long loud saw fm
+synth_0832,synthetic,data/synthetic/synth_0832.wav,1.0,synthetic,277.91,61.05,C♯4,2302.0,0.1383,mid bright long loud triangle fm resonant plucky
+synth_0833,synthetic,data/synthetic/synth_0833.wav,1.0,synthetic,379.47,66.44,F♯4,2160.8,0.3365,low bright long loud square
+synth_0834,synthetic,data/synthetic/synth_0834.wav,1.0,synthetic,730.46,77.78,F♯5,1959.3,0.2545,mid warm long loud triangle resonant plucky
+synth_0835,synthetic,data/synthetic/synth_0835.wav,1.0,synthetic,92.73,42.04,F♯2,707.6,0.355,noisy dark long loud triangle fm plucky
+synth_0836,synthetic,data/synthetic/synth_0836.wav,1.0,synthetic,94.2,42.32,F♯2,365.2,0.3041,low dark long loud triangle fm
+synth_0837,synthetic,data/synthetic/synth_0837.wav,1.0,synthetic,74.57,38.27,D2,2895.9,0.1991,low bright long loud square resonant
+synth_0838,synthetic,data/synthetic/synth_0838.wav,1.0,synthetic,399.29,67.32,G4,748.0,0.2334,mid dark long loud saw fm pad
+synth_0839,synthetic,data/synthetic/synth_0839.wav,1.0,synthetic,144.48,49.72,D3,472.1,0.0842,low dark long loud square fm plucky
+synth_0840,synthetic,data/synthetic/synth_0840.wav,1.0,synthetic,242.71,58.7,B3,1217.6,0.2629,low warm long loud saw fm plucky
+synth_0841,synthetic,data/synthetic/synth_0841.wav,1.0,synthetic,194.33,54.85,G3,539.1,0.387,mid dark long loud square fm resonant pad
+synth_0842,synthetic,data/synthetic/synth_0842.wav,1.0,synthetic,419.35,68.17,G♯4,599.6,0.2018,mid dark long loud triangle resonant
+synth_0843,synthetic,data/synthetic/synth_0843.wav,1.0,synthetic,246.72,58.98,B3,1363.9,0.0903,mid warm long loud triangle fm
+synth_0844,synthetic,data/synthetic/synth_0844.wav,1.0,synthetic,206.86,55.93,G♯3,510.9,0.0939,mid dark long loud saw
+synth_0845,synthetic,data/synthetic/synth_0845.wav,1.0,synthetic,215.03,56.6,A3,216.7,0.4597,mid dark long loud sine
+synth_0846,synthetic,data/synthetic/synth_0846.wav,1.0,synthetic,154.64,50.9,D♯3,366.9,0.311,low dark long loud triangle fm plucky
+synth_0847,synthetic,data/synthetic/synth_0847.wav,1.0,synthetic,299.78,62.36,D4,3284.9,0.195,low bright long loud saw fm
+synth_0848,synthetic,data/synthetic/synth_0848.wav,1.0,synthetic,94.6,42.39,F♯2,1673.0,0.1655,low warm long loud square fm resonant
+synth_0849,synthetic,data/synthetic/synth_0849.wav,1.0,synthetic,753.15,78.31,F♯5,961.4,0.1753,low warm long loud square fm
+synth_0850,synthetic,data/synthetic/synth_0850.wav,1.0,synthetic,212.15,56.37,G♯3,637.9,0.3921,mid dark long loud triangle fm
+synth_0851,synthetic,data/synthetic/synth_0851.wav,1.0,synthetic,155.95,51.04,D♯3,493.6,0.2906,mid dark long loud triangle fm plucky
+synth_0852,synthetic,data/synthetic/synth_0852.wav,1.0,synthetic,108.09,44.7,A2,564.2,0.4202,low dark long loud triangle fm
+synth_0853,synthetic,data/synthetic/synth_0853.wav,1.0,synthetic,68.94,36.91,C♯2,296.3,0.4347,low dark long loud triangle fm
+synth_0854,synthetic,data/synthetic/synth_0854.wav,1.0,synthetic,592.67,74.16,D5,1321.6,0.1025,high warm long loud triangle fm plucky
+synth_0855,synthetic,data/synthetic/synth_0855.wav,1.0,synthetic,159.61,51.44,D♯3,1412.7,0.1286,mid warm long loud saw
+synth_0856,synthetic,data/synthetic/synth_0856.wav,1.0,synthetic,120.2,46.54,B2,476.9,0.2078,mid dark long loud saw fm resonant plucky
+synth_0857,synthetic,data/synthetic/synth_0857.wav,1.0,synthetic,892.38,81.24,A5,412.0,0.4938,low dark long loud triangle resonant
+synth_0858,synthetic,data/synthetic/synth_0858.wav,1.0,synthetic,342.0,64.64,F4,1205.4,0.4198,high warm long loud triangle fm resonant plucky
+synth_0859,synthetic,data/synthetic/synth_0859.wav,1.0,synthetic,71.35,37.51,D2,419.0,0.2477,mid dark long loud saw fm
+synth_0860,synthetic,data/synthetic/synth_0860.wav,1.0,synthetic,116.82,46.04,A♯2,2930.8,0.2384,noisy bright long loud square fm resonant
+synth_0861,synthetic,data/synthetic/synth_0861.wav,1.0,synthetic,292.96,61.96,D4,1632.6,0.32,low warm long loud square fm pad
+synth_0862,synthetic,data/synthetic/synth_0862.wav,1.0,synthetic,850.63,80.41,G♯5,667.6,0.4023,low dark long loud square fm plucky
+synth_0863,synthetic,data/synthetic/synth_0863.wav,1.0,synthetic,323.75,63.69,E4,205.8,0.3631,mid dark long loud triangle resonant
+synth_0864,synthetic,data/synthetic/synth_0864.wav,1.0,synthetic,207.7,56.0,G♯3,623.8,0.2761,low dark long loud saw resonant
+synth_0865,synthetic,data/synthetic/synth_0865.wav,1.0,synthetic,292.1,61.91,D4,497.0,0.3147,mid dark long loud saw fm
+synth_0866,synthetic,data/synthetic/synth_0866.wav,1.0,synthetic,580.38,73.79,D5,4193.6,0.1936,low bright long loud triangle fm plucky
+synth_0867,synthetic,data/synthetic/synth_0867.wav,1.0,synthetic,461.27,69.82,A♯4,1205.3,0.2766,mid warm long loud square fm resonant pad
+synth_0868,synthetic,data/synthetic/synth_0868.wav,1.0,synthetic,225.28,57.41,A3,499.0,0.3643,low dark long loud triangle fm
+synth_0869,synthetic,data/synthetic/synth_0869.wav,1.0,synthetic,82.68,40.06,E2,1919.7,0.6438,noisy warm long loud square fm plucky
+synth_0870,synthetic,data/synthetic/synth_0870.wav,1.0,synthetic,81.56,39.82,E2,178.1,0.1485,low dark long loud saw fm resonant plucky
+synth_0871,synthetic,data/synthetic/synth_0871.wav,1.0,synthetic,690.49,76.8,F5,726.0,0.1174,high dark long loud sine resonant
+synth_0872,synthetic,data/synthetic/synth_0872.wav,1.0,synthetic,127.91,47.61,C3,206.5,0.3971,low dark long loud triangle fm resonant
+synth_0873,synthetic,data/synthetic/synth_0873.wav,1.0,synthetic,199.32,55.29,G3,636.2,0.4526,mid dark long loud square
+synth_0874,synthetic,data/synthetic/synth_0874.wav,1.0,synthetic,392.56,67.02,G4,911.3,0.2929,low warm long loud triangle fm resonant
+synth_0875,synthetic,data/synthetic/synth_0875.wav,1.0,synthetic,109.2,44.87,A2,398.8,0.1997,mid dark long loud triangle fm resonant plucky
+synth_0876,synthetic,data/synthetic/synth_0876.wav,1.0,synthetic,95.92,42.63,G2,560.2,0.3796,low dark long loud sine pad
+synth_0877,synthetic,data/synthetic/synth_0877.wav,1.0,synthetic,716.21,77.43,F5,1942.1,0.444,low warm long loud triangle fm plucky
+synth_0878,synthetic,data/synthetic/synth_0878.wav,1.0,synthetic,720.47,77.54,F♯5,2424.2,0.1193,mid bright long loud saw fm resonant plucky
+synth_0879,synthetic,data/synthetic/synth_0879.wav,1.0,synthetic,266.59,60.33,C4,1523.5,0.3675,low warm long loud square pad
+synth_0880,synthetic,data/synthetic/synth_0880.wav,1.0,synthetic,212.73,56.42,G♯3,681.0,0.4095,mid dark long loud saw plucky
+synth_0881,synthetic,data/synthetic/synth_0881.wav,1.0,synthetic,113.0,45.47,A2,288.8,0.2664,low dark long loud sine fm pad
+synth_0882,synthetic,data/synthetic/synth_0882.wav,1.0,synthetic,999.03,83.2,B5,519.9,0.1917,low dark long loud triangle fm
+synth_0883,synthetic,data/synthetic/synth_0883.wav,1.0,synthetic,133.13,48.3,C3,1239.5,0.3123,low warm long loud square fm resonant pad
+synth_0884,synthetic,data/synthetic/synth_0884.wav,1.0,synthetic,331.58,64.1,E4,476.6,0.416,mid dark long loud saw fm resonant plucky
+synth_0885,synthetic,data/synthetic/synth_0885.wav,1.0,synthetic,139.86,49.16,C♯3,739.5,0.366,low dark long loud saw fm
+synth_0886,synthetic,data/synthetic/synth_0886.wav,1.0,synthetic,892.35,81.24,A5,4076.4,0.3157,low bright long loud saw fm pad
+synth_0887,synthetic,data/synthetic/synth_0887.wav,1.0,synthetic,607.46,74.58,D♯5,725.0,0.1354,high dark long loud triangle fm
+synth_0888,synthetic,data/synthetic/synth_0888.wav,1.0,synthetic,635.63,75.37,D♯5,349.9,0.2272,mid dark long loud triangle
+synth_0889,synthetic,data/synthetic/synth_0889.wav,1.0,synthetic,935.05,82.05,A♯5,4206.6,0.438,mid bright long loud triangle fm plucky
+synth_0890,synthetic,data/synthetic/synth_0890.wav,1.0,synthetic,81.14,39.73,E2,568.0,0.315,low dark long loud saw
+synth_0891,synthetic,data/synthetic/synth_0891.wav,1.0,synthetic,995.76,83.14,B5,957.8,0.2733,mid warm long loud triangle fm
+synth_0892,synthetic,data/synthetic/synth_0892.wav,1.0,synthetic,609.52,74.64,D♯5,3404.7,0.4004,mid bright long loud triangle fm plucky
+synth_0893,synthetic,data/synthetic/synth_0893.wav,1.0,synthetic,523.18,72.0,C5,455.3,0.3562,low dark long loud triangle fm pad
+synth_0894,synthetic,data/synthetic/synth_0894.wav,1.0,synthetic,107.39,44.58,A2,1887.8,0.3592,low warm long loud saw fm pad
+synth_0895,synthetic,data/synthetic/synth_0895.wav,1.0,synthetic,407.73,67.68,G♯4,642.3,0.312,low dark long loud square fm resonant pad
+synth_0896,synthetic,data/synthetic/synth_0896.wav,1.0,synthetic,973.94,82.76,B5,4637.9,0.219,mid bright long loud saw fm resonant
+synth_0897,synthetic,data/synthetic/synth_0897.wav,1.0,synthetic,385.19,66.7,G4,3189.0,0.2594,mid bright long loud saw fm plucky
+synth_0898,synthetic,data/synthetic/synth_0898.wav,1.0,synthetic,177.3,53.26,F3,751.3,0.1545,mid dark long loud square fm
+synth_0899,synthetic,data/synthetic/synth_0899.wav,1.0,synthetic,110.66,45.1,A2,448.1,0.23,low dark long loud sine resonant
+synth_0900,synthetic,data/synthetic/synth_0900.wav,1.0,synthetic,750.75,78.25,F♯5,4094.1,0.2607,mid bright long loud square fm resonant
+synth_0901,synthetic,data/synthetic/synth_0901.wav,1.0,synthetic,793.25,79.2,G5,2201.6,0.3948,mid bright long loud triangle fm
+synth_0902,synthetic,data/synthetic/synth_0902.wav,1.0,synthetic,817.25,79.72,G♯5,1057.4,0.3664,high warm long loud triangle fm resonant pad
+synth_0903,synthetic,data/synthetic/synth_0903.wav,1.0,synthetic,718.48,77.49,F5,3774.7,0.1045,high bright long loud triangle fm resonant plucky
+synth_0904,synthetic,data/synthetic/synth_0904.wav,1.0,synthetic,356.66,65.36,F4,309.4,0.402,mid dark long loud saw plucky
+synth_0905,synthetic,data/synthetic/synth_0905.wav,1.0,synthetic,257.73,59.74,C4,1992.2,0.3588,mid warm long loud triangle resonant pad
+synth_0906,synthetic,data/synthetic/synth_0906.wav,1.0,synthetic,775.02,78.8,G5,540.1,0.5041,low dark long loud sine fm
+synth_0907,synthetic,data/synthetic/synth_0907.wav,1.0,synthetic,699.38,77.02,F5,1831.6,0.2226,high warm long loud sine resonant plucky
+synth_0908,synthetic,data/synthetic/synth_0908.wav,1.0,synthetic,268.4,60.44,C4,445.5,0.3861,mid dark long loud triangle
+synth_0909,synthetic,data/synthetic/synth_0909.wav,1.0,synthetic,251.24,59.3,B3,1921.7,0.344,mid warm long loud sine fm
+synth_0910,synthetic,data/synthetic/synth_0910.wav,1.0,synthetic,544.7,72.7,C♯5,1821.7,0.332,high warm long loud saw fm
+synth_0911,synthetic,data/synthetic/synth_0911.wav,1.0,synthetic,292.67,61.94,D4,406.5,0.1779,low dark long loud saw fm resonant pad
+synth_0912,synthetic,data/synthetic/synth_0912.wav,1.0,synthetic,102.94,43.85,G♯2,1578.3,0.3334,low warm long loud saw fm pad
+synth_0913,synthetic,data/synthetic/synth_0913.wav,1.0,synthetic,108.67,44.79,A2,484.3,0.257,low dark long loud square fm plucky
+synth_0914,synthetic,data/synthetic/synth_0914.wav,1.0,synthetic,981.28,82.89,B5,615.6,0.3148,low dark long loud saw fm
+synth_0915,synthetic,data/synthetic/synth_0915.wav,1.0,synthetic,652.89,75.83,E5,1076.7,0.1543,mid warm long loud sine fm resonant
+synth_0916,synthetic,data/synthetic/synth_0916.wav,1.0,synthetic,69.05,36.94,C♯2,267.6,0.4331,noisy dark long loud square fm resonant plucky
+synth_0917,synthetic,data/synthetic/synth_0917.wav,1.0,synthetic,174.73,53.01,F3,215.5,0.078,noisy dark long loud saw fm
+synth_0918,synthetic,data/synthetic/synth_0918.wav,1.0,synthetic,279.09,61.12,C♯4,578.3,0.5058,mid dark long loud saw resonant
+synth_0919,synthetic,data/synthetic/synth_0919.wav,1.0,synthetic,234.1,58.08,A♯3,1833.6,0.2204,low warm long loud square plucky
+synth_0920,synthetic,data/synthetic/synth_0920.wav,1.0,synthetic,935.64,82.06,A♯5,1401.3,0.1827,mid warm long loud saw fm
+synth_0921,synthetic,data/synthetic/synth_0921.wav,1.0,synthetic,246.12,58.94,B3,2237.3,0.1142,low bright long loud saw fm plucky
+synth_0922,synthetic,data/synthetic/synth_0922.wav,1.0,synthetic,114.34,45.67,A♯2,404.0,0.3805,low dark long loud sine fm plucky
+synth_0923,synthetic,data/synthetic/synth_0923.wav,1.0,synthetic,615.71,74.82,D♯5,1465.7,0.3038,mid warm long loud square resonant plucky
+synth_0924,synthetic,data/synthetic/synth_0924.wav,1.0,synthetic,106.8,44.49,G♯2,1158.5,0.2252,low warm long loud square fm plucky
+synth_0925,synthetic,data/synthetic/synth_0925.wav,1.0,synthetic,124.0,47.07,B2,701.4,0.0852,low dark long loud saw fm resonant
+synth_0926,synthetic,data/synthetic/synth_0926.wav,1.0,synthetic,801.4,79.38,G5,1231.3,0.3459,mid warm long loud square resonant
+synth_0927,synthetic,data/synthetic/synth_0927.wav,1.0,synthetic,81.6,39.83,E2,148.0,0.2256,low dark long loud triangle fm
+synth_0928,synthetic,data/synthetic/synth_0928.wav,1.0,synthetic,232.82,57.98,A♯3,1610.6,0.1062,low warm long loud saw
+synth_0929,synthetic,data/synthetic/synth_0929.wav,1.0,synthetic,73.88,38.11,D2,401.9,0.3457,low dark long loud saw fm
+synth_0930,synthetic,data/synthetic/synth_0930.wav,1.0,synthetic,720.12,77.53,F♯5,685.6,0.2563,mid dark long loud saw fm resonant pad
+synth_0931,synthetic,data/synthetic/synth_0931.wav,1.0,synthetic,868.92,80.78,A5,3945.3,0.3533,mid bright long loud sine fm resonant
+synth_0932,synthetic,data/synthetic/synth_0932.wav,1.0,synthetic,66.19,36.21,C2,120.3,0.4283,low dark long loud sine plucky
+synth_0933,synthetic,data/synthetic/synth_0933.wav,1.0,synthetic,742.81,78.07,F♯5,1763.0,0.2439,mid warm long loud triangle fm plucky
+synth_0934,synthetic,data/synthetic/synth_0934.wav,1.0,synthetic,144.98,49.78,D3,429.3,0.3472,mid dark long loud sine fm
+synth_0935,synthetic,data/synthetic/synth_0935.wav,1.0,synthetic,644.54,75.61,E5,768.0,0.2425,high dark long loud triangle fm
+synth_0936,synthetic,data/synthetic/synth_0936.wav,1.0,synthetic,200.91,55.43,G3,670.3,0.4789,low dark long loud saw fm pad
+synth_0937,synthetic,data/synthetic/synth_0937.wav,1.0,synthetic,69.03,36.93,C♯2,272.0,0.0677,low dark long loud saw plucky
+synth_0938,synthetic,data/synthetic/synth_0938.wav,1.0,synthetic,146.59,49.97,D3,1665.6,0.3368,low warm long loud saw fm
+synth_0939,synthetic,data/synthetic/synth_0939.wav,1.0,synthetic,363.95,65.71,F♯4,366.8,0.1522,mid dark long loud square fm
+synth_0940,synthetic,data/synthetic/synth_0940.wav,1.0,synthetic,453.46,69.52,A♯4,875.0,0.3968,mid warm long loud saw fm resonant plucky
+synth_0941,synthetic,data/synthetic/synth_0941.wav,1.0,synthetic,402.31,67.45,G4,513.6,0.1386,mid dark long loud triangle fm
+synth_0942,synthetic,data/synthetic/synth_0942.wav,1.0,synthetic,511.75,71.62,C5,918.6,0.3251,mid warm long loud triangle
+synth_0943,synthetic,data/synthetic/synth_0943.wav,1.0,synthetic,823.09,79.84,G♯5,3761.1,0.1576,low bright long loud saw fm resonant
+synth_0944,synthetic,data/synthetic/synth_0944.wav,1.0,synthetic,200.82,55.42,G3,3218.6,0.2059,mid bright long loud triangle fm resonant
+synth_0945,synthetic,data/synthetic/synth_0945.wav,1.0,synthetic,119.24,46.4,A♯2,2489.9,0.0962,low bright long loud saw fm plucky
+synth_0946,synthetic,data/synthetic/synth_0946.wav,1.0,synthetic,117.19,46.1,A♯2,1809.0,0.2153,low warm long loud saw fm plucky
+synth_0947,synthetic,data/synthetic/synth_0947.wav,1.0,synthetic,523.22,72.0,C5,930.9,0.2164,high warm long loud triangle
+synth_0948,synthetic,data/synthetic/synth_0948.wav,1.0,synthetic,177.47,53.28,F3,428.3,0.3697,mid dark long loud sine fm resonant
+synth_0949,synthetic,data/synthetic/synth_0949.wav,1.0,synthetic,621.36,74.98,D♯5,3442.0,0.2523,high bright long loud triangle plucky
+synth_0950,synthetic,data/synthetic/synth_0950.wav,1.0,synthetic,74.59,38.27,D2,564.0,0.2809,low dark long loud triangle
+synth_0951,synthetic,data/synthetic/synth_0951.wav,1.0,synthetic,209.41,56.15,G♯3,436.8,0.5321,mid dark long loud square
+synth_0952,synthetic,data/synthetic/synth_0952.wav,1.0,synthetic,106.0,44.36,G♯2,279.7,0.3788,low dark long loud triangle plucky
+synth_0953,synthetic,data/synthetic/synth_0953.wav,1.0,synthetic,220.64,57.05,A3,857.9,0.1192,low warm long loud saw fm plucky
+synth_0954,synthetic,data/synthetic/synth_0954.wav,1.0,synthetic,107.07,44.53,A2,434.0,0.243,low dark long loud saw fm pad
+synth_0955,synthetic,data/synthetic/synth_0955.wav,1.0,synthetic,328.02,63.92,E4,3133.2,0.3261,mid bright long loud sine fm
+synth_0956,synthetic,data/synthetic/synth_0956.wav,1.0,synthetic,812.15,79.61,G♯5,202.9,0.2795,low dark long loud saw fm pad
+synth_0957,synthetic,data/synthetic/synth_0957.wav,1.0,synthetic,74.19,38.18,D2,353.8,0.3126,mid dark long loud square fm resonant pad
+synth_0958,synthetic,data/synthetic/synth_0958.wav,1.0,synthetic,564.37,73.31,C♯5,419.2,0.1595,mid dark long loud square fm
+synth_0959,synthetic,data/synthetic/synth_0959.wav,1.0,synthetic,190.3,54.49,F♯3,860.2,0.1887,mid warm long loud saw fm plucky
+synth_0960,synthetic,data/synthetic/synth_0960.wav,1.0,synthetic,287.91,61.66,D4,1216.5,0.4008,mid warm long loud triangle pad
+synth_0961,synthetic,data/synthetic/synth_0961.wav,1.0,synthetic,234.27,58.09,A♯3,1726.4,0.3774,mid warm long loud sine fm resonant
+synth_0962,synthetic,data/synthetic/synth_0962.wav,1.0,synthetic,67.6,36.57,C♯2,487.3,0.3206,low dark long loud triangle resonant
+synth_0963,synthetic,data/synthetic/synth_0963.wav,1.0,synthetic,959.43,82.5,A♯5,4651.9,0.2909,mid bright long loud saw fm resonant
+synth_0964,synthetic,data/synthetic/synth_0964.wav,1.0,synthetic,104.99,44.19,G♯2,188.1,0.2968,low dark long loud square fm
+synth_0965,synthetic,data/synthetic/synth_0965.wav,1.0,synthetic,199.01,55.26,G3,2023.7,0.111,mid bright long loud triangle fm plucky
+synth_0966,synthetic,data/synthetic/synth_0966.wav,1.0,synthetic,158.73,51.35,D♯3,300.6,0.3791,low dark long loud sine resonant
+synth_0967,synthetic,data/synthetic/synth_0967.wav,1.0,synthetic,123.57,47.01,B2,302.2,0.3149,low dark long loud saw fm
+synth_0968,synthetic,data/synthetic/synth_0968.wav,1.0,synthetic,166.7,52.2,E3,388.3,0.4641,low dark long loud sine fm
+synth_0969,synthetic,data/synthetic/synth_0969.wav,1.0,synthetic,120.04,46.51,B2,780.6,0.2664,mid dark long loud sine fm pad
+synth_0970,synthetic,data/synthetic/synth_0970.wav,1.0,synthetic,179.38,53.47,F3,3464.2,0.3537,low bright long loud saw fm resonant plucky
+synth_0971,synthetic,data/synthetic/synth_0971.wav,1.0,synthetic,999.94,83.21,B5,1168.1,0.388,mid warm long loud triangle fm plucky
+synth_0972,synthetic,data/synthetic/synth_0972.wav,1.0,synthetic,246.2,58.95,B3,1082.2,0.183,mid warm long loud saw fm plucky
+synth_0973,synthetic,data/synthetic/synth_0973.wav,1.0,synthetic,98.54,43.1,G2,1599.0,0.2778,low warm long loud sine fm plucky
+synth_0974,synthetic,data/synthetic/synth_0974.wav,1.0,synthetic,102.77,43.82,G♯2,1078.0,0.173,low warm long loud sine fm
+synth_0975,synthetic,data/synthetic/synth_0975.wav,1.0,synthetic,705.95,77.18,F5,405.3,0.0615,low dark long loud triangle fm resonant plucky
+synth_0976,synthetic,data/synthetic/synth_0976.wav,1.0,synthetic,148.11,50.15,D3,170.5,0.3539,mid dark long loud triangle pad
+synth_0977,synthetic,data/synthetic/synth_0977.wav,1.0,synthetic,274.55,60.84,C♯4,1552.8,0.5059,low warm long loud sine fm
+synth_0978,synthetic,data/synthetic/synth_0978.wav,1.0,synthetic,550.92,72.89,C♯5,2491.7,0.1164,mid bright long loud square plucky
+synth_0979,synthetic,data/synthetic/synth_0979.wav,1.0,synthetic,475.07,70.33,A♯4,1444.7,0.2895,mid warm long loud sine
+synth_0980,synthetic,data/synthetic/synth_0980.wav,1.0,synthetic,550.49,72.88,C♯5,1080.7,0.3045,low warm long loud saw fm resonant plucky
+synth_0981,synthetic,data/synthetic/synth_0981.wav,1.0,synthetic,497.16,71.11,B4,1387.3,0.3637,mid warm long loud square plucky
+synth_0982,synthetic,data/synthetic/synth_0982.wav,1.0,synthetic,627.56,75.15,D♯5,483.0,0.3287,mid dark long loud sine fm resonant
+synth_0983,synthetic,data/synthetic/synth_0983.wav,1.0,synthetic,138.05,48.93,C♯3,1109.0,0.2932,low warm long loud saw
+synth_0984,synthetic,data/synthetic/synth_0984.wav,1.0,synthetic,417.79,68.1,G♯4,2249.0,0.2042,mid bright long loud triangle fm resonant
+synth_0985,synthetic,data/synthetic/synth_0985.wav,1.0,synthetic,803.64,79.43,G5,3015.5,0.0926,mid bright long loud triangle fm
+synth_0986,synthetic,data/synthetic/synth_0986.wav,1.0,synthetic,142.93,49.53,D3,402.7,0.2906,low dark long loud sine fm resonant
+synth_0987,synthetic,data/synthetic/synth_0987.wav,1.0,synthetic,453.65,69.53,A♯4,2089.5,0.2187,mid bright long loud saw
+synth_0988,synthetic,data/synthetic/synth_0988.wav,1.0,synthetic,85.59,40.66,F2,1542.6,0.1454,noisy warm long loud saw fm
+synth_0989,synthetic,data/synthetic/synth_0989.wav,1.0,synthetic,106.51,44.44,G♯2,1915.5,0.2636,low warm long loud square fm
+synth_0990,synthetic,data/synthetic/synth_0990.wav,1.0,synthetic,410.77,67.81,G♯4,4155.7,0.0809,mid bright long loud saw fm plucky
+synth_0991,synthetic,data/synthetic/synth_0991.wav,1.0,synthetic,106.34,44.41,G♯2,720.4,0.1825,low dark long loud triangle fm
+synth_0992,synthetic,data/synthetic/synth_0992.wav,1.0,synthetic,81.41,39.79,E2,1303.8,0.2757,low warm long loud triangle fm plucky
+synth_0993,synthetic,data/synthetic/synth_0993.wav,1.0,synthetic,437.22,68.89,A4,1961.0,0.1893,mid warm long loud saw fm plucky
+synth_0994,synthetic,data/synthetic/synth_0994.wav,1.0,synthetic,335.67,64.31,E4,3870.1,0.1444,low bright long loud saw fm
+synth_0995,synthetic,data/synthetic/synth_0995.wav,1.0,synthetic,81.11,39.73,E2,251.7,0.319,mid dark long loud triangle fm plucky
+synth_0996,synthetic,data/synthetic/synth_0996.wav,1.0,synthetic,239.27,58.45,A♯3,873.7,0.4178,low warm long loud square fm plucky
+synth_0997,synthetic,data/synthetic/synth_0997.wav,1.0,synthetic,408.14,67.7,G♯4,811.4,0.3786,mid warm long loud saw resonant
+synth_0998,synthetic,data/synthetic/synth_0998.wav,1.0,synthetic,494.36,71.02,B4,455.9,0.2682,low dark long loud triangle fm plucky
+synth_0999,synthetic,data/synthetic/synth_0999.wav,1.0,synthetic,611.69,74.7,D♯5,3526.9,0.1684,low bright long loud saw fm plucky
