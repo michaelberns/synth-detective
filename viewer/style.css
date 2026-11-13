@@ -101,6 +101,7 @@ aside {
 /* plots */
 
 main {
+  position: relative;
   flex: 1;
   min-width: 0;
   display: flex;
@@ -136,17 +137,17 @@ main.dragover { outline: 2px solid #e4e4e4; outline-offset: -8px; }
   white-space: nowrap;
 }
 .tag {
-  background: #e4e4e4;
+  background: rgb(60,170,255);
   color: #141414;
   font-weight: bold;
   padding: 0 5px;
 }
-.tagB { background: #141414; color: #e4e4e4; outline: 1px solid #e4e4e4; }
+.tagB { background: rgb(255,150,40); }
 .pname { font-weight: bold; overflow: hidden; text-overflow: ellipsis; }
 .pstats, #dist, #readout { font-family: Menlo, Consolas, monospace; font-size: 11px; color: #8c8c8c; }
-#dist { color: #e4e4e4; margin-right: 10px; }
+#dist { color: #e4e4e4; }
 .right { margin-left: auto; display: flex; align-items: baseline; gap: 4px; }
-#modeDiff { margin-left: -5px; margin-right: 8px; }
+#modeOver { margin-left: -5px; margin-right: 8px; }
 
 .plot {
   flex: 1;
@@ -162,16 +163,19 @@ main.dragover { outline: 2px solid #e4e4e4; outline-offset: -8px; }
 }
 .plot .over { cursor: crosshair; }
 
-#readout {
+#bottom {
   height: 26px;
-  padding: 5px 14px 0 68px;
+  padding: 5px 24px 0 68px;
+  display: flex;
+  gap: 16px;
   white-space: pre;
 }
+#readout { flex: 1; }
 
 /* settings table and loss curve */
 
 #info {
-  width: 330px;
+  width: 350px;
   border-right: 0;
   border-left: 1px solid #2e2e2e;
   padding: 12px 14px;
@@ -197,5 +201,46 @@ main.dragover { outline: 2px solid #e4e4e4; outline-offset: -8px; }
 #info td:first-child, #info th:first-child { text-align: left; padding-left: 0; color: #8c8c8c; }
 #info td.off { color: #f06048; }
 #info tr.gap td { padding-top: 12px; }
-#info p { color: #8c8c8c; font-size: 11px; margin: 10px 0 18px; }
-#curve { width: 100%; height: 150px; display: block; }
+#info p { color: #8c8c8c; font-size: 11px; margin: 8px 0 14px; }
+#curve { width: 100%; height: 120px; display: block; }
+
+/* list in run mode */
+.group.sub { padding: 6px 14px 2px 30px; }
+.item.sub { padding-left: 24px; }
+.item.trow .name { font-family: Menlo, Consolas, monospace; font-size: 12px; white-space: pre; }
+.item.isA .mark { color: rgb(0,90,170); }
+.item.isB .mark { color: rgb(255,150,40); }
+#filter[hidden] { display: none; }
+
+/* dropping a row on a plot */
+.panel.hot { background: #1e1e1e; }
+#dropB {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 34px;
+  padding: 26px 0;
+  text-align: center;
+  background: #141414;
+  border: 1px dashed #8c8c8c;
+  color: #8c8c8c;
+}
+#dropB.hot { border-color: #e4e4e4; color: #e4e4e4; }
+#dropB[hidden] { display: none; }
+
+/* overlay legend */
+#legend { color: #8c8c8c; font-size: 11px; }
+#legend[hidden] { display: none; }
+.sw { display: inline-block; width: 9px; height: 9px; margin: 0 4px 0 8px; }
+.swA { background: rgb(60,170,255); }
+.swB { background: rgb(255,150,40); }
+.swAB { background: #fff; }
+.ca { color: rgb(60,170,255); }
+.cb { color: rgb(255,150,40); }
+
+/* live search */
+#liveBox { padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #2e2e2e; }
+#liveBox[hidden] { display: none; }
+#liveBox .cap { color: #8c8c8c; font-size: 11px; margin-bottom: 6px; }
+#liveStat { font-family: Menlo, Consolas, monospace; font-size: 11px; color: #e4e4e4; margin-top: 8px; min-height: 15px; }
+#slice { width: 100%; height: 110px; display: block; }

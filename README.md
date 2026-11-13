@@ -14,17 +14,19 @@ This repo is the working prototype, not the final repo.
     losses.py    4 similarity measures: multi scale spectral, log mel, MFCC, waveform
     search.py    genetic algorithm and gradient method (Adam with restarts)
     run.py       the experiment, writes runs/
+    server.py    local server for the viewer, can also run one search live
     runs/        output of the last run: wav files and results.json
     viewer/      browser page to look at and listen to targets and matches
 
 ## How to run
 
     pip install torch numpy
-    python run.py                  # about 5 minutes on a laptop cpu
-    python -m http.server 8000     # then open http://localhost:8000/viewer
+    python run.py        # about 5 minutes on a laptop cpu, only needed to redo the runs
+    python server.py     # then open http://localhost:8000/viewer
 
-The viewer also works without the server: open `viewer/index.html` and drop the
-`runs` folder on the page.
+Without the server the viewer still shows the saved runs: open
+`viewer/index.html` and drop the `runs` folder on the page. The live search
+needs the server.
 
 ## The synth
 
@@ -101,11 +103,24 @@ Mean error per setting, multi scale loss:
 
 ## Viewer
 
-Click a search result in the list and it is shown under its target. `d`
-switches the lower plot to the difference (red = target louder, blue = match
-louder). The table on the right shows true and found settings. Drag on a plot
-to zoom, double click to zoom out. Space and `b` play the two sounds.
+The list on the left has the 8 targets. Click a target to open it, the matches
+that the searches found are listed under it. Click a match and it is shown
+under its target. A row can also be dragged onto plot A or B.
+
+- A (blue) is the target, B (orange) is the match.
+- `o` or the overlay button puts both spectrograms in one picture. Blue is
+  energy only the target has, orange is energy only the match has, white is
+  where they agree.
+- The table on the right has the true settings and the found settings.
+- The small plot at the bottom right is the spectrum at the cursor, target and
+  match as two lines.
+- "genetic" and "gradient" at the top right start a new search on the open
+  target. The match, the table and the loss curve update while it runs. Every
+  live run uses a new random seed, so it will not land on the saved result.
+- Drag on a plot to zoom, double click to zoom out. Space and `b` play A and B.
 
 The spectrogram uses one FFT per pixel column (Hann window, zero padded to
-4096), so it stays sharp when zooming in. `mean |A - B|` is computed on the
-plot pixels and is only for looking, it is not one of our four measures.
+4096), so it stays sharp when zooming in. Zooming in further than about one
+window length (64 ms at window 1024) shows nothing new, the picture turns into
+flat stripes. `mean |A - B|` is computed on the plot pixels and is only for
+looking, it is not one of our four measures.

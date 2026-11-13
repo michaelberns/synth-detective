@@ -8,7 +8,7 @@ var selA = -1;
 var selB = -1;
 var run = null;     // results.json from run.py, null if we only have plain wav files
 var view = null;    // { t0, t1 } in seconds when zoomed in, null = whole sound
-var opts = { win: 1024, scale: 'log', range: 80, bMode: 'spec' };
+var opts = { win: 1024, scale: 'log', range: 80, bMode: 'spec' };  // bMode: 'spec' or 'over'
 
 var hover = null;   // { key, t, y }
 var drag = null;    // { key, x, t0, t1 }
@@ -22,7 +22,6 @@ var MR = 10;
 var WH = 46;   // waveform strip
 var GAP = 6;
 var MB = 20;   // bottom, time labels
-var DIFF_DB = 30;
 
 var $ = function (id) { return document.getElementById(id); };
 
@@ -35,7 +34,7 @@ var panels = {};
     plot: el.querySelector('.plot'),
     base: el.querySelector('.base'),
     over: el.querySelector('.over'),
-    pix: null, cols: 0, rows: 0, pw: 0, sh: 0, isDiff: false
+    pix: null, cols: 0, rows: 0, pw: 0, sh: 0, isOver: false
   };
 });
 
@@ -109,7 +108,7 @@ async function addFiles(files) {
 
 // connect every sample to its entry in results.json (by file name)
 function attachRun() {
-  samples.forEach(function (s) { s.tid = -1; s.run = null; s.order = 99999; });
+  samples.forEach(function (s) { if (!s.live) { s.tid = -1; s.run = null; s.order = 99999; } });
   if (!run) return;
   run.targets.forEach(function (t, ti) {
     samples.forEach(function (s) {
@@ -196,72 +195,110 @@ function fmtDur(d) {
   return d.toFixed(d < 10 ? 2 : 1) + ' s';
 }
 
+function runLabel(r) {
+  var m = r.method === 'ga' ? 'genetic' : 'gradient';
+  var l = { multiscale: '', logmel: ', log mel', mfcc: ', MFCC', waveform: ', waveform' }[r.loss];
+  return (r.live ? 'live ' : '') + m + l;
+}
+
+// the name shown above a plot
+function sampleLabel(s) {
+  if (!run || s.tid < 0) return s.name;
+  var id = run.targets[s.tid].id;
+  return s.run ? 'match for ' + id + ': ' + runLabel(s.run) : 'target ' + id;
+}
+
+function addCaption(list, text, cls) {
+  var g = document.createElement('div');
+  g.className = 'group ' + (cls || '');
+  g.textContent = text;
+  list.appendChild(g);
+}
+
+function addRow(list, i, text, right, cls) {
+  var row = document.createElement('div');
+  row.className = 'item ' + cls + (i === selA ? ' isA' : '') + (i === selB ? ' isB' : '');
+  row.title = samples[i].path;
+  row.innerHTML = '<span class="mark"></span><span class="name"></span><span class="dur"></span>';
+  row.children[0].textContent = i === selA ? 'A' : i === selB ? 'B' : '';
+  row.children[1].textContent = text;
+  row.children[2].textContent = right;
+  row.onclick = function (e) {
+    if (e.shiftKey) setB(i); else choose(i);
+  };
+  // rows can be dragged onto plot A or B
+  row.draggable = true;
+  row.ondragstart = function (e) {
+    e.dataTransfer.setData('text/plain', 'sample:' + i);
+    $('dropB').hidden = selB >= 0;
+  };
+  row.ondragend = function () { $('dropB').hidden = true; };
+  list.appendChild(row);
+  visible.push(i);
+}
+
 function renderList() {
-  var q = $('filter').value.toLowerCase();
   var list = $('list');
   list.innerHTML = '';
   visible = [];
+  $('filter').hidden = !!run;
 
-  var groups = {};
-  samples.forEach(function (s) { groups[s.group] = 1; });
-  var showGroups = run || Object.keys(groups).length > 1;
-  var last = null;
-
-  samples.forEach(function (s, i) {
-    if (q && s.path.toLowerCase().indexOf(q) < 0) return;
-    visible.push(i);
-    // with a run the list is grouped by target, otherwise by folder
-    var grp = s.group || '.';
-    if (run) {
-      grp = 'other files';
-      if (s.tid >= 0) {
-        var t = run.targets[s.tid];
-        grp = t.id + '   pitch ' + fmtParam(0, t.true[0]);
+  if (run) {
+    // one row per target. the target that is open shows its matches under it.
+    var open = selA >= 0 ? samples[selA].tid : -1;
+    addCaption(list, 'targets (the sounds we try to recreate)');
+    run.targets.forEach(function (t, ti) {
+      var k = -1;
+      samples.forEach(function (s, j) { if (s.tid === ti && !s.run) k = j; });
+      if (k < 0) return;
+      addRow(list, k, t.id + '    pitch ' + fmtParam(0, t.true[0]), fmtDur(samples[k].dur), 'trow');
+      if (ti !== open) return;
+      addCaption(list, 'matches found by', 'sub');
+      samples.forEach(function (s, j) {
+        if (s.tid !== ti || !s.run) return;
+        var err = isNaN(s.run.param_error) ? '' : 'err ' + s.run.param_error.toFixed(2);
+        addRow(list, j, runLabel(s.run), err, 'sub');
+      });
+    });
+    var other = false;
+    samples.forEach(function (s, j) {
+      if (s.tid >= 0) return;
+      if (!other) addCaption(list, 'other files');
+      other = true;
+      addRow(list, j, s.name, fmtDur(s.dur), '');
+    });
+  } else {
+    var q = $('filter').value.toLowerCase();
+    var groups = {};
+    samples.forEach(function (s) { groups[s.group] = 1; });
+    var showGroups = Object.keys(groups).length > 1;
+    var last = null;
+    samples.forEach(function (s, i) {
+      if (q && s.path.toLowerCase().indexOf(q) < 0) return;
+      if (showGroups && s.group !== last) {
+        addCaption(list, s.group || '.');
+        last = s.group;
       }
-    }
-    if (showGroups && grp !== last) {
-      var g = document.createElement('div');
-      g.className = 'group';
-      g.textContent = grp;
-      list.appendChild(g);
-      last = grp;
-    }
-    var row = document.createElement('div');
-    row.className = 'item' + (i === selA ? ' isA' : '') + (i === selB ? ' isB' : '');
-    row.title = s.path;
-    var mark = document.createElement('span');
-    mark.className = 'mark';
-    mark.textContent = i === selA ? 'A' : i === selB ? 'B' : '';
-    var name = document.createElement('span');
-    name.className = 'name';
-    name.textContent = s.tid < 0 ? s.name : s.run ? s.run.name.replace(/_/g, ' ') : 'target';
-    var dur = document.createElement('span');
-    dur.className = 'dur';
-    dur.textContent = s.run ? 'err ' + s.run.param_error.toFixed(2) : fmtDur(s.dur);
-    row.appendChild(mark);
-    row.appendChild(name);
-    row.appendChild(dur);
-    row.onclick = function (e) {
-      if (e.shiftKey) setB(i); else choose(i);
-    };
-    list.appendChild(row);
-  });
+      addRow(list, i, s.name, fmtDur(s.dur), '');
+    });
+  }
 
-  var cur = list.querySelector('.isA');
+  var cur = list.querySelector('.isB') || list.querySelector('.isA');
   if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest' });
 }
 
-// a plain click. a search result is always shown under its own target.
+// a plain click. a match is always shown under its own target.
 function choose(i) {
   var s = samples[i];
-  if (!s.run) { setA(i); return; }
-  var target = -1;
-  samples.forEach(function (x, k) { if (x.tid === s.tid && !x.run) target = k; });
-  if (target < 0) { setA(i); return; }
+  if (!run) { setA(i); return; }
+  var newA = i, newB = -1;
+  if (s.run) {
+    samples.forEach(function (x, k) { if (x.tid === s.tid && !x.run) { newA = k; newB = i; } });
+  }
   stop();
-  if (target !== selA) view = null;
-  selA = target;
-  selB = i;
+  if (newA !== selA) view = null;
+  selA = newA;
+  selB = newB;
   refresh();
 }
 
@@ -294,14 +331,15 @@ function refresh() {
   panels.b.el.hidden = !(has && selB >= 0);
   if (!has) return;
 
-  panels.a.el.querySelector('.pname').textContent = samples[selA].name;
+  panels.a.el.querySelector('.pname').textContent = sampleLabel(samples[selA]);
   panels.a.el.querySelector('.pstats').textContent = statsText(samples[selA]);
   if (selB >= 0) {
-    panels.b.el.querySelector('.pname').textContent = samples[selB].name;
+    panels.b.el.querySelector('.pname').textContent = sampleLabel(samples[selB]);
     panels.b.el.querySelector('.pstats').textContent = statsText(samples[selB]);
   }
   $('modeSpec').className = opts.bMode === 'spec' ? 'on' : '';
-  $('modeDiff').className = opts.bMode === 'diff' ? 'on' : '';
+  $('modeOver').className = opts.bMode === 'over' ? 'on' : '';
+  $('legend').hidden = opts.bMode !== 'over' || selB < 0;
   setReadout();
   renderInfo();
   drawAll();
@@ -315,16 +353,17 @@ function renderInfo() {
   var a = samples[selA];
   if (!run || !a || a.tid < 0) { el.hidden = true; return; }
   el.hidden = false;
+  $('liveBox').hidden = !hasServer;
   var t = run.targets[a.tid];
   var b = selB >= 0 ? samples[selB].run : null;
 
-  // columns: the two methods on the main loss, plus whatever is selected as B
+  // columns: the two methods on the main measure, plus whatever is selected as B
   var cols = t.runs.filter(function (r) { return r.loss === 'multiscale'; });
   if (b && cols.indexOf(b) < 0) cols.push(b);
 
   var h = '<table><tr><th></th><th>true</th>';
   cols.forEach(function (r) {
-    h += '<th' + (r === b ? ' class="sel"' : '') + '>' + r.name.replace(/_/g, ' ') + '</th>';
+    h += '<th' + (r === b ? ' class="sel"' : '') + '>' + runLabel(r).replace('genetic', 'gen.').replace('gradient', 'grad.') + '</th>';
   });
   h += '</tr>';
   run.params.forEach(function (p, i) {
@@ -335,33 +374,47 @@ function renderInfo() {
     });
     h += '</tr>';
   });
-  h += '<tr class="gap"><td>param error</td><td></td>';
-  cols.forEach(function (r) { h += '<td>' + r.param_error.toFixed(3) + '</td>'; });
+  h += '<tr class="gap"><td>setting error</td><td></td>';
+  cols.forEach(function (r) { h += '<td>' + (isNaN(r.param_error) ? '' : r.param_error.toFixed(3)) + '</td>'; });
   h += '</tr>';
   Object.keys(cols[0].scores).forEach(function (k) {
     h += '<tr><td>' + k + '</td><td></td>';
-    cols.forEach(function (r) { h += '<td>' + r.scores[k].toPrecision(3) + '</td>'; });
+    cols.forEach(function (r) { h += '<td>' + (r.scores ? r.scores[k].toPrecision(3) : '') + '</td>'; });
     h += '</tr>';
   });
   h += '</table>';
-  h += '<p>Settings in red are more than 0.15 away from the true value on the 0 to 1 scale. ' +
-       'The lower rows are the distance between match and target for each similarity measure.</p>';
+  h += '<p>True settings next to what each search found. Red = more than 0.15 off on the 0 to 1 scale. ' +
+       'Lower rows: distance between match and target.</p>';
+
+  // loss curves. a live run on another measure has its own scale, so it is drawn alone.
+  var curves = cols.filter(function (r) { return r.loss === 'multiscale'; });
+  var what = 'multi scale';
+  if (b && b.live && b.loss !== 'multiscale') { curves = [b]; what = b.loss; }
   h += '<canvas id="curve"></canvas>';
-  h += '<p>Best multi scale loss so far against the number of synth renders (' + run.budget + ' per search).</p>';
-  el.innerHTML = h;
-  drawCurve(t);
+  h += '<p>Best ' + what + ' loss so far against synth renders.</p>';
+  h += '<canvas id="slice"></canvas>';
+  h += '<p>Spectrum at the cursor. <span class="ca">Blue = A</span>' + (selB >= 0 ? ', <span class="cb">orange = B</span>' : '') + '.</p>';
+  $('infoBody').innerHTML = h;
+  drawCurve(curves);
+  drawSlice();
 }
 
-function drawCurve(t) {
-  var cv = $('curve');
+function fitCanvas(cv) {
   var dpr = window.devicePixelRatio || 1;
-  var w = cv.clientWidth, h = cv.clientHeight;
-  cv.width = Math.round(w * dpr);
-  cv.height = Math.round(h * dpr);
+  cv.width = Math.round(cv.clientWidth * dpr);
+  cv.height = Math.round(cv.clientHeight * dpr);
   var g = cv.getContext('2d');
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.font = '10px Menlo, Consolas, monospace';
+  g.lineWidth = 1;
+  return g;
+}
 
-  var runs = t.runs.filter(function (r) { return r.loss === 'multiscale'; });
+function drawCurve(runs) {
+  var cv = $('curve');
+  var g = fitCanvas(cv);
+  var w = cv.clientWidth, h = cv.clientHeight;
+
   var lo = 1e9, hi = -1e9;
   runs.forEach(function (r) {
     r.history.forEach(function (pt) {
@@ -369,15 +422,14 @@ function drawCurve(t) {
       hi = Math.max(hi, Math.log10(pt[1]));
     });
   });
+  if (lo > hi) return; // nothing to draw yet
   if (hi - lo < 0.05) hi = lo + 0.05;
-  var L = 34, R = 34, T = 6, B = 18;
+  var L = 34, R = 64, T = 6, B = 18;
   var xOf = function (n) { return L + n / run.budget * (w - L - R); };
   var yOf = function (v) { return T + (hi - Math.log10(v)) / (hi - lo) * (h - T - B); };
 
-  g.font = '10px Menlo, Consolas, monospace';
   g.fillStyle = '#8c8c8c';
   g.strokeStyle = '#444';
-  g.lineWidth = 1;
   g.strokeRect(L + 0.5, T + 0.5, w - L - R, h - T - B);
   g.textBaseline = 'middle';
   g.textAlign = 'right';
@@ -390,7 +442,8 @@ function drawCurve(t) {
   g.fillText(run.budget + ' renders', w - R, h - B + 5);
 
   runs.forEach(function (r) {
-    g.strokeStyle = '#e4e4e4';
+    if (!r.history.length) return;
+    g.strokeStyle = r.live ? COL_B_CSS : '#e4e4e4';
     g.setLineDash(r.method === 'grad' ? [4, 3] : []);
     g.beginPath();
     r.history.forEach(function (pt, i) {
@@ -399,12 +452,141 @@ function drawCurve(t) {
     g.stroke();
     var end = r.history[r.history.length - 1];
     g.setLineDash([]);
-    g.fillStyle = '#e4e4e4';
+    g.fillStyle = r.live ? COL_B_CSS : '#e4e4e4';
     g.textAlign = 'left';
     g.textBaseline = 'middle';
-    g.fillText(r.name, xOf(end[0]) + 4, yOf(end[1]));
+    g.fillText(r.live ? 'live' : r.method === 'ga' ? 'genetic' : 'gradient', xOf(end[0]) + 4, yOf(end[1]));
   });
 }
+
+// level against frequency at the cursor time, A and B as two lines.
+// this is one column of the spectrograms.
+function drawSlice() {
+  var cv = $('slice');
+  var p = panels.a;
+  if (!cv || selA < 0 || !p.cols || $('info').hidden) return;
+  var g = fitCanvas(cv);
+  var w = cv.clientWidth, h = cv.clientHeight;
+  var L = 34, R = 8, T = 6, B = 18;
+  var v = curView();
+  var t = hover ? hover.t : (v.t0 + v.t1) / 2;
+  var c = Math.min(p.cols - 1, Math.max(0, Math.floor((t - v.t0) / (v.t1 - v.t0) * p.cols)));
+
+  g.fillStyle = '#8c8c8c';
+  g.strokeStyle = '#444';
+  g.strokeRect(L + 0.5, T + 0.5, w - L - R, h - T - B);
+  g.textBaseline = 'middle';
+  g.textAlign = 'right';
+  g.fillText('0 dB', L - 4, T + 4);
+  g.fillText('-' + opts.range, L - 4, h - B - 2);
+  g.textBaseline = 'top';
+  g.textAlign = 'center';
+  [100, 1000, 5000].forEach(function (f) {
+    var fr = fracOf(f);
+    if (fr > 0.02 && fr < 0.98) g.fillText(fmtHz(f), L + fr * (w - L - R), h - B + 5);
+  });
+  g.textAlign = 'right';
+  g.fillText('t ' + t.toFixed(3) + ' s', w - R - 4, T + 5);
+
+  function line(s, color) {
+    var pix = spectroPixels(s, p.cols, p.rows);
+    g.strokeStyle = color;
+    g.beginPath();
+    for (var r = p.rows - 1; r >= 0; r--) {
+      var x = L + (1 - (r + 0.5) / p.rows) * (w - L - R);
+      var y = T + (-clampDb(pix[r * p.cols + c])) / opts.range * (h - T - B);
+      if (r === p.rows - 1) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+  line(samples[selA], COL_A_CSS);
+  if (selB >= 0) line(samples[selB], COL_B_CSS);
+}
+
+
+// ---------- live search (needs server.py) ----------
+
+var hasServer = false;
+var liveSample = null;
+var liveTimer = null;
+var liveStep = -1;
+var liveBusy = false;
+
+fetch('/api/status').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+  if (j && 'running' in j) { hasServer = true; if (selA >= 0) renderInfo(); }
+}).catch(function () {});
+
+async function startLive(method) {
+  var a = samples[selA];
+  if (!a || a.tid < 0) return;
+  var t = run.targets[a.tid];
+  var measure = $('liveLoss').value;
+  var res = await fetch('/api/start?target=' + t.file + '&method=' + method + '&measure=' + measure + '&budget=' + run.budget);
+  if (!res.ok) { $('liveStat').textContent = 'a search is already running'; return; }
+
+  // the live match is a normal sample in the list. it gets new audio after every step.
+  if (liveSample) samples.splice(samples.indexOf(liveSample), 1);
+  liveSample = {
+    id: nextId++, path: 'live', name: 'live', group: '', live: true, tid: a.tid, order: a.tid * 100 + 50,
+    sr: run.sr, data: new Float32Array(run.sr), dur: 1, peak: -100, rms: -100,
+    run: { method: method, loss: measure, live: true, params: t.true.map(function () { return 0.5; }),
+           history: [], scores: null, param_error: NaN }
+  };
+  samples.push(liveSample);
+  samples.forEach(function (x, k) { if (x.tid === a.tid && !x.run) selA = k; });
+  selB = samples.indexOf(liveSample);
+  liveStep = -1;
+  stop();
+  refresh();
+  $('liveStop').hidden = false;
+  clearInterval(liveTimer);
+  liveTimer = setInterval(pollLive, 250);
+}
+
+async function pollLive() {
+  if (liveBusy) return;
+  liveBusy = true;
+  try {
+    var st = await (await fetch('/api/status')).json();
+    if (st.step !== liveStep && st.params) {
+      liveStep = st.step;
+      var r = liveSample.run;
+      var t = run.targets[liveSample.tid];
+      r.params = st.params;
+      r.history = st.history;
+      var e = 0;
+      st.params.forEach(function (x, i) { e += Math.abs(x - t.true[i]); });
+      r.param_error = e / st.params.length;
+
+      var w = readWav(await (await fetch('/api/best.wav?step=' + st.step)).arrayBuffer());
+      var peak = 0, sq = 0;
+      for (var k = 0; k < w.data.length; k++) {
+        peak = Math.max(peak, Math.abs(w.data[k]));
+        sq += w.data[k] * w.data[k];
+      }
+      liveSample.data = w.data;
+      liveSample.id = nextId++;   // new id so the old picture is not reused
+      liveSample.peak = 20 * Math.log10(peak + 1e-10);
+      liveSample.rms = 10 * Math.log10(sq / w.data.length + 1e-20);
+      $('liveStat').textContent = st.renders + ' / ' + st.budget + ' renders    loss ' + st.loss.toPrecision(3);
+      if (!playing && !drag) refresh();
+    }
+    if (!st.running) {
+      clearInterval(liveTimer);
+      liveTimer = null;
+      $('liveStop').hidden = true;
+      $('liveStat').textContent += '    done';
+      refresh();
+    }
+  } catch (e) {
+    console.log(e);
+  }
+  liveBusy = false;
+}
+
+$('liveGa').onclick = function () { startLive('ga'); };
+$('liveGrad').onclick = function () { startLive('grad'); };
+$('liveStop').onclick = function () { fetch('/api/stop'); };
 
 
 // ---------- axes ----------
@@ -509,7 +691,7 @@ function spectroPixels(s, cols, rows) {
 
   pixCache[key] = out;
   pixKeys.push(key);
-  if (pixKeys.length > 6) delete pixCache[pixKeys.shift()];
+  if (pixKeys.length > 8) delete pixCache[pixKeys.shift()];
   return out;
 }
 
@@ -543,16 +725,23 @@ function paintSpec(img, pix) {
   }
 }
 
-// red where A is louder, blue where B is louder, dark where they agree
-function paintDiff(img, diff) {
+// both spectrograms in one picture: A in blue, B in orange.
+// where both have energy the colours add up to white.
+var COL_A = [60, 170, 255];
+var COL_B = [255, 150, 40];
+var COL_A_CSS = 'rgb(60,170,255)';
+var COL_B_CSS = 'rgb(255,150,40)';
+
+function paintOverlay(img, pa, pb) {
   var d = img.data;
-  for (var i = 0; i < diff.length; i++) {
-    var x = Math.max(-1, Math.min(1, diff[i] / DIFF_DB));
-    var a = Math.abs(x);
-    var col = x > 0 ? [240, 96, 72] : [72, 150, 240];
-    d[i * 4] = Math.round(14 + (col[0] - 14) * a);
-    d[i * 4 + 1] = Math.round(14 + (col[1] - 14) * a);
-    d[i * 4 + 2] = Math.round(14 + (col[2] - 14) * a);
+  for (var i = 0; i < pa.length; i++) {
+    var a = (clampDb(pa[i]) + opts.range) / opts.range;
+    var b = (clampDb(pb[i]) + opts.range) / opts.range;
+    a = a * a;   // squared so the quiet haze stays dark
+    b = b * b;
+    d[i * 4] = Math.min(255, a * COL_A[0] + b * COL_B[0]);
+    d[i * 4 + 1] = Math.min(255, a * COL_A[1] + b * COL_B[1]);
+    d[i * 4 + 2] = Math.min(255, a * COL_A[2] + b * COL_B[2]);
     d[i * 4 + 3] = 255;
   }
 }
@@ -582,18 +771,18 @@ function drawPanel(p) {
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, w, h);
 
-  // spectrogram or difference
+  // spectrogram or overlay
   var pix = spectroPixels(s, cols, rows);
-  p.isDiff = p.key === 'b' && opts.bMode === 'diff';
+  p.isOver = p.key === 'b' && opts.bMode === 'over';
   tmpCanvas.width = cols;
   tmpCanvas.height = rows;
   var tg = tmpCanvas.getContext('2d');
   var img = tg.createImageData(cols, rows);
-  if (p.isDiff) {
+  if (p.isOver) {
     var pa = spectroPixels(samples[selA], cols, rows);
     var diff = new Float32Array(pix.length);
     for (var i = 0; i < pix.length; i++) diff[i] = clampDb(pa[i]) - clampDb(pix[i]);
-    paintDiff(img, diff);
+    paintOverlay(img, pa, pix);
     p.pix = diff;
   } else {
     paintSpec(img, pix);
@@ -683,12 +872,13 @@ function drawAll() {
   drawPanel(panels.a);
   drawPanel(panels.b);
   updateDist();
+  drawSlice();
 }
 
 // how different A and B are in the part that is on screen:
 // mean absolute difference of the two spectrograms in dB
 function updateDist() {
-  if (selB < 0) { $('dist').textContent = ''; return; }
+  if (selB < 0) { $('dist').textContent = ''; $('legend').hidden = true; return; }
   var p = panels.b;
   if (!p.cols) return;
   var a = spectroPixels(samples[selA], p.cols, p.rows);
@@ -756,9 +946,7 @@ function mouseTime(p, e) {
 
 function setReadout() {
   var el = $('readout');
-  var legend = (selB >= 0 && opts.bMode === 'diff')
-    ? 'difference: red = A louder, blue = B louder, full colour at ' + DIFF_DB + ' dB' : '';
-  if (!hover || selA < 0) { el.textContent = legend; return; }
+  if (!hover || selA < 0) { el.textContent = ''; return; }
   var p = panels[hover.key];
   var txt = 't ' + hover.t.toFixed(4) + ' s';
   if (hover.y >= p.sy && hover.y <= p.sy + p.sh && p.pix) {
@@ -770,10 +958,10 @@ function setReadout() {
     var val = p.pix[r * p.cols + c];
     txt += '    f ' + f.toFixed(f < 1000 ? 1 : 0) + ' Hz';
     if (f > 20) txt += '  (' + noteName(f) + ')';
-    if (p.isDiff) txt += '    A - B ' + (val >= 0 ? '+' : '') + val.toFixed(1) + ' dB';
+    if (p.isOver) txt += '    A - B ' + (val >= 0 ? '+' : '') + val.toFixed(1) + ' dB';
     else txt += '    ' + Math.max(val, -199).toFixed(1) + ' dB';
   }
-  el.textContent = txt + (legend ? '        ' + legend : '');
+  el.textContent = txt;
 }
 
 ['a', 'b'].forEach(function (key) {
@@ -784,6 +972,7 @@ function setReadout() {
     hover = { key: key, t: mouseTime(p, e), y: e.clientY - r.top };
     setReadout();
     if (!drag) drawOvers();
+    drawSlice();
   });
 
   p.over.addEventListener('mouseleave', function () {
@@ -897,7 +1086,7 @@ $('optWin').onchange = function () { opts.win = parseInt(this.value, 10); drawAl
 $('optScale').onchange = function () { opts.scale = this.value; drawAll(); };
 $('optRange').onchange = function () { opts.range = parseInt(this.value, 10); drawAll(); };
 $('modeSpec').onclick = function () { opts.bMode = 'spec'; refresh(); };
-$('modeDiff').onclick = function () { opts.bMode = 'diff'; refresh(); };
+$('modeOver').onclick = function () { opts.bMode = 'over'; refresh(); };
 $('clearB').onclick = function () { stop(); selB = -1; view = null; refresh(); };
 $('filter').oninput = renderList;
 
@@ -907,8 +1096,42 @@ $('folderInput').onchange = function () {
   this.value = '';
 };
 
+// a row from the list dropped on plot A or B
+function isRowDrag(e) {
+  return Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') < 0;
+}
+
+[[panels.a.el, 'a'], [panels.b.el, 'b'], [$('dropB'), 'b']].forEach(function (pair) {
+  var el = pair[0], key = pair[1];
+  el.addEventListener('dragover', function (e) {
+    if (!isRowDrag(e)) return;
+    e.preventDefault();
+    el.classList.add('hot');
+  });
+  el.addEventListener('dragleave', function () { el.classList.remove('hot'); });
+  el.addEventListener('drop', function (e) {
+    el.classList.remove('hot');
+    var d = e.dataTransfer.getData('text/plain');
+    if (d.indexOf('sample:') !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var i = parseInt(d.slice(7), 10);
+    stop();
+    if (key === 'a') {
+      if (i === selB) selB = -1;
+      if (i !== selA) view = null;
+      selA = i;
+    } else if (i !== selA) {
+      selB = i;
+    }
+    $('dropB').hidden = true;
+    refresh();
+  });
+});
+
 var mainEl = document.querySelector('main');
 window.addEventListener('dragover', function (e) {
+  if (isRowDrag(e)) return;
   e.preventDefault();
   mainEl.classList.add('dragover');
 });
@@ -916,6 +1139,7 @@ window.addEventListener('dragleave', function (e) {
   if (!e.relatedTarget) mainEl.classList.remove('dragover');
 });
 window.addEventListener('drop', function (e) {
+  if (isRowDrag(e)) return;
   e.preventDefault();
   mainEl.classList.remove('dragover');
   filesFromDrop(e.dataTransfer).then(addFiles);
@@ -933,10 +1157,7 @@ window.addEventListener('keydown', function (e) {
     if (run) {
       // walk down the list like clicking each row
       var at = visible.indexOf(selB >= 0 ? selB : selA) + step;
-      if (at >= 0 && at < visible.length) {
-        if (!samples[visible[at]].run) selB = -1;
-        choose(visible[at]);
-      }
+      if (at >= 0 && at < visible.length) choose(visible[at]);
       return;
     }
     var pos = visible.indexOf(selA) + step;
@@ -952,8 +1173,8 @@ window.addEventListener('keydown', function (e) {
     togglePlay('a');
   } else if (e.key === 'b' && selB >= 0) {
     togglePlay('b');
-  } else if (e.key === 'd' && selB >= 0) {
-    opts.bMode = opts.bMode === 'diff' ? 'spec' : 'diff';
+  } else if (e.key === 'o' && selB >= 0) {
+    opts.bMode = opts.bMode === 'over' ? 'spec' : 'over';
     refresh();
   } else if (e.key === 'Escape') {
     if (view) { view = null; drawAll(); }

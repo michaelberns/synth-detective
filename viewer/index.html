@@ -46,9 +46,9 @@
     <div class="keys">
       up / down = next sound<br>
       space = play A, b = play B<br>
-      d = difference on / off<br>
-      drag = zoom, double click = reset<br>
-      shift click = any sound as B
+      o = overlay on / off<br>
+      drag on a plot = zoom, double click = reset<br>
+      drag a row onto a plot to put it there
     </div>
   </aside>
 
@@ -74,8 +74,7 @@
         <span class="pname"></span>
         <span class="pstats"></span>
         <span class="right">
-          <span id="dist"></span>
-          <button id="modeSpec" class="on">spectrogram</button><button id="modeDiff">difference</button>
+          <button id="modeSpec" class="on">spectrogram</button><button id="modeOver">overlay</button>
           <button class="play">play</button>
           <button id="clearB">remove</button>
         </span>
@@ -83,10 +82,30 @@
       <div class="plot"><canvas class="base"></canvas><canvas class="over"></canvas></div>
     </section>
 
-    <div id="readout"></div>
+    <div id="dropB" hidden>drop here to compare with A</div>
+    <div id="bottom">
+      <span id="readout"></span>
+      <span id="legend" hidden><i class="sw swA"></i>only A <i class="sw swB"></i>only B <i class="sw swAB"></i>both</span>
+      <span id="dist"></span>
+    </div>
   </main>
 
-  <aside id="info" hidden></aside>
+  <aside id="info" hidden>
+    <div id="liveBox" hidden>
+      <div class="cap">run a new search on this target and watch it</div>
+      <button id="liveGa">genetic</button>
+      <button id="liveGrad">gradient</button>
+      <select id="liveLoss">
+        <option value="multiscale">multi scale</option>
+        <option value="logmel">log mel</option>
+        <option value="mfcc">MFCC</option>
+        <option value="waveform">waveform</option>
+      </select>
+      <button id="liveStop" hidden>stop</button>
+      <div id="liveStat"></div>
+    </div>
+    <div id="infoBody"></div>
+  </aside>
 
 </div>
 
