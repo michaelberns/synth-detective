@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Synth Detective</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="title">synth detective <span>target and match viewer</span></div>
+  <div class="controls">
+    <label>window
+      <select id="optWin">
+        <option>256</option>
+        <option>512</option>
+        <option selected>1024</option>
+        <option>2048</option>
+        <option>4096</option>
+      </select>
+    </label>
+    <label>frequency
+      <select id="optScale">
+        <option value="log" selected>log</option>
+        <option value="lin">linear</option>
+      </select>
+    </label>
+    <label>range
+      <select id="optRange">
+        <option value="60">60 dB</option>
+        <option value="80" selected>80 dB</option>
+        <option value="100">100 dB</option>
+        <option value="120">120 dB</option>
+      </select>
+    </label>
+    <button id="openBtn">open folder</button>
+    <input id="folderInput" type="file" webkitdirectory multiple hidden>
+  </div>
+</header>
+
+<div class="layout">
+
+  <aside>
+    <input id="filter" type="text" placeholder="filter" spellcheck="false">
+    <div id="list"></div>
+    <div class="keys">
+      up / down = next sound<br>
+      space = play A, b = play B<br>
+      d = difference on / off<br>
+      drag = zoom, double click = reset<br>
+      shift click = any sound as B
+    </div>
+  </aside>
+
+  <main>
+    <div id="empty">
+      <p>Drop the runs folder here.</p>
+      <p class="small">Or start <code>python -m http.server</code> in the repo folder and open <code>localhost:8000/viewer</code>, then it loads by itself.</p>
+    </div>
+
+    <section class="panel" id="panelA" hidden>
+      <div class="phead">
+        <span class="tag">A</span>
+        <span class="pname"></span>
+        <span class="pstats"></span>
+        <span class="right"><button class="play">play</button></span>
+      </div>
+      <div class="plot"><canvas class="base"></canvas><canvas class="over"></canvas></div>
+    </section>
+
+    <section class="panel" id="panelB" hidden>
+      <div class="phead">
+        <span class="tag tagB">B</span>
+        <span class="pname"></span>
+        <span class="pstats"></span>
+        <span class="right">
+          <span id="dist"></span>
+          <button id="modeSpec" class="on">spectrogram</button><button id="modeDiff">difference</button>
+          <button class="play">play</button>
+          <button id="clearB">remove</button>
+        </span>
+      </div>
+      <div class="plot"><canvas class="base"></canvas><canvas class="over"></canvas></div>
+    </section>
+
+    <div id="readout"></div>
+  </main>
+
+  <aside id="info" hidden></aside>
+
+</div>
+
+<script src="dsp.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

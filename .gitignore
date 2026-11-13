@@ -1,11 +1,2 @@
+.DS_Store
 __pycache__/
-*.pyc
-.venv/
-.claude/
-data/synthetic/*.wav
-data/nsynth/
-data/nsynth_raw/
-data/clips/*.wav
-results/*.wav
-.pytest_cache/
-scripts/seed_git_history.py

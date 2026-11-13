@@ -1,9 +1,2 @@
-torch>=2.1
+torch
 numpy
-scipy
-librosa>=0.10
-soundfile
-matplotlib
-pandas
-streamlit>=1.35
-pytest
