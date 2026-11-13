@@ -393,8 +393,11 @@ function renderInfo() {
   h += '<canvas id="curve"></canvas>';
   h += '<p>Best ' + what + ' loss so far against synth renders.</p>';
   h += '<canvas id="slice"></canvas>';
-  h += '<p>Spectrum at the cursor. <span class="ca">Blue = A</span>' + (selB >= 0 ? ', <span class="cb">orange = B</span>' : '') + '.</p>';
+  h += '<p>Spectrum at the cursor. <span class="ca">Blue = A</span>' + (selB >= 0 ? ', <span class="cb">orange = B</span>' : '') +
+       '. <a href="#" id="popOpen">pop out</a></p>';
   $('infoBody').innerHTML = h;
+  $('popOpen').onclick = function (e) { e.preventDefault(); openPop(); };
+  $('slice').onclick = openPop;
   drawCurve(curves);
   drawSlice();
 }
@@ -460,48 +463,145 @@ function drawCurve(runs) {
 }
 
 // level against frequency at the cursor time, A and B as two lines.
-// this is one column of the spectrograms.
+// this is one column of the spectrograms. drawn small in the side panel and,
+// when it is popped out, big in the floating window.
+var lastT = null;      // last cursor time, kept when the mouse leaves the plots
+var popMouse = null;   // mouse x inside the big plot, in css pixels
+
 function drawSlice() {
-  var cv = $('slice');
+  if (selA < 0 || !panels.a.cols) return;
+  if ($('slice') && !$('info').hidden) drawSliceOn($('slice'), false);
+  if (!$('pop').hidden) drawSliceOn($('popCanvas'), true);
+}
+
+function sliceTime() {
+  var v = curView();
+  if (hover) return hover.t;
+  if (lastT !== null && lastT >= v.t0 && lastT <= v.t1) return lastT;
+  return (v.t0 + v.t1) / 2;
+}
+
+function drawSliceOn(cv, big) {
   var p = panels.a;
-  if (!cv || selA < 0 || !p.cols || $('info').hidden) return;
   var g = fitCanvas(cv);
   var w = cv.clientWidth, h = cv.clientHeight;
-  var L = 34, R = 8, T = 6, B = 18;
+  var L = big ? 46 : 34, R = big ? 14 : 8, T = big ? 12 : 6, B = big ? 26 : 18;
+  var pw = w - L - R, ph = h - T - B;
+  if (pw < 20 || ph < 20) return;
   var v = curView();
-  var t = hover ? hover.t : (v.t0 + v.t1) / 2;
+  var t = sliceTime();
   var c = Math.min(p.cols - 1, Math.max(0, Math.floor((t - v.t0) / (v.t1 - v.t0) * p.cols)));
+  var yOf = function (db) { return T + (-clampDb(db)) / opts.range * ph; };
 
+  if (big) g.font = '11px Menlo, Consolas, monospace';
   g.fillStyle = '#8c8c8c';
-  g.strokeStyle = '#444';
-  g.strokeRect(L + 0.5, T + 0.5, w - L - R, h - T - B);
   g.textBaseline = 'middle';
   g.textAlign = 'right';
-  g.fillText('0 dB', L - 4, T + 4);
-  g.fillText('-' + opts.range, L - 4, h - B - 2);
+  if (big) {
+    // a grid line every 20 dB
+    for (var db = 0; db >= -opts.range; db -= 20) {
+      g.strokeStyle = '#2a2a2a';
+      g.beginPath(); g.moveTo(L, Math.round(yOf(db)) + 0.5); g.lineTo(L + pw, Math.round(yOf(db)) + 0.5); g.stroke();
+      g.fillText(db + ' dB', L - 6, yOf(db));
+    }
+  } else {
+    g.fillText('0 dB', L - 4, T + 4);
+    g.fillText('-' + opts.range, L - 4, h - B - 2);
+  }
   g.textBaseline = 'top';
   g.textAlign = 'center';
-  [100, 1000, 5000].forEach(function (f) {
+  var ticks = big ? [50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000] : [100, 1000, 5000];
+  if (big && opts.scale !== 'log') {
+    ticks = [];
+    var fs = niceStep(freqRange().hi, 8);
+    for (var f0 = 0; f0 <= freqRange().hi; f0 += fs) ticks.push(f0);
+  }
+  ticks.forEach(function (f) {
     var fr = fracOf(f);
-    if (fr > 0.02 && fr < 0.98) g.fillText(fmtHz(f), L + fr * (w - L - R), h - B + 5);
+    if (fr < 0 || fr > 1) return;
+    var x = L + fr * pw;
+    if (big) {
+      g.strokeStyle = '#2a2a2a';
+      g.beginPath(); g.moveTo(Math.round(x) + 0.5, T); g.lineTo(Math.round(x) + 0.5, T + ph); g.stroke();
+    }
+    if (big || (fr > 0.02 && fr < 0.98)) g.fillText(fmtHz(f) + (big ? ' Hz' : ''), x, h - B + 6);
   });
+  g.strokeStyle = '#444';
+  g.strokeRect(L + 0.5, T + 0.5, pw, ph);
   g.textAlign = 'right';
-  g.fillText('t ' + t.toFixed(3) + ' s', w - R - 4, T + 5);
+  g.fillText('t ' + t.toFixed(3) + ' s', w - R - 6, T + 6);
 
   function line(s, color) {
     var pix = spectroPixels(s, p.cols, p.rows);
     g.strokeStyle = color;
+    g.lineWidth = big ? 1.5 : 1;
     g.beginPath();
     for (var r = p.rows - 1; r >= 0; r--) {
-      var x = L + (1 - (r + 0.5) / p.rows) * (w - L - R);
-      var y = T + (-clampDb(pix[r * p.cols + c])) / opts.range * (h - T - B);
-      if (r === p.rows - 1) g.moveTo(x, y); else g.lineTo(x, y);
+      var x = L + (1 - (r + 0.5) / p.rows) * pw;
+      if (r === p.rows - 1) g.moveTo(x, yOf(pix[r * p.cols + c])); else g.lineTo(x, yOf(pix[r * p.cols + c]));
     }
     g.stroke();
+    g.lineWidth = 1;
+    return pix;
   }
-  line(samples[selA], COL_A_CSS);
-  if (selB >= 0) line(samples[selB], COL_B_CSS);
+  var pa = line(samples[selA], COL_A_CSS);
+  var pb = selB >= 0 ? line(samples[selB], COL_B_CSS) : null;
+
+  // in the big plot the mouse reads off frequency and both levels
+  if (big && popMouse !== null && popMouse >= L && popMouse <= L + pw) {
+    var frac = (popMouse - L) / pw;
+    var row = Math.min(p.rows - 1, Math.max(0, Math.floor((1 - frac) * p.rows)));
+    var f = freqAt(frac);
+    var da = clampDb(pa[row * p.cols + c]);
+    g.strokeStyle = 'rgba(255,255,255,0.6)';
+    g.beginPath(); g.moveTo(Math.round(popMouse) + 0.5, T); g.lineTo(Math.round(popMouse) + 0.5, T + ph); g.stroke();
+    var txt = f.toFixed(f < 1000 ? 1 : 0) + ' Hz  (' + noteName(f) + ')    A ' + da.toFixed(1) + ' dB';
+    if (pb) {
+      var dbb = clampDb(pb[row * p.cols + c]);
+      txt += '    B ' + dbb.toFixed(1) + ' dB    A - B ' + (da - dbb >= 0 ? '+' : '') + (da - dbb).toFixed(1) + ' dB';
+    }
+    $('popRead').textContent = txt;
+  } else if (big) {
+    $('popRead').textContent = 'move the mouse over the plot to read values';
+  }
 }
+
+// the floating window: open, close, drag by its bar, resize at its corner
+function openPop() {
+  var el = $('pop');
+  if (el.hidden) {
+    el.hidden = false;
+    var w = Math.min(820, window.innerWidth - 40), h = Math.min(460, window.innerHeight - 80);
+    el.style.width = w + 'px';
+    el.style.height = h + 'px';
+    el.style.left = Math.max(10, window.innerWidth - w - 380) + 'px';
+    el.style.top = Math.max(50, window.innerHeight - h - 50) + 'px';
+  }
+  drawSlice();
+}
+
+$('popClose').onclick = function () { $('pop').hidden = true; };
+
+var popDrag = null;
+$('popBar').addEventListener('mousedown', function (e) {
+  if (e.target.tagName === 'BUTTON') return;
+  var r = $('pop').getBoundingClientRect();
+  popDrag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+  e.preventDefault();
+});
+window.addEventListener('mousemove', function (e) {
+  if (!popDrag) return;
+  $('pop').style.left = Math.max(0, e.clientX - popDrag.dx) + 'px';
+  $('pop').style.top = Math.max(0, e.clientY - popDrag.dy) + 'px';
+});
+window.addEventListener('mouseup', function () { popDrag = null; });
+
+$('popCanvas').addEventListener('mousemove', function (e) {
+  popMouse = e.clientX - $('popCanvas').getBoundingClientRect().left;
+  drawSlice();
+});
+$('popCanvas').addEventListener('mouseleave', function () { popMouse = null; drawSlice(); });
+new ResizeObserver(function () { if (!$('pop').hidden) drawSlice(); }).observe($('pop'));
 
 
 // ---------- live search (needs server.py) ----------
@@ -933,6 +1033,15 @@ function drawOver(p) {
     }
   }
 
+  if (!drag && !hover && lastT !== null && lastT >= v.t0 && lastT <= v.t1) {
+    // the mouse has left the plots: mark where the spectrum plot is taken
+    var mx = Math.round(xOf(lastT)) + 0.5;
+    g.strokeStyle = 'rgba(255,255,255,0.5)';
+    g.setLineDash([3, 3]);
+    g.beginPath(); g.moveTo(mx, 0); g.lineTo(mx, bottom); g.stroke();
+    g.setLineDash([]);
+  }
+
   if (playing && playing.key === p.key) {
     var t = playing.t0 + (audioCtx.currentTime - playing.started);
     if (t >= v.t0 && t <= v.t1) {
@@ -984,6 +1093,7 @@ function setReadout() {
   p.over.addEventListener('mousemove', function (e) {
     var r = p.over.getBoundingClientRect();
     hover = { key: key, t: mouseTime(p, e), y: e.clientY - r.top };
+    lastT = hover.t;
     setReadout();
     if (!drag) drawOvers();
     drawSlice();
@@ -993,6 +1103,7 @@ function setReadout() {
     hover = null;
     setReadout();
     drawOvers();
+    drawSlice();
   });
 
   p.over.addEventListener('mousedown', function (e) {

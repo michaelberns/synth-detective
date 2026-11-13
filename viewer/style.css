@@ -249,3 +249,31 @@ main.dragover { outline: 2px solid #e4e4e4; outline-offset: -8px; }
 #liveBtns button.on:disabled { background: #e4e4e4; color: #141414; border-color: #e4e4e4; }
 #liveStop { margin-top: 4px; }
 #theoryLink { color: #e4e4e4; }
+
+/* popped out spectrum plot */
+#pop {
+  position: fixed;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  background: #141414;
+  border: 1px solid #8c8c8c;
+  resize: both;
+  overflow: hidden;
+  min-width: 380px;
+  min-height: 220px;
+}
+#pop[hidden] { display: none; }
+#popBar {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 6px 8px 6px 12px;
+  border-bottom: 1px solid #2e2e2e;
+  cursor: move;
+  white-space: nowrap;
+}
+#popRead { flex: 1; font-family: Menlo, Consolas, monospace; font-size: 11px; color: #8c8c8c; overflow: hidden; }
+#popCanvas { flex: 1; min-height: 0; width: 100%; cursor: crosshair; }
+#slice { cursor: pointer; }
+#popOpen { color: #e4e4e4; }
