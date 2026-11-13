@@ -353,7 +353,7 @@ function renderInfo() {
   var a = samples[selA];
   if (!run || !a || a.tid < 0) { el.hidden = true; return; }
   el.hidden = false;
-  $('liveBox').hidden = !hasServer;
+  renderLiveButtons();
   var t = run.targets[a.tid];
   var b = selB >= 0 ? samples[selB].run : null;
 
@@ -363,7 +363,7 @@ function renderInfo() {
 
   var h = '<table><tr><th></th><th>true</th>';
   cols.forEach(function (r) {
-    h += '<th' + (r === b ? ' class="sel"' : '') + '>' + runLabel(r).replace('genetic', 'gen.').replace('gradient', 'grad.') + '</th>';
+    h += '<th' + (r === b ? ' class="sel"' : '') + '>' + (r.live ? 'live' : runLabel(r).replace('genetic', 'gen.').replace('gradient', 'grad.')) + '</th>';
   });
   h += '</tr>';
   run.params.forEach(function (p, i) {
@@ -516,11 +516,26 @@ fetch('/api/status').then(function (r) { return r.ok ? r.json() : null; }).then(
   if (j && 'running' in j) { hasServer = true; if (selA >= 0) renderInfo(); }
 }).catch(function () {});
 
-async function startLive(method) {
+// one button for every search that run.py also did (method + measure)
+function renderLiveButtons() {
+  var box = $('liveBtns');
+  box.innerHTML = '';
+  run.targets[0].runs.forEach(function (r) {
+    var btn = document.createElement('button');
+    btn.textContent = runLabel({ method: r.method, loss: r.loss });
+    btn.disabled = !hasServer || !!liveTimer;
+    var lr = liveSample ? liveSample.run : null;
+    if (liveTimer && lr.method === r.method && lr.loss === r.loss) btn.className = 'on';
+    btn.onclick = function () { startLive(r.method, r.loss); };
+    box.appendChild(btn);
+  });
+  if (!hasServer) $('liveStat').textContent = 'start "python server.py" and reload to use these';
+}
+
+async function startLive(method, measure) {
   var a = samples[selA];
   if (!a || a.tid < 0) return;
   var t = run.targets[a.tid];
-  var measure = $('liveLoss').value;
   var res = await fetch('/api/start?target=' + t.file + '&method=' + method + '&measure=' + measure + '&budget=' + run.budget);
   if (!res.ok) { $('liveStat').textContent = 'a search is already running'; return; }
 
@@ -537,10 +552,11 @@ async function startLive(method) {
   selB = samples.indexOf(liveSample);
   liveStep = -1;
   stop();
-  refresh();
   $('liveStop').hidden = false;
+  $('liveStat').textContent = 'starting';
   clearInterval(liveTimer);
   liveTimer = setInterval(pollLive, 250);
+  refresh();
 }
 
 async function pollLive() {
@@ -584,8 +600,6 @@ async function pollLive() {
   liveBusy = false;
 }
 
-$('liveGa').onclick = function () { startLive('ga'); };
-$('liveGrad').onclick = function () { startLive('grad'); };
 $('liveStop').onclick = function () { fetch('/api/stop'); };
 
 
