@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Synth Detective theory</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { overflow: auto; display: block; height: auto; }
+  header { position: sticky; top: 0; background: #141414; }
+  header a { color: #8c8c8c; margin-left: 16px; }
+  header a.here { color: #e4e4e4; }
+  .wrap { display: flex; }
+  nav { width: 250px; flex: none; padding: 14px 0; border-right: 1px solid #2e2e2e; min-height: calc(100vh - 38px); }
+  nav .group { padding-top: 12px; }
+  nav a { display: block; padding: 4px 14px; color: #e4e4e4; text-decoration: none; }
+  nav a:hover { background: #1e1e1e; }
+  nav a.on { background: #e4e4e4; color: #141414; }
+  article { display: none; max-width: 780px; padding: 22px 34px 60px; font-size: 14px; line-height: 1.55; }
+  article.on { display: block; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .lead { color: #8c8c8c; margin: 0 0 22px; font-size: 15px; }
+  h2 { font-size: 12px; font-weight: normal; color: #8c8c8c; margin: 26px 0 6px; padding-bottom: 4px; border-bottom: 1px solid #2e2e2e; }
+  ol, ul { padding-left: 20px; margin: 6px 0; }
+  li { margin: 3px 0; }
+  .f { font-family: Menlo, Consolas, monospace; font-size: 13px; background: #1c1c1c; padding: 10px 14px; margin: 8px 0; white-space: pre-wrap; line-height: 1.7; }
+  table { border-collapse: collapse; font-size: 13px; margin: 6px 0; }
+  td, th { text-align: left; padding: 3px 18px 3px 0; font-weight: normal; }
+  th { color: #8c8c8c; border-bottom: 1px solid #2e2e2e; }
+  td.n { font-family: Menlo, Consolas, monospace; font-size: 12px; }
+  article a { color: rgb(60,170,255); }
+  .ref { color: #8c8c8c; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title">synth detective <span>theory</span></div>
+  <div><a href="index.html">viewer</a><a class="here" href="theory.html">theory</a></div>
+</header>
+
+<div class="wrap">
+
+<nav>
+  <div class="group">the sound source</div>
+  <a href="#synth">Synth</a>
+  <div class="group">search methods</div>
+  <a href="#ga">Genetic algorithm</a>
+  <a href="#grad">Gradient method</a>
+  <div class="group">similarity measures</div>
+  <a href="#multiscale">Multi scale spectral</a>
+  <a href="#logmel">Log mel</a>
+  <a href="#mfcc">MFCC</a>
+  <a href="#waveform">Waveform</a>
+</nav>
+
+<main>
+
+<!-- ------------------------------------------------------------ -->
+<article id="synth">
+<h1>Synth</h1>
+<p class="lead">Turns 10 settings, each between 0 and 1, into one second of sound.</p>
+
+<h2>The idea</h2>
+<p>It is a small subtractive synth with FM. An oscillator makes a bright tone, a lowpass filter removes
+the top, and an envelope shapes the loudness over time. Everything is written as plain math in PyTorch.
+That is what makes it differentiable, so the gradient method can ask how the sound changes when a
+setting changes.</p>
+
+<h2>Step by step</h2>
+<ol>
+  <li>Scale every setting from 0..1 to its real range (table below).</li>
+  <li>Oscillator: add up 40 harmonics. The wave mix blends a saw (all harmonics) with a square (only odd ones). FM adds a wobble to the phase.</li>
+  <li>Filter: lowpass with resonance, applied to the spectrum of the whole sound.</li>
+  <li>Envelope: attack, decay, sustain, release. The note is held for 0.7 s.</li>
+  <li>Scale the result so the peak is 0.9.</li>
+</ol>
+
+<h2>Formula</h2>
+<div class="f">real value = lo · (hi / lo)<sup>p</sup>          for log settings
+real value = lo + (hi − lo) · p       for linear settings</div>
+<div class="f">φ(t) = 2π · f<sub>0</sub> · t
+
+x(t) = Σ<sub>k=1..40</sub>  a<sub>k</sub> · sin( k · φ(t) + d · sin(r · φ(t)) )
+
+a<sub>k</sub> = (1 − m) / k  +  m · odd(k) / k</div>
+<p>f<sub>0</sub> is the pitch, m the wave mix, r the FM ratio, d the FM depth. odd(k) is 1 for odd k and 0 for even k.
+Harmonics above 0.45 times the sample rate are left out.</p>
+<div class="f">|H(f)| = 1 / sqrt( (1 − (f / f<sub>c</sub>)²)²  +  (f / (f<sub>c</sub> · Q))² )</div>
+<p>f<sub>c</sub> is the cutoff and Q the resonance. This is the gain of a two pole lowpass.</p>
+<div class="f">env(t) = clamp(t / A, 0, 1)
+       · (1 − (1 − S) · clamp((t − A) / D, 0, 1))
+       · clamp(1 − (t − 0.7) / R, 0, 1)</div>
+
+<h2>The 10 settings</h2>
+<table>
+  <tr><th>setting</th><th>range</th><th>scale</th></tr>
+  <tr><td>pitch</td><td class="n">80 to 640 Hz</td><td>log</td></tr>
+  <tr><td>wave mix</td><td class="n">0 (saw) to 1 (square)</td><td>linear</td></tr>
+  <tr><td>FM ratio</td><td class="n">0.5 to 4</td><td>linear</td></tr>
+  <tr><td>FM depth</td><td class="n">0 to 3 rad</td><td>linear</td></tr>
+  <tr><td>cutoff</td><td class="n">100 to 8000 Hz</td><td>log</td></tr>
+  <tr><td>resonance</td><td class="n">Q 0.5 to 8</td><td>linear</td></tr>
+  <tr><td>attack</td><td class="n">2 to 300 ms</td><td>log</td></tr>
+  <tr><td>decay</td><td class="n">10 to 500 ms</td><td>log</td></tr>
+  <tr><td>sustain</td><td class="n">0 to 1</td><td>linear</td></tr>
+  <tr><td>release</td><td class="n">10 to 300 ms</td><td>log</td></tr>
+</table>
+
+<h2>In our code</h2>
+<p><code>synth.py</code>, function <code>render(p)</code>. 16 kHz, mono, 16000 samples.</p>
+
+<h2>Where it comes from</h2>
+<ul>
+  <li>FM synthesis: J. Chowning, "The Synthesis of Complex Audio Spectra by Means of Frequency Modulation", Journal of the Audio Engineering Society, 1973.</li>
+  <li>Writing a synth so gradients can pass through it: J. Engel, L. Hantrakul, C. Gu, A. Roberts, "DDSP: Differentiable Digital Signal Processing", ICLR 2020. <a href="https://arxiv.org/abs/2001.04643">arXiv 2001.04643</a></li>
+  <li>A subtractive synth in PyTorch used for sound matching: N. Masuda, D. Saito, "Synthesizer Sound Matching with Differentiable DSP", ISMIR 2021, pages 428 to 434. <a href="https://archives.ismir.net/ismir2021/paper/000053.pdf">pdf</a></li>
+</ul>
+
+<h2>What to watch for</h2>
+<ul>
+  <li>Some settings do nothing in some sounds. With FM depth near 0 the FM ratio has no effect. With sustain near 1 the decay has no effect. No search can recover those.</li>
+  <li>Our FM puts the same wobble on every harmonic. Classic FM modulates one carrier. Ours is a simplification.</li>
+  <li>The filter does not move over time. High pitch with deep FM can alias.</li>
+</ul>
+</article>
+
+<!-- ------------------------------------------------------------ -->
+<article id="ga">
+<h1>Genetic algorithm</h1>
+<p class="lead">Keep a group of candidate settings, let the better ones have children, repeat.</p>
+
+<h2>The idea</h2>
+<p>It only needs one thing from a candidate: a number that says how close its sound is to the target.
+It does not need a gradient, so it works with any synth and any similarity measure. It searches in
+many places at once, which helps when the loss has many dips.</p>
+
+<h2>Step by step</h2>
+<ol>
+  <li>Start with 32 random candidates. Each one is a list of 10 settings.</li>
+  <li>Render all 32 and measure the distance to the target. Lower is better.</li>
+  <li>Selection (tournament): pick two candidates at random, the better one becomes a parent. Do this twice for every child, for a mom and a dad.</li>
+  <li>Crossover: the child takes each setting from mom or from dad, 50 / 50.</li>
+  <li>Mutation: each setting has a 20 % chance to get a small random nudge.</li>
+  <li>Elitism: the best candidate of the last round is copied over unchanged, so the best never gets lost.</li>
+  <li>Repeat from step 2 until the render budget is used up.</li>
+</ol>
+
+<h2>Formula</h2>
+<div class="f">fitness(p) = L( synth(p), target )
+
+child<sub>i</sub> = mom<sub>i</sub>  with probability 0.5,  else dad<sub>i</sub>
+
+child<sub>i</sub> ← clamp( child<sub>i</sub> + ε, 0, 1 )     with probability 0.2,   ε ~ N(0, 0.1²)</div>
+<p>L is the similarity measure, i runs over the 10 settings.</p>
+
+<h2>In our code</h2>
+<p><code>search.py</code>, function <code>run_ga</code>. Population 32, 62 rounds, 1984 renders in total.</p>
+
+<h2>Where it comes from</h2>
+<ul>
+  <li>Genetic algorithms in general: J. Holland, "Adaptation in Natural and Artificial Systems", 1975.</li>
+  <li>Tournament selection: D. Goldberg, K. Deb, "A Comparative Analysis of Selection Schemes Used in Genetic Algorithms", Foundations of Genetic Algorithms, 1991.</li>
+  <li>First use for matching synth sounds: A. Horner, J. Beauchamp, L. Haken, "Machine Tongues XVI: Genetic Algorithms and Their Application to FM Matching Synthesis", Computer Music Journal 17(4), 1993. <a href="https://doi.org/10.2307/3680541">doi</a></li>
+  <li>Compared with neural networks on a real synth: M. Yee-King, L. Fedden, M. d'Inverno, "Automatic Programming of VST Sound Synthesizers Using Deep Networks and Other Techniques", IEEE Transactions on Emerging Topics in Computational Intelligence, 2018.</li>
+</ul>
+
+<h2>What to watch for</h2>
+<ul>
+  <li>The result depends on the random seed. Two live runs on the same target end in different places.</li>
+  <li>It finds the right region fast (pitch, cutoff) but is slow at fine tuning.</li>
+  <li>In our first run: mean setting error 0.125, pitch right in 6 of 8 targets.</li>
+</ul>
+</article>
+
+<!-- ------------------------------------------------------------ -->
+<article id="grad">
+<h1>Gradient method</h1>
+<p class="lead">Ask the synth which way to turn each knob, take a small step, repeat.</p>
+
+<h2>The idea</h2>
+<p>Because the synth is differentiable, PyTorch can compute how the loss changes when each setting
+changes a tiny bit. That is the gradient. Walking against the gradient makes the loss smaller. It is
+precise when it starts close to the answer. It gets stuck when it starts far away, because it only
+ever sees the slope right where it stands.</p>
+
+<h2>Step by step</h2>
+<ol>
+  <li>Start from 8 random settings (8 restarts, all run side by side).</li>
+  <li>Store each setting as a free number z and use p = sigmoid(z). That keeps p between 0 and 1.</li>
+  <li>Render the sound and measure the distance to the target.</li>
+  <li>Backpropagation gives the gradient of the loss for every z.</li>
+  <li>Adam takes one step.</li>
+  <li>Repeat 250 times. The best sound seen in any restart at any step wins.</li>
+</ol>
+
+<h2>Formula</h2>
+<div class="f">p = 1 / (1 + e<sup>−z</sup>)
+
+g = ∂L / ∂z
+
+m ← β<sub>1</sub> · m + (1 − β<sub>1</sub>) · g          running mean of the gradient
+v ← β<sub>2</sub> · v + (1 − β<sub>2</sub>) · g²         running mean of its square
+
+m̂ = m / (1 − β<sub>1</sub><sup>t</sup>)        v̂ = v / (1 − β<sub>2</sub><sup>t</sup>)
+
+z ← z − α · m̂ / (sqrt(v̂) + ε)</div>
+<p>α = 0.05 is the step size. β<sub>1</sub> = 0.9, β<sub>2</sub> = 0.999 and ε = 1e-8 are the PyTorch defaults. t is the step number.</p>
+
+<h2>In our code</h2>
+<p><code>search.py</code>, function <code>run_grad</code>. 8 restarts times 250 steps, 2000 renders in total.</p>
+
+<h2>Where it comes from</h2>
+<ul>
+  <li>Adam: D. Kingma, J. Ba, "Adam: A Method for Stochastic Optimization", ICLR 2015. <a href="https://arxiv.org/abs/1412.6980">arXiv 1412.6980</a></li>
+  <li>Gradients through a synth: Engel et al., "DDSP: Differentiable Digital Signal Processing", ICLR 2020. <a href="https://arxiv.org/abs/2001.04643">arXiv 2001.04643</a></li>
+  <li>Used for synth sound matching: Masuda and Saito, "Synthesizer Sound Matching with Differentiable DSP", ISMIR 2021. <a href="https://archives.ismir.net/ismir2021/paper/000053.pdf">pdf</a></li>
+  <li>Why pitch is hard: J. Turian, M. Henry, "I'm Sorry for Your Loss: Spectrally-Based Audio Distances Are Bad at Pitch", NeurIPS 2020 workshop. <a href="https://arxiv.org/abs/2012.04572">arXiv 2012.04572</a></li>
+  <li>Same problem for a single sine: B. Hayes, C. Saitis, G. Fazekas, "Sinusoidal Frequency Estimation by Gradient Descent", ICASSP 2023. <a href="https://arxiv.org/abs/2210.14476">arXiv 2210.14476</a></li>
+</ul>
+
+<h2>What to watch for</h2>
+<ul>
+  <li>Pitch. Seen as a function of pitch the loss has many dips, and the method stops in the nearest one. In t01 the target is 373 Hz and it ends at 248 Hz.</li>
+  <li>The loss curve goes flat early when that happens. More steps do not help, a better start does.</li>
+  <li>In our first run: mean setting error 0.195, pitch right in 4 of 8 targets.</li>
+</ul>
+</article>
+
+<!-- ------------------------------------------------------------ -->
+<article id="multiscale">
+<h1>Multi scale spectral loss</h1>
+<p class="lead">Compare the spectrograms of both sounds at six window sizes and add up the differences.</p>
+
+<h2>The idea</h2>
+<p>One spectrogram can not be sharp in time and in frequency at once. A long window shows pitch well
+and blurs timing. A short window does the opposite. This measure uses six window sizes so both are
+covered. It compares the magnitudes directly, which cares about the loud parts, and their logs, which
+also cares about the quiet parts.</p>
+
+<h2>Step by step</h2>
+<ol>
+  <li>For window size n = 2048, 1024, 512, 256, 128, 64: compute the magnitude spectrogram of match and target (Hann window, hop n / 4).</li>
+  <li>Take the mean absolute difference of the two spectrograms.</li>
+  <li>Take the mean absolute difference of their logs.</li>
+  <li>Add both, and sum over the six sizes.</li>
+</ol>
+
+<h2>Formula</h2>
+<div class="f">L(x, y) = Σ<sub>n</sub> [  mean | S<sub>n</sub>(x) − S<sub>n</sub>(y) |
+               + mean | log(S<sub>n</sub>(x) + ε) − log(S<sub>n</sub>(y) + ε) |  ]
+
+n ∈ {2048, 1024, 512, 256, 128, 64}       ε = 1e-5</div>
+<p>S<sub>n</sub> is the magnitude of the STFT with window size n. x is the match, y the target.</p>
+<p>The paper writes it with the L1 norm (a sum) and a weight α on the log part, with α = 1.
+We use the mean instead of the sum. Apart from that scaling it is the same.</p>
+
+<h2>In our code</h2>
+<p><code>losses.py</code>, function <code>multiscale</code>. This is the main measure. Both search methods use it.</p>
+
+<h2>Where it comes from</h2>
+<ul>
+  <li>Engel et al., "DDSP: Differentiable Digital Signal Processing", ICLR 2020. <a href="https://arxiv.org/abs/2001.04643">arXiv 2001.04643</a></li>
+  <li>Its weak spot: Turian and Henry, "I'm Sorry for Your Loss: Spectrally-Based Audio Distances Are Bad at Pitch", 2020. <a href="https://arxiv.org/abs/2012.04572">arXiv 2012.04572</a></li>
+</ul>
+
+<h2>What to watch for</h2>
+<ul>
+  <li>When the pitch is off by more than the width of a partial, the partials of match and target do not overlap at all. Then the loss does not say which way to move.</li>
+  <li>A loss of 0 means the spectrograms are equal. It does not say the settings are equal.</li>
+</ul>
+</article>
+
+<!-- ------------------------------------------------------------ -->
+<article id="logmel">
+<h1>Log mel distance</h1>
+<p class="lead">Squeeze the spectrogram into 64 bands that are spaced like our hearing, then compare.</p>
+
+<h2>The idea</h2>
+<p>We hear the step from 100 to 200 Hz as much bigger than the step from 5000 to 5100 Hz. The mel
+scale stretches the low frequencies and squeezes the high ones to match that. Taking the log turns
+energy into something closer to loudness. The result is a coarser picture than a full spectrogram.</p>
+
+<h2>Step by step</h2>
+<ol>
+  <li>Power spectrogram of both sounds (window 1024, hop 256).</li>
+  <li>Multiply with 64 triangle shaped filters that are evenly spaced on the mel scale from 0 to 8000 Hz.</li>
+  <li>Take the log.</li>
+  <li>Mean absolute difference between match and target.</li>
+</ol>
+
+<h2>Formula</h2>
+<div class="f">mel(f) = 2595 · log<sub>10</sub>(1 + f / 700)
+
+M(x) = log( F · |STFT(x)|²  + 1e-6 )
+
+d(x, y) = mean | M(x) − M(y) |</div>
+<p>F is the matrix with the 64 triangle filters.</p>
+
+<h2>In our code</h2>
+<p><code>losses.py</code>, functions <code>mel_filters</code>, <code>log_mel</code> and <code>logmel</code>.</p>
+
+<h2>Where it comes from</h2>
+<ul>
+  <li>The mel scale: S. Stevens, J. Volkmann, E. Newman, "A Scale for the Measurement of the Psychological Magnitude Pitch", Journal of the Acoustical Society of America, 1937.</li>
+  <li>Triangle filters on the mel scale for audio features: S. Davis, P. Mermelstein, "Comparison of Parametric Representations for Monosyllabic Word Recognition in Continuously Spoken Sentences", IEEE Transactions on Acoustics, Speech, and Signal Processing 28(4), 1980, pages 357 to 366. <a href="https://doi.org/10.1109/TASSP.1980.1163420">doi</a></li>
+</ul>
+
+<h2>What to watch for</h2>
+<ul>
+  <li>The bands are wide at high frequencies, so single high partials are not resolved.</li>
+  <li>Only one window size, so less time detail than the multi scale loss.</li>
+  <li>In our first run it did about as well as multi scale: mean setting error 0.119, pitch right in 6 of 8.</li>
+</ul>
+</article>
+
+<!-- ------------------------------------------------------------ -->
+<article id="mfcc">
+<h1>MFCC distance</h1>
+<p class="lead">Describe the rough shape of the log mel spectrum with 13 numbers, then compare those.</p>
+
+<h2>The idea</h2>
+<p>MFCC stands for mel frequency cepstral coefficients. They come from a cosine transform of the log
+mel spectrum. The first few coefficients describe the broad shape: how loud, how bright, where the
+bumps are. Keeping only 13 throws the fine detail away. That makes it a measure of timbre more than
+of pitch.</p>
+
+<h2>Step by step</h2>
+<ol>
+  <li>Compute the log mel spectrum (see Log mel).</li>
+  <li>For every frame take the discrete cosine transform over the 64 bands.</li>
+  <li>Keep coefficients 0 to 12.</li>
+  <li>Mean absolute difference between match and target.</li>
+</ol>
+
+<h2>Formula</h2>
+<div class="f">c<sub>k</sub> = Σ<sub>j=0..63</sub>  M<sub>j</sub> · cos( π · k · (j + 0.5) / 64 )        k = 0 .. 12
+
+d(x, y) = mean | c(x) − c(y) |</div>
+<p>M<sub>j</sub> is the log mel value in band j of one frame.</p>
+
+<h2>In our code</h2>
+<p><code>losses.py</code>, the matrix <code>DCT</code> and the function <code>mfcc</code>.</p>
+
+<h2>Where it comes from</h2>
+<ul>
+  <li>Davis and Mermelstein, "Comparison of Parametric Representations for Monosyllabic Word Recognition in Continuously Spoken Sentences", IEEE Transactions on Acoustics, Speech, and Signal Processing 28(4), 1980. <a href="https://doi.org/10.1109/TASSP.1980.1163420">doi</a></li>
+</ul>
+
+<h2>What to watch for</h2>
+<ul>
+  <li>It keeps little pitch information. In our first run the pitch was right in only 3 of 8 targets.</li>
+  <li>Mean setting error 0.160, worse than multi scale and log mel.</li>
+</ul>
+</article>
+
+<!-- ------------------------------------------------------------ -->
+<article id="waveform">
+<h1>Waveform distance</h1>
+<p class="lead">Subtract the two sounds sample by sample. Our baseline.</p>
+
+<h2>The idea</h2>
+<p>This is the simplest measure there is. It is here to show why the other measures are needed.
+Two sounds can sound the same and still have very different waveforms, for example when one starts
+a fraction of a period later. This measure calls them far apart.</p>
+
+<h2>Formula</h2>
+<div class="f">d(x, y) = (1 / N) · Σ<sub>n</sub> ( x[n] − y[n] )²</div>
+<p>N = 16000 samples.</p>
+
+<h2>In our code</h2>
+<p><code>losses.py</code>, function <code>waveform</code>.</p>
+
+<h2>Where it comes from</h2>
+<ul>
+  <li>Mean squared error, no single paper. The DDSP paper (Engel et al., ICLR 2020) makes the same point about waveforms: different waveform shapes can sound identical. <a href="https://arxiv.org/abs/2001.04643">arXiv 2001.04643</a></li>
+</ul>
+
+<h2>What to watch for</h2>
+<ul>
+  <li>It is a bad guide for the search. In our first run: mean setting error 0.353, pitch right in 3 of 8 targets.</li>
+</ul>
+</article>
+
+</main>
+</div>
+
+<script>
+// show the page that is named in the address (theory.html#ga), default is the synth
+function show() {
+  var id = location.hash.slice(1) || 'synth';
+  var pages = document.querySelectorAll('article');
+  for (var i = 0; i < pages.length; i++) pages[i].className = pages[i].id === id ? 'on' : '';
+  var links = document.querySelectorAll('nav a');
+  for (i = 0; i < links.length; i++) links[i].className = links[i].getAttribute('href') === '#' + id ? 'on' : '';
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>

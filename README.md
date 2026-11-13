@@ -17,6 +17,7 @@ This repo is the working prototype, not the final repo.
     server.py    local server for the viewer, can also run one search live
     runs/        output of the last run: wav files and results.json
     viewer/      browser page to look at and listen to targets and matches
+                 viewer/theory.html explains every method: idea, formula, paper
 
 ## How to run
 
