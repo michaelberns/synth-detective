@@ -179,6 +179,11 @@ targets. `viewer/theory.html` has a page on what recent papers do differently.
 - The pitch estimate fails on inharmonic FM sounds.
 - Two seeds per search, so only a first look at the spread over repeated runs.
 - The filter is static and the FM can alias at high pitch with high depth.
+- The multi scale loss reacts strongly to tiny noise in quiet parts. A target
+  that went through a 16 bit wav file scores 0.2 to 5.7 against its own true
+  settings, where the exact target scores 0. For our own targets the server
+  now renders the target again from its settings. For recorded sounds this
+  has to be solved first, for example with a larger constant inside the log.
 
 ## Viewer
 

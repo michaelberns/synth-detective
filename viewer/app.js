@@ -641,6 +641,12 @@ function drawBigCurve(rebuildList) {
       if (i === 0) g.moveTo(xOf(pt[0]), yOf(pt[1])); else g.lineTo(xOf(pt[0]), yOf(pt[1]));
     });
     g.stroke();
+    if (r.history.length === 1) {
+      // only the end result is known for this one, show it as a dot
+      g.setLineDash([]);
+      g.fillStyle = curveColor(r);
+      g.beginPath(); g.arc(xOf(r.history[0][0]) - 4, yOf(r.history[0][1]), 4, 0, 2 * Math.PI); g.fill();
+    }
   });
   g.restore();
   g.setLineDash([]);

@@ -47,6 +47,50 @@ def load_wav(path):
     return x
 
 
+def load_target(target_file):
+    """The target a search has to match.
+    For our own targets it is rendered again from the true settings. The wav
+    file in runs/ is not used for that: it is rounded to 16 bit, and the multi
+    scale loss reacts strongly to that rounding in the quiet parts (the true
+    settings then score 0.2 to 5.7 and not 0)."""
+    name = os.path.basename(target_file)
+    with open(os.path.join('runs', 'results.json')) as f:
+        results = json.load(f)
+    for t in results['targets']:
+        if t['file'] == name:
+            with torch.no_grad():
+                return render(torch.tensor([t['true']]))
+    return load_wav(os.path.join('runs', name))   # a sound that is not from our synth
+
+
+def repair_old_saves():
+    """Searches saved before load_target existed were scored against the 16 bit
+    wav. Their settings are fine, their loss numbers are not. Score them again
+    against the exact target. The loss over time can not be recovered, so only
+    the end point is kept."""
+    path = os.path.join('runs', 'results.json')
+    if not os.path.exists(path):
+        return
+    with open(path) as f:
+        results = json.load(f)
+    fixed = 0
+    for t in results['targets']:
+        with torch.no_grad():
+            target = render(torch.tensor([t['true']]))
+        for r in t['runs']:
+            if r.get('rerun') and not r.get('exact_target'):
+                with torch.no_grad():
+                    audio = render(torch.tensor([r['params']]))
+                    r['scores'] = {k: fn(audio, target).item() for k, fn in LOSSES.items()}
+                r['history'] = [[r['history'][-1][0], r['scores'][r['loss']]]]
+                r['exact_target'] = True
+                fixed += 1
+    if fixed:
+        with open(path, 'w') as f:
+            json.dump(results, f)
+        print('scored %d older saved searches again against the exact target' % fixed)
+
+
 def wav_bytes(x):
     buf = io.BytesIO()
     with wave.open(buf, 'wb') as f:
@@ -58,7 +102,7 @@ def wav_bytes(x):
 
 
 def worker(target_file, method, measure, budget):
-    target = load_wav(os.path.join('runs', os.path.basename(target_file)))
+    target = load_target(target_file)
 
     def on_step(renders, loss, params):
         state['renders'] = renders
@@ -100,6 +144,7 @@ def save_result(target_file, target, method, measure, budget, best, history):
         f.write(wav_bytes(audio))
     saved = {
         'name': name, 'method': method, 'loss': measure, 'budget': budget, 'file': fname, 'rerun': True,
+        'exact_target': True,
         'params': best.tolist(), 'history': [list(h) for h in history], 'scores': scores,
         'param_error': (best - torch.tensor(entry['true'])).abs().mean().item(),
     }
@@ -157,5 +202,6 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 if __name__ == '__main__':
+    repair_old_saves()
     print('open http://localhost:%d/viewer' % PORT)
     ThreadingHTTPServer(('localhost', PORT), Handler).serve_forever()
