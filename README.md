@@ -12,8 +12,10 @@ This repo is the working prototype, not the final repo.
 
     synth.py     the synth in PyTorch, 10 settings, all scaled to 0..1
     losses.py    4 similarity measures: multi scale spectral, log mel, MFCC, waveform
-    search.py    genetic algorithm and gradient method (Adam with restarts)
+    search.py    genetic algorithm, gradient method (Adam with restarts),
+                 the combined search and the gradient method with a pitch start
     run.py       the experiment, writes runs/
+    compare_methods.py   the four searches on 12 targets with 2 seeds, writes runs/compare.csv
     server.py    local server for the viewer, can also run one search live
     runs/        output of the last run: wav files and results.json
     viewer/      browser page to look at and listen to targets and matches
@@ -95,11 +97,45 @@ Mean error per setting, multi scale loss:
 - The waveform distance is a bad guide, as expected. Log mel does about as
   well as multi scale in this run.
 
+## Second experiment: combined search and pitch start
+
+`python compare_methods.py` (about 45 minutes on a laptop cpu). 12 targets,
+2 seeds each, 2000 renders, multi scale loss. The combined search runs the
+genetic algorithm for half the budget and then the gradient method from its 8
+best candidates. The pitch start sets the pitch of every gradient restart to an
+autocorrelation estimate of the target.
+
+| search | mean loss | median loss | mean setting error | pitch within half a semitone |
+| --- | --- | --- | --- | --- |
+| genetic | 4.63 | 4.67 | 0.140 | 17 of 24 |
+| gradient | 7.22 | 6.46 | 0.207 | 12 of 24 |
+| gradient, pitch start | 6.25 | 5.41 | 0.189 | 13 of 24 |
+| genetic then gradient | 3.64 | 3.64 | 0.135 | 19 of 24 |
+
+- The combined search has a lower loss than the genetic algorithm alone in 21
+  of 24 runs, and lower than the gradient method alone in 23 of 24.
+- It does not repair a wrong pitch from the genetic stage (2 of 7 such runs).
+- The pitch start works when the estimate is right (8 of 8 runs end at the
+  right pitch). But the estimate is right for only 4 of 12 targets. FM with a
+  ratio that is not a whole number makes the sound inharmonic.
+- No run of any method gets below a loss of 1. An exact match would be 0.
+
+Two checks on why no method gets to 0 (not in the repo as scripts, numbers from
+one run each):
+
+- Gradient method started 0.03 away from the true settings (8 starts, 250
+  steps, 6 targets): the start loss is already 3.4 to 10.7, and it ends at
+  0.65 to 4.9. So the loss rises very fast around the true settings, and the
+  gradient method is slow even when it starts next to the answer.
+- Four times the budget (8000 renders, 4 targets): combined search 0.95 to
+  3.5, genetic algorithm 2.0 to 4.2. Better, but still not solved.
+
 ## Not done yet
 
 - Only synthetic targets. No real instrument sounds (NSynth) yet.
-- No combined search (genetic first, then gradient).
-- One seed per search, so no spread over repeated runs.
+- No search reaches an exact match within the budget (see above).
+- The pitch estimate fails on inharmonic FM sounds.
+- Two seeds per search, so only a first look at the spread over repeated runs.
 - The filter is static and the FM can alias at high pitch with high depth.
 
 ## Viewer

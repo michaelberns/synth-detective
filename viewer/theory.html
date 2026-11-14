@@ -46,6 +46,8 @@
   <div class="group">search methods</div>
   <a href="#ga">Genetic algorithm</a>
   <a href="#grad">Gradient method</a>
+  <a href="#hybrid">Genetic then gradient</a>
+  <a href="#gradpitch">Gradient with pitch start</a>
   <div class="group">similarity measures</div>
   <a href="#multiscale">Multi scale spectral</a>
   <a href="#logmel">Log mel</a>
@@ -223,6 +225,95 @@ z ← z − α · m̂ / (sqrt(v̂) + ε)</div>
   <li>Pitch. Seen as a function of pitch the loss has many dips, and the method stops in the nearest one. In t01 the target is 373 Hz and it ends at 248 Hz.</li>
   <li>The loss curve goes flat early when that happens. More steps do not help, a better start does.</li>
   <li>In our first run: mean setting error 0.195, pitch right in 4 of 8 targets.</li>
+</ul>
+</article>
+
+<!-- ------------------------------------------------------------ -->
+<article id="hybrid">
+<h1>Genetic then gradient</h1>
+<p class="lead">Let the genetic algorithm find the right area, then let the gradient method polish.</p>
+
+<h2>The idea</h2>
+<p>The two methods fail in different ways. The genetic algorithm finds the right region but is slow at
+fine tuning. The gradient method is good at fine tuning but gets stuck when it starts in the wrong
+place. So we run the genetic algorithm first and hand its best candidates to the gradient method as
+starting points. The general name for this is a memetic algorithm: evolution plus local search.</p>
+
+<h2>Step by step</h2>
+<ol>
+  <li>Run the genetic algorithm for half of the render budget (31 rounds, 992 renders).</li>
+  <li>Take the 8 best candidates of the last population that are not copies of each other.</li>
+  <li>Run the gradient method from these 8 starts with the rest of the budget (126 steps).</li>
+  <li>The best sound seen in either stage wins.</li>
+</ol>
+
+<h2>Formula</h2>
+<div class="f">P = genetic( target, 992 renders )              last population
+
+z<sub>0</sub> = logit( 8 best different members of P )
+
+result = adam( z<sub>0</sub>, 126 steps, α = 0.02 )</div>
+<p>The step size α is smaller than in the plain gradient method (0.05), because the starts are already close.</p>
+
+<h2>In our code</h2>
+<p><code>search.py</code>, function <code>run_hybrid</code>. Compared with the other methods in <code>compare_methods.py</code>.</p>
+
+<h2>Where it comes from</h2>
+<ul>
+  <li>Evolution plus local search in general: P. Moscato, "On Evolution, Search, Optimization, Genetic Algorithms and Martial Arts: Towards Memetic Algorithms", Caltech technical report, 1989.</li>
+  <li>The nearest sound matching paper we know: P. Bogdan, "Instrumental: Automatic Synthesizer Parameter Recovery from Audio via Evolutionary Optimization", 2026. <a href="https://arxiv.org/abs/2603.15905">arXiv 2603.15905</a></li>
+</ul>
+
+<h2>What we measured</h2>
+<ul>
+  <li>12 targets, 2 seeds each, 2000 renders. Mean loss 3.64, against 4.63 for the genetic algorithm alone and 7.22 for the gradient method alone.</li>
+  <li>Lower loss than the genetic algorithm alone in 21 of 24 runs. Pitch right in 19 of 24.</li>
+  <li>It does not fix a wrong pitch from the first stage. Of 7 runs where the genetic algorithm alone had the wrong pitch, the combined search was right in 2.</li>
+  <li>It still does not reach an exact match. No run got below a loss of 1.</li>
+</ul>
+</article>
+
+<!-- ------------------------------------------------------------ -->
+<article id="gradpitch">
+<h1>Gradient with pitch start</h1>
+<p class="lead">Measure the pitch of the target first and start the gradient method there.</p>
+
+<h2>The idea</h2>
+<p>Pitch is the setting where the gradient method gets stuck. But pitch can be measured from the
+target directly, without any search. If every restart begins at the measured pitch, the method only
+has to find the other nine settings.</p>
+
+<h2>Step by step</h2>
+<ol>
+  <li>Take a piece of the target after the attack (from 100 ms, 8192 samples).</li>
+  <li>Compute its autocorrelation. A periodic sound is similar to itself when shifted by one period, so the autocorrelation has a peak at that shift.</li>
+  <li>Look only at shifts that match the pitch range of the synth (80 to 640 Hz). Take the shortest shift whose value is at least 90 % of the highest one. That avoids picking two or three periods.</li>
+  <li>Set the pitch of all 8 restarts to that value. The other settings stay random.</li>
+  <li>Run the gradient method as usual.</li>
+</ol>
+
+<h2>Formula</h2>
+<div class="f">r[τ] = Σ<sub>n</sub> x[n] · x[n + τ]
+
+τ* = shortest τ with r[τ] ≥ 0.9 · max r        for  SR / 640 ≤ τ ≤ SR / 80
+
+f<sub>0</sub> = SR / τ*</div>
+
+<h2>In our code</h2>
+<p><code>search.py</code>, functions <code>estimate_pitch</code> and <code>run_grad_pitch</code>.</p>
+
+<h2>Where it comes from</h2>
+<ul>
+  <li>Autocorrelation pitch detection: L. Rabiner, "On the Use of Autocorrelation Analysis for Pitch Detection", IEEE Transactions on Acoustics, Speech, and Signal Processing, 1977.</li>
+  <li>A better estimator built on the same idea (YIN): A. de Cheveigné, H. Kawahara, "YIN, a fundamental frequency estimator for speech and music", Journal of the Acoustical Society of America, 2002.</li>
+  <li>Starting the search from an analysis of the target: Bogdan, 2026. <a href="https://arxiv.org/abs/2603.15905">arXiv 2603.15905</a></li>
+</ul>
+
+<h2>What we measured</h2>
+<ul>
+  <li>When the pitch estimate was right, the search ended at the right pitch in 8 of 8 runs.</li>
+  <li>The estimate itself was right for only 4 of 12 targets. FM with a ratio that is not a whole number makes the sound inharmonic, and then the autocorrelation peak is not at the pitch setting.</li>
+  <li>Overall: mean loss 6.25, a bit better than random starts (7.22), clearly worse than the combined search (3.64).</li>
 </ul>
 </article>
 

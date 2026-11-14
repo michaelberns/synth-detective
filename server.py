@@ -24,7 +24,9 @@ import torch
 
 from synth import render, SR, N
 from losses import LOSSES
-from search import run_ga, run_grad
+from search import run_ga, run_grad, run_grad_pitch, run_hybrid
+
+SEARCHES = {'ga': run_ga, 'grad': run_grad, 'grad_pitch': run_grad_pitch, 'hybrid': run_hybrid}
 
 PORT = 8000
 
@@ -63,7 +65,7 @@ def worker(target_file, method, measure, budget):
         if state['stop']:
             return 'stop'
 
-    search = run_ga if method == 'ga' else run_grad
+    search = SEARCHES[method]
     try:
         # new seed every time, so two live runs on the same target differ
         search(target, LOSSES[measure], budget=budget, seed=int(time.time()), on_step=on_step)

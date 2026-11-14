@@ -195,8 +195,12 @@ function fmtDur(d) {
   return d.toFixed(d < 10 ? 2 : 1) + ' s';
 }
 
+var METHOD_NAMES = { ga: 'genetic', grad: 'gradient', hybrid: 'genetic then gradient', grad_pitch: 'gradient, pitch start' };
+var METHOD_SHORT = { ga: 'gen.', grad: 'grad.', hybrid: 'hybrid', grad_pitch: 'g.pitch' };
+var METHOD_DASH = { ga: [], grad: [4, 3], hybrid: [9, 3], grad_pitch: [1, 3] };
+
 function runLabel(r) {
-  var m = r.method === 'ga' ? 'genetic' : 'gradient';
+  var m = METHOD_NAMES[r.method];
   var l = { multiscale: '', logmel: ', log mel', mfcc: ', MFCC', waveform: ', waveform' }[r.loss];
   return (r.live ? 'live ' : '') + m + l;
 }
@@ -363,7 +367,7 @@ function renderInfo() {
 
   var h = '<table><tr><th></th><th>true</th>';
   cols.forEach(function (r) {
-    h += '<th' + (r === b ? ' class="sel"' : '') + '>' + (r.live ? 'live' : runLabel(r).replace('genetic', 'gen.').replace('gradient', 'grad.')) + '</th>';
+    h += '<th' + (r === b ? ' class="sel"' : '') + '>' + (r.live ? 'live' : r.loss === 'multiscale' ? METHOD_SHORT[r.method] : runLabel(r).replace('genetic', 'gen.')) + '</th>';
   });
   h += '</tr>';
   run.params.forEach(function (p, i) {
@@ -444,21 +448,28 @@ function drawCurve(runs) {
   g.textAlign = 'right';
   g.fillText(run.budget + ' renders', w - R, h - B + 5);
 
+  var labels = [];
   runs.forEach(function (r) {
     if (!r.history.length) return;
     g.strokeStyle = r.live ? COL_B_CSS : '#e4e4e4';
-    g.setLineDash(r.method === 'grad' ? [4, 3] : []);
+    g.setLineDash(r.live ? [] : METHOD_DASH[r.method]);
     g.beginPath();
     r.history.forEach(function (pt, i) {
       if (i === 0) g.moveTo(xOf(pt[0]), yOf(pt[1])); else g.lineTo(xOf(pt[0]), yOf(pt[1]));
     });
     g.stroke();
     var end = r.history[r.history.length - 1];
-    g.setLineDash([]);
-    g.fillStyle = r.live ? COL_B_CSS : '#e4e4e4';
-    g.textAlign = 'left';
-    g.textBaseline = 'middle';
-    g.fillText(r.live ? 'live' : r.method === 'ga' ? 'genetic' : 'gradient', xOf(end[0]) + 4, yOf(end[1]));
+    labels.push({ text: r.live ? 'live' : METHOD_SHORT[r.method], y: yOf(end[1]), color: r.live ? COL_B_CSS : '#e4e4e4' });
+  });
+  // name every line at its right end, pushed apart so the names do not sit on each other
+  g.setLineDash([]);
+  g.textAlign = 'left';
+  g.textBaseline = 'middle';
+  labels.sort(function (a, b) { return a.y - b.y; });
+  labels.forEach(function (l, i) {
+    if (i > 0 && l.y < labels[i - 1].y + 11) l.y = labels[i - 1].y + 11;
+    g.fillStyle = l.color;
+    g.fillText(l.text, w - R + 4, l.y);
   });
 }
 

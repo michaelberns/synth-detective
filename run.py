@@ -3,8 +3,9 @@
 #   python run.py
 #
 # 1. make random target sounds with our own synth (so we know the true settings)
-# 2. let the genetic algorithm and the gradient method search for each target,
-#    same similarity measure (multi scale spectral) and same number of renders
+# 2. let the genetic algorithm, the gradient method, the combined search and the
+#    gradient method with a pitch start search for each target, same similarity
+#    measure (multi scale spectral) and same number of renders
 # 3. run the genetic algorithm again with the other similarity measures
 #
 # Output: runs/results.json and one wav per target and per search.
@@ -18,7 +19,9 @@ import torch
 
 from synth import render, PARAMS, N_PARAMS, SR
 from losses import LOSSES
-from search import run_ga, run_grad
+from search import run_ga, run_grad, run_grad_pitch, run_hybrid
+
+SEARCHES = {'ga': run_ga, 'grad': run_grad, 'grad_pitch': run_grad_pitch, 'hybrid': run_hybrid}
 
 N_TARGETS = 8
 BUDGET = 2000          # synth renders per search
@@ -49,6 +52,8 @@ def main():
     # (name in the viewer, method, similarity measure)
     jobs = [('ga', 'ga', 'multiscale'),
             ('grad', 'grad', 'multiscale'),
+            ('hybrid', 'hybrid', 'multiscale'),
+            ('grad_pitch', 'grad_pitch', 'multiscale'),
             ('ga_logmel', 'ga', 'logmel'),
             ('ga_mfcc', 'ga', 'mfcc'),
             ('ga_waveform', 'ga', 'waveform')]
@@ -63,7 +68,7 @@ def main():
 
         for (name, method, loss_name) in jobs:
             t0 = time.time()
-            search = run_ga if method == 'ga' else run_grad
+            search = SEARCHES[method]
             best, history = search(target, LOSSES[loss_name], budget=BUDGET, seed=i)
             with torch.no_grad():
                 audio = render(best[None, :])

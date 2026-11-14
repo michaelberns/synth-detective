@@ -1,4 +1,4 @@
-# The two search methods. Both get the target audio, a similarity measure and
+# The search methods. All get the target audio, a similarity measure and
 # a budget counted in synth renders, and return the best settings they found
 # plus the history [(renders so far, best loss so far), ...].
 #
@@ -6,11 +6,13 @@
 # best settings) so the server can show the search while it runs. If it
 # returns 'stop' the search ends early.
 
+import numpy as np
 import torch
-from synth import render, N_PARAMS
+from synth import render, N_PARAMS, PARAMS, SR
 
 
-def run_ga(target, loss_fn, budget=2000, pop_size=32, mut_rate=0.2, mut_size=0.1, seed=0, on_step=None):
+def run_ga(target, loss_fn, budget=2000, pop_size=32, mut_rate=0.2, mut_size=0.1, seed=0, on_step=None,
+           return_pop=False):
     g = torch.Generator().manual_seed(seed)
     history = []
     with torch.no_grad():
@@ -49,12 +51,18 @@ def run_ga(target, loss_fn, budget=2000, pop_size=32, mut_rate=0.2, mut_size=0.1
             if on_step and on_step(renders, fit.min().item(), pop[fit.argmin()]) == 'stop':
                 break
 
+    if return_pop:
+        return pop, fit, history
     return pop[fit.argmin()].clone(), history
 
 
-def run_grad(target, loss_fn, budget=2000, restarts=8, lr=0.05, seed=0, on_step=None):
+def run_grad(target, loss_fn, budget=2000, restarts=8, lr=0.05, seed=0, on_step=None, start=None):
+    # start: optional (restarts, N_PARAMS) settings to begin from. random if not given.
     g = torch.Generator().manual_seed(seed)
-    start = torch.rand(restarts, N_PARAMS, generator=g).clamp(0.02, 0.98)
+    if start is None:
+        start = torch.rand(restarts, N_PARAMS, generator=g)
+    restarts = start.shape[0]
+    start = start.clamp(0.02, 0.98)
     # optimise z, settings = sigmoid(z), so they can never leave 0..1
     z = torch.log(start / (1 - start)).requires_grad_()
     opt = torch.optim.Adam([z], lr=lr)
@@ -81,3 +89,59 @@ def run_grad(target, loss_fn, budget=2000, restarts=8, lr=0.05, seed=0, on_step=
         opt.step()
 
     return best_p, history
+
+
+def estimate_pitch(target):
+    """Rough pitch of the target in Hz from the autocorrelation, limited to the pitch range of the synth."""
+    x = target.flatten().numpy()
+    x = x[1600:1600 + 8192]                      # skip the first 100 ms (attack)
+    spec = np.abs(np.fft.rfft(x, 2 * len(x))) ** 2
+    ac = np.fft.irfft(spec)[:len(x)]             # autocorrelation
+    lo_hz, hi_hz = PARAMS[0][1], PARAMS[0][2]
+    lag_min, lag_max = int(SR / hi_hz), int(SR / lo_hz)
+    part = ac[lag_min:lag_max + 1]
+    # multiples of the period score just as high, so take the shortest lag that is close to the best
+    good = np.where(part >= 0.9 * part.max())[0]
+    return SR / (lag_min + good[0])
+
+
+def run_grad_pitch(target, loss_fn, budget=2000, restarts=8, lr=0.05, seed=0, on_step=None):
+    """Gradient method, but every restart begins at the estimated pitch of the target."""
+    g = torch.Generator().manual_seed(seed)
+    start = torch.rand(restarts, N_PARAMS, generator=g)
+    lo, hi = PARAMS[0][1], PARAMS[0][2]
+    hz = min(max(estimate_pitch(target), lo), hi)
+    start[:, 0] = np.log(hz / lo) / np.log(hi / lo)
+    return run_grad(target, loss_fn, budget=budget, lr=lr, seed=seed, on_step=on_step, start=start)
+
+
+def run_hybrid(target, loss_fn, budget=2000, pop_size=32, top=8, lr=0.02, seed=0, on_step=None):
+    """Genetic algorithm for the first half of the budget, then the gradient
+    method starts from the best different candidates of the last population."""
+    ga_budget = budget // 2
+    pop, fit, history = run_ga(target, loss_fn, budget=ga_budget, pop_size=pop_size, seed=seed,
+                               on_step=on_step, return_pop=True)
+    used = history[-1][0]
+    ga_best, ga_loss = pop[fit.argmin()].clone(), fit.min().item()
+
+    # the population has copies in it, so pick the best ones that are not the same
+    start = []
+    for i in fit.argsort().tolist():
+        if all((pop[i] - s).abs().max() > 1e-6 for s in start):
+            start.append(pop[i])
+        if len(start) == top:
+            break
+    start = torch.stack(start)
+
+    def shifted(renders, loss, params):
+        # keep counting renders from where the genetic part stopped
+        if on_step:
+            if loss > ga_loss:
+                return on_step(used + renders, ga_loss, ga_best)
+            return on_step(used + renders, loss, params)
+
+    best, h2 = run_grad(target, loss_fn, budget=budget - used, lr=lr, seed=seed, on_step=shifted, start=start)
+    history = history + [(used + r, min(l, ga_loss)) for (r, l) in h2]
+    if h2[-1][1] > ga_loss:
+        best = ga_best
+    return best, history
