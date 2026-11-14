@@ -94,7 +94,16 @@
   <aside id="info" hidden>
     <div id="liveBox">
       <div class="cap">run a new search on this target and watch it</div>
+      <label class="budget">renders per search
+        <select id="liveBudget">
+          <option>2000</option>
+          <option>5000</option>
+          <option selected>10000</option>
+          <option>20000</option>
+        </select>
+      </label>
       <div id="liveBtns"></div>
+      <button id="liveAll">run all of them, one after the other</button>
       <button id="liveStop" hidden>stop</button>
       <div id="liveStat"></div>
     </div>

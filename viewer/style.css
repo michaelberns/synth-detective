@@ -315,3 +315,6 @@ main.dragover { outline: 2px solid #e4e4e4; outline-offset: -8px; }
 #curve { cursor: pointer; }
 #popOpen2 { color: #e4e4e4; }
 #curveLegend small { display: block; color: #8c8c8c; font-size: 11px; }
+#liveBox .budget { display: block; color: #8c8c8c; margin-bottom: 8px; }
+#liveAll { display: block; width: 100%; text-align: left; padding: 4px 8px; margin-top: 8px; }
+#liveAll:disabled { color: #666; border-color: #333; cursor: default; }

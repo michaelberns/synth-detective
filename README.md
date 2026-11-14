@@ -188,9 +188,15 @@ under its target. A row can also be dragged onto plot A or B.
 - The table on the right has the true settings and the found settings.
 - The small plot at the bottom right is the spectrum at the cursor, target and
   match as two lines.
-- "genetic" and "gradient" at the top right start a new search on the open
-  target. The match, the table and the loss curve update while it runs. Every
-  live run uses a new random seed, so it will not land on the saved result.
+- The buttons at the top right start a new search on the open target. "renders
+  per search" sets the budget (2000 to 20000). "run all" runs every search one
+  after the other. The match, the table and the loss curve update while a
+  search runs. Every new run uses a new random seed, so it will not land on
+  the saved result.
+- A search that runs to the end is saved into `runs/` and shows up as "new ..."
+  under its target, also after a reload. A search that is stopped is not saved.
+- Both small plots on the right can be popped out into a bigger window. In the
+  big loss plot every search can be switched on and off.
 - Drag on a plot to zoom, double click to zoom out. Space and `b` play A and B.
 
 The spectrogram uses one FFT per pixel column (Hann window, zero padded to

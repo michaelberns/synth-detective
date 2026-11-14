@@ -9,6 +9,9 @@
 #   /api/status      progress of the search as json
 #   /api/best.wav    the best match so far as audio
 #   /api/stop
+#
+# A search that runs to the end is also saved into runs/ (wav + an entry in
+# results.json), so it is still there after a reload of the page.
 
 import io
 import os
@@ -32,7 +35,7 @@ SEARCHES = {'ga': run_ga, 'grad': run_grad, 'grad_pitch': run_grad_pitch, 'hybri
 PORT = 8000
 
 state = {'running': False, 'stop': False, 'step': 0, 'renders': 0, 'budget': 0,
-         'loss': None, 'params': None, 'history': []}
+         'loss': None, 'params': None, 'history': [], 'saved': None}
 
 
 def load_wav(path):
@@ -69,9 +72,42 @@ def worker(target_file, method, measure, budget):
     search = SEARCHES[method]
     try:
         # new seed every time, so two live runs on the same target differ
-        search(target, LOSSES[measure], budget=budget, seed=int(time.time()), on_step=on_step)
+        best, history = search(target, LOSSES[measure], budget=budget, seed=int(time.time()), on_step=on_step)
+        if not state['stop']:
+            state['saved'] = save_result(target_file, target, method, measure, budget, best, history)
     finally:
         state['running'] = False
+
+
+def save_result(target_file, target, method, measure, budget, best, history):
+    """Add a finished search to runs/results.json, the same way run.py does."""
+    path = os.path.join('runs', 'results.json')
+    with open(path) as f:
+        results = json.load(f)
+    entry = None
+    for t in results['targets']:
+        if t['file'] == os.path.basename(target_file):
+            entry = t
+    if entry is None:
+        return None
+
+    with torch.no_grad():
+        audio = render(best[None, :])
+        scores = {k: fn(audio, target).item() for k, fn in LOSSES.items()}
+    name = '%s_%s_%d' % (method, measure, budget)
+    fname = entry['id'] + '_' + name + '.wav'
+    with open(os.path.join('runs', fname), 'wb') as f:
+        f.write(wav_bytes(audio))
+    saved = {
+        'name': name, 'method': method, 'loss': measure, 'budget': budget, 'file': fname, 'rerun': True,
+        'params': best.tolist(), 'history': [list(h) for h in history], 'scores': scores,
+        'param_error': (best - torch.tensor(entry['true'])).abs().mean().item(),
+    }
+    # a new run of the same search with the same budget replaces the old one
+    entry['runs'] = [r for r in entry['runs'] if r['name'] != name] + [saved]
+    with open(path, 'w') as f:
+        json.dump(results, f)
+    return saved
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -96,7 +132,7 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send(b'{"error": "busy"}', code=409)
                 return
             state.update(running=True, stop=False, step=0, renders=0, loss=None, params=None,
-                         history=[], budget=int(q['budget'][0]))
+                         history=[], saved=None, budget=int(q['budget'][0]))
             args = (q['target'][0], q['method'][0], q['measure'][0], int(q['budget'][0]))
             threading.Thread(target=worker, args=args, daemon=True).start()
             self.send(b'{"ok": true}')

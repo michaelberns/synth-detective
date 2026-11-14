@@ -124,7 +124,7 @@ function attachRun() {
 async function loadRunsFolder() {
   var base = '../runs/';
   try {
-    var res = await fetch(base + 'results.json');
+    var res = await fetch(base + 'results.json', { cache: 'no-store' });   // it changes when a search is saved
     if (!res.ok) return;
     run = await res.json();
   } catch (e) {
@@ -139,7 +139,7 @@ async function loadRunsFolder() {
     return {
       name: name,
       fullPath: 'runs/' + name,
-      arrayBuffer: function () { return fetch(base + name).then(function (r) { return r.arrayBuffer(); }); }
+      arrayBuffer: function () { return fetch(base + name, { cache: 'no-store' }).then(function (r) { return r.arrayBuffer(); }); }
     };
   });
   $('empty').firstElementChild.textContent = 'loading ' + files.length + ' sounds';
@@ -209,7 +209,7 @@ function runLabel(r) {
   var m = METHOD_NAMES[r.method];
   var l = { multiscale: '', logmel: ', log mel', mfcc: ', MFCC', waveform: ', waveform' }[r.loss];
   var b = budgetOf(r) !== run.budget ? ', ' + Math.round(budgetOf(r) / 1000) + 'k renders' : '';
-  return (r.live ? 'live ' : '') + m + l + b;
+  return (r.live ? 'live ' : r.rerun ? 'new ' : '') + m + l + b;
 }
 
 // the name shown above a plot
@@ -374,7 +374,7 @@ function renderInfo() {
 
   var h = '<table><tr><th></th><th>true</th>';
   cols.forEach(function (r) {
-    h += '<th' + (r === b ? ' class="sel"' : '') + '>' + (r.live ? 'live' : r.loss === 'multiscale' ? METHOD_SHORT[r.method] : runLabel(r).replace('genetic', 'gen.')) + '</th>';
+    h += '<th' + (r === b ? ' class="sel"' : '') + '>' + (r.live ? 'live' : (r.rerun ? 'new ' : '') + (r.loss === 'multiscale' ? METHOD_SHORT[r.method] : runLabel(r).replace('new ', '').replace('genetic', 'gen.'))) + '</th>';
   });
   h += '</tr>';
   run.params.forEach(function (p, i) {
@@ -398,7 +398,7 @@ function renderInfo() {
        'Lower rows: distance between match and target.</p>';
 
   // loss curves. a live run on another measure has its own scale, so it is drawn alone.
-  var curves = t.runs.filter(function (r) { return r.loss === 'multiscale' && budgetOf(r) === run.budget; });
+  var curves = t.runs.filter(function (r) { return r.loss === 'multiscale' && budgetOf(r) === run.budget && !r.rerun; });
   if (b && b.loss === 'multiscale' && curves.indexOf(b) < 0) curves.push(b);
   var what = 'multi scale';
   if (b && b.loss !== 'multiscale') { curves = [b]; what = b.loss; }
@@ -478,7 +478,7 @@ function drawCurve(runs) {
     });
     g.stroke();
     var end = r.history[r.history.length - 1];
-    labels.push({ text: r.live ? 'live' : METHOD_SHORT[r.method], y: yOf(end[1]), color: r.live ? COL_B_CSS : '#e4e4e4' });
+    labels.push({ text: r.live ? 'live' : (r.rerun ? 'new ' : '') + METHOD_SHORT[r.method], y: yOf(end[1]), color: r.live ? COL_B_CSS : '#e4e4e4' });
   });
   // name every line at its right end, pushed apart so the names do not sit on each other
   g.setLineDash([]);
@@ -625,6 +625,7 @@ function drawBigCurve(rebuildList) {
   shown.forEach(function (r) {
     g.strokeStyle = curveColor(r);
     g.lineWidth = r.live ? 2.5 : 1.75;
+    g.setLineDash(r.rerun ? [7, 4] : []);   // new runs from the page are dashed
     g.beginPath();
     r.history.forEach(function (pt, i) {
       if (i === 0) g.moveTo(xOf(pt[0]), yOf(pt[1])); else g.lineTo(xOf(pt[0]), yOf(pt[1]));
@@ -632,6 +633,7 @@ function drawBigCurve(rebuildList) {
     g.stroke();
   });
   g.restore();
+  g.setLineDash([]);
   g.lineWidth = 1;
 
   // mouse: read off every shown search at that number of renders
@@ -646,7 +648,7 @@ function drawBigCurve(rebuildList) {
       if (v === null) return;
       g.fillStyle = curveColor(r);
       g.beginPath(); g.arc(curveMouse, yOf(v), 3.5, 0, 2 * Math.PI); g.fill();
-      read += '   ' + (r.live ? 'live' : METHOD_SHORT[r.method] || r.name) + ' ' + v.toPrecision(3);
+      read += '   ' + (r.live ? 'live' : (r.rerun ? 'new ' : '') + (METHOD_SHORT[r.method] || r.name)) + ' ' + v.toPrecision(3);
     });
   }
   $('curveRead').textContent = read;
@@ -826,33 +828,45 @@ fetch('/api/status').then(function (r) { return r.ok ? r.json() : null; }).then(
   if (j && 'running' in j) { hasServer = true; if (selA >= 0) renderInfo(); }
 }).catch(function () {});
 
-// one button for every search that run.py also did (method + measure)
+// one button for every search that run.py also did (method + measure).
+// the number of renders comes from the select next to them.
+function liveChoices() {
+  return run.targets[0].runs.filter(function (r) { return !r.rerun; });
+}
+
 function renderLiveButtons() {
   var box = $('liveBtns');
   box.innerHTML = '';
-  run.targets[0].runs.forEach(function (r) {
+  liveChoices().forEach(function (r) {
     var btn = document.createElement('button');
-    btn.textContent = runLabel({ method: r.method, loss: r.loss, budget: r.budget });
+    btn.textContent = runLabel({ method: r.method, loss: r.loss });
     btn.disabled = !hasServer || !!liveTimer;
     var lr = liveSample ? liveSample.run : null;
     if (liveTimer && lr.method === r.method && lr.loss === r.loss) btn.className = 'on';
-    btn.onclick = function () { startLive(r.method, r.loss, budgetOf(r)); };
+    btn.onclick = function () { liveQueue = []; startLive(r.method, r.loss); };
     box.appendChild(btn);
   });
+  $('liveAll').disabled = !hasServer || !!liveTimer;
+  $('liveBudget').disabled = !!liveTimer;
   if (!hasServer) $('liveStat').textContent = 'start "python server.py" and reload to use these';
 }
 
-async function startLive(method, measure, budget) {
+var liveQueue = [];    // searches still waiting when "run all" was pressed
+var liveTotal = 0;
+
+async function startLive(method, measure) {
   var a = samples[selA];
   if (!a || a.tid < 0) return;
   var t = run.targets[a.tid];
+  var budget = parseInt($('liveBudget').value, 10);
   var res = await fetch('/api/start?target=' + t.file + '&method=' + method + '&measure=' + measure + '&budget=' + budget);
   if (!res.ok) { $('liveStat').textContent = 'a search is already running'; return; }
 
   // the live match is a normal sample in the list. it gets new audio after every step.
+  // an old live match that was stopped half way is thrown out.
   if (liveSample) samples.splice(samples.indexOf(liveSample), 1);
   liveSample = {
-    id: nextId++, path: 'live', name: 'live', group: '', live: true, tid: a.tid, order: a.tid * 100 + 50,
+    id: nextId++, path: 'live', name: 'live', group: '', live: true, tid: a.tid, order: a.tid * 100 + 90,
     sr: run.sr, data: new Float32Array(run.sr), dur: 1, peak: -100, rms: -100,
     run: { method: method, loss: measure, budget: budget, live: true, params: t.true.map(function () { return 0.5; }),
            history: [], scores: null, param_error: NaN }
@@ -867,6 +881,38 @@ async function startLive(method, measure, budget) {
   clearInterval(liveTimer);
   liveTimer = setInterval(pollLive, 250);
   refresh();
+}
+
+function queueNote() {
+  if (!liveTotal) return '';
+  return (liveTotal - liveQueue.length) + ' of ' + liveTotal + '    ';
+}
+
+// the search ran to the end and the server saved it: from now on it is a
+// normal match of this target, like the ones from run.py
+function keepLive(saved) {
+  var s = liveSample;
+  var t = run.targets[s.tid];
+  t.runs = t.runs.filter(function (r) {
+    if (r.name !== saved.name) return true;
+    // an older run of the same search with the same budget is replaced
+    samples.forEach(function (x, k) {
+      if (x.run === r) {
+        samples.splice(k, 1);
+      }
+    });
+    return false;
+  });
+  t.runs.push(saved);
+  s.live = false;
+  s.run = saved;
+  s.name = saved.file;
+  s.path = 'runs/' + saved.file;
+  liveSample = null;
+  var aObj = null;
+  samples.forEach(function (x) { if (x.tid === s.tid && !x.run) aObj = x; });
+  selA = samples.indexOf(aObj);
+  selB = samples.indexOf(s);
 }
 
 async function pollLive() {
@@ -894,15 +940,27 @@ async function pollLive() {
       liveSample.id = nextId++;   // new id so the old picture is not reused
       liveSample.peak = 20 * Math.log10(peak + 1e-10);
       liveSample.rms = 10 * Math.log10(sq / w.data.length + 1e-20);
-      $('liveStat').textContent = st.renders + ' / ' + st.budget + ' renders    loss ' + st.loss.toPrecision(3);
+      $('liveStat').textContent = queueNote() + st.renders + ' / ' + st.budget + ' renders    loss ' + st.loss.toPrecision(3);
       if (!playing && !drag) refresh();
     }
     if (!st.running) {
       clearInterval(liveTimer);
       liveTimer = null;
       $('liveStop').hidden = true;
-      $('liveStat').textContent += '    done';
+      if (st.saved && liveSample) {
+        keepLive(st.saved);
+        $('liveStat').textContent += '    done, saved';
+      } else {
+        $('liveStat').textContent += '    stopped, not saved';
+        liveQueue = [];
+      }
       refresh();
+      if (liveQueue.length) {
+        var next = liveQueue.shift();
+        startLive(next.method, next.loss);
+      } else {
+        liveTotal = 0;
+      }
     }
   } catch (e) {
     console.log(e);
@@ -910,7 +968,13 @@ async function pollLive() {
   liveBusy = false;
 }
 
-$('liveStop').onclick = function () { fetch('/api/stop'); };
+$('liveStop').onclick = function () { liveQueue = []; liveTotal = 0; fetch('/api/stop'); };
+$('liveAll').onclick = function () {
+  liveQueue = liveChoices().map(function (r) { return { method: r.method, loss: r.loss }; });
+  liveTotal = liveQueue.length;
+  var first = liveQueue.shift();
+  startLive(first.method, first.loss);
+};
 
 
 // ---------- axes ----------
