@@ -6,6 +6,7 @@
 # the background so the viewer can show it while it is running.
 #
 #   /api/start?target=t00_target.wav&method=ga&measure=multiscale&budget=2000
+#              (add &seed=3 to repeat one exact run, without it the seed is the clock)
 #   /api/status      progress of the search as json
 #   /api/best.wav    the best match so far as audio
 #   /api/stop
@@ -101,7 +102,7 @@ def wav_bytes(x):
     return buf.getvalue()
 
 
-def worker(target_file, method, measure, budget):
+def worker(target_file, method, measure, budget, seed):
     target = load_target(target_file)
 
     def on_step(renders, loss, params):
@@ -115,8 +116,7 @@ def worker(target_file, method, measure, budget):
 
     search = SEARCHES[method]
     try:
-        # new seed every time, so two live runs on the same target differ
-        best, history = search(target, LOSSES[measure], budget=budget, seed=int(time.time()), on_step=on_step)
+        best, history = search(target, LOSSES[measure], budget=budget, seed=seed, on_step=on_step)
         if not state['stop']:
             state['saved'] = save_result(target_file, target, method, measure, budget, best, history)
     finally:
@@ -144,7 +144,7 @@ def save_result(target_file, target, method, measure, budget, best, history):
         f.write(wav_bytes(audio))
     saved = {
         'name': name, 'method': method, 'loss': measure, 'budget': budget, 'file': fname, 'rerun': True,
-        'exact_target': True,
+        'exact_target': True, 'seed': state.get('seed'),
         'params': best.tolist(), 'history': [list(h) for h in history], 'scores': scores,
         'param_error': (best - torch.tensor(entry['true'])).abs().mean().item(),
     }
@@ -178,7 +178,10 @@ class Handler(SimpleHTTPRequestHandler):
                 return
             state.update(running=True, stop=False, step=0, renders=0, loss=None, params=None,
                          history=[], saved=None, budget=int(q['budget'][0]))
-            args = (q['target'][0], q['method'][0], q['measure'][0], int(q['budget'][0]))
+            # new seed every time, so two live runs on the same target differ
+            seed = int(q['seed'][0]) if 'seed' in q else int(time.time())
+            state['seed'] = seed
+            args = (q['target'][0], q['method'][0], q['measure'][0], int(q['budget'][0]), seed)
             threading.Thread(target=worker, args=args, daemon=True).start()
             self.send(b'{"ok": true}')
 
