@@ -403,12 +403,21 @@ function renderInfo() {
   var what = 'multi scale';
   if (b && b.loss !== 'multiscale') { curves = [b]; what = b.loss; }
   h += '<canvas id="curve"></canvas>';
-  h += '<p>Best ' + what + ' loss so far against synth renders.</p>';
+  h += '<p>Best ' + what + ' loss so far against synth renders. <a href="#" id="popOpen2">pop out</a></p>';
+  // the big version of this plot shows every search on this measure, also the long one
+  bigRuns = t.runs.filter(function (r) { return r.loss === 'multiscale'; });
+  if (b && b.loss === 'multiscale' && bigRuns.indexOf(b) < 0) bigRuns.push(b);
+  if (b && b.loss !== 'multiscale') bigRuns = [b];
+  bigWhat = what;
+  bigTarget = t.id;
   h += '<canvas id="slice"></canvas>';
   h += '<p>Spectrum at the cursor. <span class="ca">Blue = A</span>' + (selB >= 0 ? ', <span class="cb">orange = B</span>' : '') +
        '. <a href="#" id="popOpen">pop out</a></p>';
   $('infoBody').innerHTML = h;
   $('popOpen').onclick = function (e) { e.preventDefault(); openPop(); };
+  $('popOpen2').onclick = function (e) { e.preventDefault(); openCurve(); };
+  $('curve').onclick = openCurve;
+  if (!$('pop2').hidden) drawBigCurve(true);
   $('slice').onclick = openPop;
   drawCurve(curves);
   drawSlice();
@@ -482,6 +491,181 @@ function drawCurve(runs) {
     g.fillText(l.text, w - R + 4, l.y);
   });
 }
+
+// ---------- the loss plot as a big floating window ----------
+
+var bigRuns = [];        // the searches that can be shown, set in renderInfo
+var bigWhat = '';
+var bigTarget = '';
+var hiddenCurves = {};   // searches that are switched off in the list, by name
+var curveMouse = null;
+var CURVE_COLORS = { ga: '#e4e4e4', grad: '#f87171', hybrid: '#5fd38d', grad_pitch: '#e8d44d', ga_cmaes: '#a78bfa' };
+
+function curveKey(r) { return r.live ? 'live' : r.name; }
+function curveColor(r) { return r.live ? '#2dd4bf' : (CURVE_COLORS[r.method] || '#e4e4e4'); }
+
+function openCurve() {
+  var el = $('pop2');
+  if (el.hidden) {
+    el.hidden = false;
+    var w = Math.min(980, window.innerWidth - 40), h = Math.min(520, window.innerHeight - 80);
+    el.style.width = w + 'px';
+    el.style.height = h + 'px';
+    el.style.left = Math.max(10, (window.innerWidth - w) / 2) + 'px';
+    el.style.top = Math.max(50, (window.innerHeight - h) / 2) + 'px';
+  }
+  drawBigCurve(true);
+}
+
+// loss of a search after n renders (the last recorded point at or before n).
+// null before its first point and after it has stopped.
+function lossAt(r, n) {
+  if (n > r.history[r.history.length - 1][0]) return null;   // this search had already stopped
+  var val = null;
+  for (var i = 0; i < r.history.length; i++) {
+    if (r.history[i][0] > n) break;
+    val = r.history[i][1];
+  }
+  return val;
+}
+
+function drawBigCurve(rebuildList) {
+  if ($('pop2').hidden || !run) return;
+  $('curveTitle').textContent = 'target ' + bigTarget + ': best ' + bigWhat + ' loss during each search';
+
+  // the list on the right, one tick box per search
+  if (rebuildList) {
+    var list = $('curveLegend');
+    list.innerHTML = '';
+    bigRuns.forEach(function (r) {
+      var row = document.createElement('label');
+      var box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = !hiddenCurves[curveKey(r)];
+      box.onchange = function () { hiddenCurves[curveKey(r)] = !box.checked; drawBigCurve(false); };
+      var sw = document.createElement('i');
+      sw.style.background = curveColor(r);
+      var name = document.createElement('span');
+      var end = r.history.length ? r.history[r.history.length - 1] : null;
+      name.textContent = runLabel(r);
+      var info = document.createElement('small');
+      info.textContent = end ? 'ends at ' + end[1].toPrecision(3) + ' after ' + end[0] + ' renders' : 'no data yet';
+      name.appendChild(info);
+      row.appendChild(box);
+      row.appendChild(sw);
+      row.appendChild(name);
+      list.appendChild(row);
+    });
+  }
+
+  var cv = $('curveBig');
+  var g = fitCanvas(cv);
+  var w = cv.clientWidth, h = cv.clientHeight;
+  var L = 70, R = 18, T = 14, B = 46;
+  var pw = w - L - R, ph = h - T - B;
+  if (pw < 40 || ph < 40) return;
+  g.font = '11px Menlo, Consolas, monospace';
+
+  var shown = bigRuns.filter(function (r) { return !hiddenCurves[curveKey(r)] && r.history.length; });
+  var most = run.budget;
+  if (!$('curveZoom').checked) shown.forEach(function (r) { most = Math.max(most, budgetOf(r)); });
+  var lo = 1e9, hi = -1e9;
+  shown.forEach(function (r) {
+    r.history.forEach(function (pt) {
+      if (pt[0] > most) return;
+      lo = Math.min(lo, Math.log10(pt[1]));
+      hi = Math.max(hi, Math.log10(pt[1]));
+    });
+  });
+  if (lo > hi) { lo = 0; hi = 1; }
+  if (hi - lo < 0.1) { hi += 0.05; lo -= 0.05; }
+  var pad = (hi - lo) * 0.04;
+  lo -= pad; hi += pad;
+  var xOf = function (n) { return L + n / most * pw; };
+  var yOf = function (v) { return T + (hi - Math.log10(v)) / (hi - lo) * ph; };
+
+  // loss axis: grid lines at 1, 2, 5 times a power of ten
+  g.textAlign = 'right';
+  g.textBaseline = 'middle';
+  for (var e = Math.floor(lo); e <= Math.ceil(hi); e++) {
+    [1, 2, 5].forEach(function (m) {
+      var v = m * Math.pow(10, e);
+      if (Math.log10(v) < lo || Math.log10(v) > hi) return;
+      g.strokeStyle = '#2a2a2a';
+      g.beginPath(); g.moveTo(L, Math.round(yOf(v)) + 0.5); g.lineTo(L + pw, Math.round(yOf(v)) + 0.5); g.stroke();
+      g.fillStyle = '#8c8c8c';
+      g.fillText(String(+v.toPrecision(2)), L - 8, yOf(v));
+    });
+  }
+  // render axis
+  g.textAlign = 'center';
+  g.textBaseline = 'top';
+  var step = niceStep(most, Math.max(4, pw / 110));
+  for (var n = 0; n <= most + 1; n += step) {
+    g.strokeStyle = '#2a2a2a';
+    g.beginPath(); g.moveTo(Math.round(xOf(n)) + 0.5, T); g.lineTo(Math.round(xOf(n)) + 0.5, T + ph); g.stroke();
+    g.fillStyle = '#8c8c8c';
+    g.fillText(String(n), xOf(n), T + ph + 7);
+  }
+  g.strokeStyle = '#555';
+  g.strokeRect(L + 0.5, T + 0.5, pw, ph);
+  // axis titles
+  g.fillStyle = '#e4e4e4';
+  g.fillText('number of synth renders used', L + pw / 2, T + ph + 26);
+  g.save();
+  g.translate(14, T + ph / 2);
+  g.rotate(-Math.PI / 2);
+  g.textBaseline = 'middle';
+  g.fillText(bigWhat + ' loss, best so far (log scale, lower is better)', 0, 0);
+  g.restore();
+
+  // the lines
+  g.save();
+  g.beginPath(); g.rect(L, T, pw, ph); g.clip();
+  shown.forEach(function (r) {
+    g.strokeStyle = curveColor(r);
+    g.lineWidth = r.live ? 2.5 : 1.75;
+    g.beginPath();
+    r.history.forEach(function (pt, i) {
+      if (i === 0) g.moveTo(xOf(pt[0]), yOf(pt[1])); else g.lineTo(xOf(pt[0]), yOf(pt[1]));
+    });
+    g.stroke();
+  });
+  g.restore();
+  g.lineWidth = 1;
+
+  // mouse: read off every shown search at that number of renders
+  var read = 'move the mouse over the plot to read values';
+  if (curveMouse !== null && curveMouse >= L && curveMouse <= L + pw) {
+    var at = Math.round((curveMouse - L) / pw * most);
+    g.strokeStyle = 'rgba(255,255,255,0.6)';
+    g.beginPath(); g.moveTo(Math.round(curveMouse) + 0.5, T); g.lineTo(Math.round(curveMouse) + 0.5, T + ph); g.stroke();
+    read = 'after ' + at + ' renders:';
+    shown.forEach(function (r) {
+      var v = lossAt(r, at);
+      if (v === null) return;
+      g.fillStyle = curveColor(r);
+      g.beginPath(); g.arc(curveMouse, yOf(v), 3.5, 0, 2 * Math.PI); g.fill();
+      read += '   ' + (r.live ? 'live' : METHOD_SHORT[r.method] || r.name) + ' ' + v.toPrecision(3);
+    });
+  }
+  $('curveRead').textContent = read;
+}
+
+$('pop2Close').onclick = function () { $('pop2').hidden = true; };
+$('curveZoom').onchange = function () { drawBigCurve(false); };
+$('curveAll').onclick = function () { hiddenCurves = {}; drawBigCurve(true); };
+$('curveNone').onclick = function () {
+  bigRuns.forEach(function (r) { hiddenCurves[curveKey(r)] = true; });
+  drawBigCurve(true);
+};
+$('curveBig').addEventListener('mousemove', function (e) {
+  curveMouse = e.clientX - $('curveBig').getBoundingClientRect().left;
+  drawBigCurve(false);
+});
+$('curveBig').addEventListener('mouseleave', function () { curveMouse = null; drawBigCurve(false); });
+new ResizeObserver(function () { drawBigCurve(false); }).observe($('pop2'));
+
 
 // level against frequency at the cursor time, A and B as two lines.
 // this is one column of the spectrograms. drawn small in the side panel and,
@@ -603,17 +787,22 @@ function openPop() {
 
 $('popClose').onclick = function () { $('pop').hidden = true; };
 
+// both floating windows are moved by dragging their bar
 var popDrag = null;
-$('popBar').addEventListener('mousedown', function (e) {
-  if (e.target.tagName === 'BUTTON') return;
-  var r = $('pop').getBoundingClientRect();
-  popDrag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
-  e.preventDefault();
-});
+function dragByBar(bar, el) {
+  bar.addEventListener('mousedown', function (e) {
+    if (e.target.tagName === 'BUTTON') return;
+    var r = el.getBoundingClientRect();
+    popDrag = { el: el, dx: e.clientX - r.left, dy: e.clientY - r.top };
+    e.preventDefault();
+  });
+}
+dragByBar($('popBar'), $('pop'));
+dragByBar($('pop2Bar'), $('pop2'));
 window.addEventListener('mousemove', function (e) {
   if (!popDrag) return;
-  $('pop').style.left = Math.max(0, e.clientX - popDrag.dx) + 'px';
-  $('pop').style.top = Math.max(0, e.clientY - popDrag.dy) + 'px';
+  popDrag.el.style.left = Math.max(0, e.clientX - popDrag.dx) + 'px';
+  popDrag.el.style.top = Math.max(0, e.clientY - popDrag.dy) + 'px';
 });
 window.addEventListener('mouseup', function () { popDrag = null; });
 
