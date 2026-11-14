@@ -92,17 +92,27 @@ def run_grad(target, loss_fn, budget=2000, restarts=8, lr=0.05, seed=0, on_step=
 
 
 def estimate_pitch(target):
-    """Rough pitch of the target in Hz from the autocorrelation, limited to the pitch range of the synth."""
+    """Pitch of the target in Hz from the autocorrelation, limited to the pitch range of the synth."""
     x = target.flatten().numpy()
     x = x[1600:1600 + 8192]                      # skip the first 100 ms (attack)
     spec = np.abs(np.fft.rfft(x, 2 * len(x))) ** 2
-    ac = np.fft.irfft(spec)[:len(x)]             # autocorrelation
+    # autocorrelation. padding the spectrum with zeros gives it at 8 points per
+    # sample. with whole samples only, a bright sound whose period falls between
+    # two samples loses its first peak and comes out an octave too low.
+    fine = 8
+    ac = np.fft.irfft(spec, fine * 2 * len(x))[:fine * len(x)]
     lo_hz, hi_hz = PARAMS[0][1], PARAMS[0][2]
-    lag_min, lag_max = int(SR / hi_hz), int(SR / lo_hz)
+    lag_min, lag_max = int(fine * SR / hi_hz), int(fine * SR / lo_hz)
     part = ac[lag_min:lag_max + 1]
     # multiples of the period score just as high, so take the shortest lag that is close to the best
-    good = np.where(part >= 0.9 * part.max())[0]
-    return SR / (lag_min + good[0])
+    lag = lag_min + int(np.where(part >= 0.9 * part.max())[0][0])
+    # that point is on the way up to a peak, walk to the top of it
+    while lag < lag_max and ac[lag + 1] > ac[lag]:
+        lag += 1
+    # the top lies between two points: fit a parabola through the three points around it
+    a, b, c = ac[lag - 1], ac[lag], ac[lag + 1]
+    shift = 0.5 * (a - c) / (a - 2 * b + c) if (b >= a and b >= c and a - 2 * b + c != 0) else 0.0
+    return fine * SR / (lag + shift)
 
 
 def run_grad_pitch(target, loss_fn, budget=2000, restarts=8, lr=0.05, seed=0, on_step=None):

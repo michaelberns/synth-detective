@@ -57,6 +57,10 @@
   <a href="#logmel">Log mel</a>
   <a href="#mfcc">MFCC</a>
   <a href="#waveform">Waveform</a>
+  <div class="group">recorded sounds</div>
+  <a href="#sounds">The recorded sounds</a>
+  <a href="#floor">Multi scale with a floor</a>
+  <a href="#card">How close is a match</a>
 </nav>
 
 <main>
@@ -88,7 +92,7 @@
   <tr><td>Genetic then CMA-ES</td><td class="n">3.50</td><td class="n">0.60</td><td class="n">5 of 12</td></tr>
 </table>
 <p>One seed per target here. The gradient method alone and the pitch start were only run at 2000 renders
-(mean loss 7.22 and 6.25 over 24 runs).</p>
+(mean loss 7.22 and 6.65 over 24 runs).</p>
 
 <h2>What this tells us</h2>
 <ul>
@@ -97,6 +101,24 @@
   <li>Our explanation, not proven yet: the shape of the loss close to the answer. Being 0.03 off already gives a loss of 3 to 10, so it rises like a V and not like a bowl. A fixed step keeps jumping over the lowest point. CMA-ES shrinks its steps as it gets closer.</li>
   <li>CMA-ES alone is less safe than the genetic algorithm. It can lock on to a wrong pitch and stay there. Starting it from the genetic result fixes most of that (pitch right in 11 of 12).</li>
   <li>A perfect sound is not the same as perfect settings. In several runs the loss is close to 0 but one setting is far from the true value, because that setting does not change this sound.</li>
+</ul>
+
+<h2>On recorded notes</h2>
+<p>8 single notes of real instruments (see <a href="#sounds">The recorded sounds</a>), 10000 renders, one seed, guided by the
+<a href="#floor">floor loss</a>. A match is good when it is in tune and its harmonics are less than 10 dB off.</p>
+<table>
+  <tr><th>search</th><th>good matches</th><th>median floor loss</th></tr>
+  <tr><td>Genetic algorithm</td><td class="n">7 of 8</td><td class="n">3.05</td></tr>
+  <tr><td>Gradient method</td><td class="n">8 of 8</td><td class="n">2.81</td></tr>
+  <tr><td>Gradient, pitch start</td><td class="n">8 of 8</td><td class="n">2.83</td></tr>
+  <tr><td>Genetic then gradient</td><td class="n">7 of 8</td><td class="n">3.09</td></tr>
+  <tr><td>Genetic then CMA-ES</td><td class="n">7 of 8</td><td class="n">3.08</td></tr>
+  <tr><td>Genetic then CMA-ES, guided by the plain loss</td><td class="n">3 of 8</td><td class="n"></td></tr>
+</table>
+<ul>
+  <li>With the floor loss every search finds the pitch of every note, and on 7 of 8 notes they all end at nearly the same loss. The synth is the limit there, not the search.</li>
+  <li>The order from our own targets does not carry over. The gradient method was the weakest search there. Here it is at least as good as the others.</li>
+  <li>The plain loss does not work on recordings. That is why the recordings have their own loss.</li>
 </ul>
 </article>
 
@@ -363,18 +385,22 @@ has to find the other nine settings.</p>
 <h2>Step by step</h2>
 <ol>
   <li>Take a piece of the target after the attack (from 100 ms, 8192 samples).</li>
-  <li>Compute its autocorrelation. A periodic sound is similar to itself when shifted by one period, so the autocorrelation has a peak at that shift.</li>
+  <li>Compute its autocorrelation. A periodic sound is similar to itself when shifted by one period, so the autocorrelation has a peak at that shift. We compute it at 8 points per sample, because a period is rarely a whole number of samples.</li>
   <li>Look only at shifts that match the pitch range of the synth (80 to 640 Hz). Take the shortest shift whose value is at least 90 % of the highest one. That avoids picking two or three periods.</li>
+  <li>That point is on the way up to a peak. Walk to the top of the peak, and fit a parabola through the three points around the top to get the exact place.</li>
   <li>Set the pitch of all 8 restarts to that value. The other settings stay random.</li>
   <li>Run the gradient method as usual.</li>
 </ol>
 
 <h2>Formula</h2>
-<div class="f">r[τ] = Σ<sub>n</sub> x[n] · x[n + τ]
+<div class="f">r[τ] = Σ<sub>n</sub> x[n] · x[n + τ]                      τ in steps of 1/8 sample
 
-τ* = shortest τ with r[τ] ≥ 0.9 · max r        for  SR / 640 ≤ τ ≤ SR / 80
+τ<sub>0</sub> = shortest τ with r[τ] ≥ 0.9 · max r        for  SR / 640 ≤ τ ≤ SR / 80
+
+τ* = top of the peak that τ<sub>0</sub> is on
 
 f<sub>0</sub> = SR / τ*</div>
+<p>The finer steps come from padding the power spectrum with zeros before the inverse FFT.</p>
 
 <h2>In our code</h2>
 <p><code>search.py</code>, functions <code>estimate_pitch</code> and <code>run_grad_pitch</code>.</p>
@@ -388,9 +414,10 @@ f<sub>0</sub> = SR / τ*</div>
 
 <h2>What we measured</h2>
 <ul>
-  <li>When the pitch estimate was right, the search ended at the right pitch in 8 of 8 runs.</li>
-  <li>The estimate itself was right for only 4 of 12 targets. FM with a ratio that is not a whole number makes the sound inharmonic, and then the autocorrelation peak is not at the pitch setting.</li>
-  <li>Overall: mean loss 6.25, a bit better than random starts (7.22), clearly worse than the combined search (3.64).</li>
+  <li>When the pitch estimate was right, the search ended at the right pitch in 10 of 12 runs. When it was wrong, in 4 of 12.</li>
+  <li>The estimate itself was right for 6 of 12 targets from our own synth. FM with a ratio that is not a whole number makes the sound inharmonic, and then the autocorrelation peak is not at the pitch setting.</li>
+  <li>Overall: mean loss 6.65, a bit better than random starts (7.22), clearly worse than the combined search (3.64).</li>
+  <li>On the 8 recorded notes the estimate is within 7 cents of the note. A first version that only looked at whole samples was 15 to 95 cents sharp there, and an octave low on the brass.</li>
 </ul>
 </article>
 
@@ -482,7 +509,7 @@ n ∈ {2048, 1024, 512, 256, 128, 64}       ε = 1e-5</div>
 We use the mean instead of the sum. Apart from that scaling it is the same.</p>
 
 <h2>In our code</h2>
-<p><code>losses.py</code>, function <code>multiscale</code>. This is the main measure. Both search methods use it.</p>
+<p><code>losses.py</code>, function <code>multiscale</code>. This is the main measure for the targets from our own synth. All searches use it there.</p>
 
 <h2>Where it comes from</h2>
 <ul>
@@ -494,6 +521,7 @@ We use the mean instead of the sum. Apart from that scaling it is the same.</p>
 <ul>
   <li>When the pitch is off by more than the width of a partial, the partials of match and target do not overlap at all. Then the loss does not say which way to move.</li>
   <li>A loss of 0 means the spectrograms are equal. It does not say the settings are equal.</li>
+  <li>With ε = 1e-5 the log part compares levels far below hearing. On a recording that is noise, and the search then often ends at a wrong note. For recordings we use the version with a floor, see <a href="#floor">Multi scale with a floor</a>.</li>
 </ul>
 </article>
 
@@ -605,6 +633,242 @@ a fraction of a period later. This measure calls them far apart.</p>
 <h2>What to watch for</h2>
 <ul>
   <li>It is a bad guide for the search. In our first run: mean setting error 0.353, pitch right in 3 of 8 targets.</li>
+</ul>
+</article>
+
+<!-- ------------------------------------------------------------ -->
+<article id="sounds">
+<h1>The recorded sounds</h1>
+<p class="lead">Two folders: single notes that suit our synth, and sounds that do not.</p>
+
+<h2>What suits our synth</h2>
+<p>Our synth plays one note. The pitch stays where it is, the tone colour does not change during the note,
+and the loudness follows one curve (attack, decay, sustain, release). A recording suits it when it is like
+that too: one instrument, one note, held or left to ring. That is the classic task in the papers on synth
+matching, and it is what the NSynth data set is made of.</p>
+
+<h2>sounds/suited</h2>
+<p>Eight single notes from the test set of NSynth, one per instrument family. Each file is the first
+0.72 s of the note.</p>
+<table>
+  <tr><th>file</th><th>name in the viewer</th><th>NSynth note</th><th>pitch</th></tr>
+  <tr><td class="n">flute.wav</td><td>flute, C5</td><td class="n">flute_acoustic_002-072-127</td><td class="n">523 Hz</td></tr>
+  <tr><td class="n">reed.wav</td><td>reed instrument, D4</td><td class="n">reed_acoustic_011-062-100</td><td class="n">294 Hz</td></tr>
+  <tr><td class="n">brass.wav</td><td>brass instrument, E4</td><td class="n">brass_acoustic_016-064-100</td><td class="n">330 Hz</td></tr>
+  <tr><td class="n">string.wav</td><td>bowed string, E3</td><td class="n">string_acoustic_071-052-127</td><td class="n">165 Hz</td></tr>
+  <tr><td class="n">organ.wav</td><td>organ, C4</td><td class="n">organ_electronic_001-060-100</td><td class="n">262 Hz</td></tr>
+  <tr><td class="n">piano.wav</td><td>piano, A#3</td><td class="n">keyboard_acoustic_004-058-100</td><td class="n">233 Hz</td></tr>
+  <tr><td class="n">guitar.wav</td><td>acoustic guitar, A3</td><td class="n">guitar_acoustic_010-057-100</td><td class="n">220 Hz</td></tr>
+  <tr><td class="n">bass.wav</td><td>electric bass, G2</td><td class="n">bass_electronic_018-043-075</td><td class="n">98 Hz</td></tr>
+</table>
+<p>NSynth names the family and not the exact instrument. "piano" and "electric bass" are our reading of
+"keyboard, acoustic" and "bass, electronic".</p>
+
+<h2>How the notes were picked</h2>
+<p>We measured the 637 loud notes of the test set between A2 and C5: how much of the energy sits on the
+harmonics, how much the pitch and the loudness wobble, and how well the note is in tune. Then we took one
+clean note per family. The flute, the bowed string and the piano carry the NSynth tag "reverb", so these
+three have a little room sound in them.</p>
+<p>Four of the eight are held notes (flute, reed, brass, organ). The bowed string swells and fades. Piano,
+guitar and bass are struck or plucked and ring out.</p>
+
+<h2>sounds/not_ideal</h2>
+<p>Six sounds that our synth can not make. They are in the viewer on purpose, to show the limits.</p>
+<table>
+  <tr><th>sound</th><th>why it fails</th><th>what the matches do</th><th>what could help</th></tr>
+  <tr><td>trumpet phrase</td><td>four notes in a row, our synth holds one pitch</td><td>the first note, then almost silence</td><td>cut the sound into notes first and match each one</td></tr>
+  <tr><td>robin whistle</td><td>whistles at 3 to 7 kHz that glide, our pitch ends at 640 Hz</td><td>a click of 25 ms</td><td>a higher pitch range and a pitch that can glide</td></tr>
+  <tr><td>humpback whale call</td><td>the tone glides from 369 to 338 Hz, our pitch can not move</td><td>one held tone at 364 Hz</td><td>a pitch glide, two more settings</td></tr>
+  <tr><td>spoken voice</td><td>speech changes pitch and tone colour all the time</td><td>a dark rumble</td><td>settings that change over time, which is another kind of model</td></tr>
+  <tr><td>steam train whistle</td><td>several pitches at once, one oscillator makes one</td><td>the strongest pitch plus strong FM</td><td>more oscillators</td></tr>
+  <tr><td>detuned synth lead</td><td>two detuned oscillators make the loudness dip, one can not</td><td>right pitch and tone, no dip</td><td>a second oscillator with a detune setting</td></tr>
+</table>
+<p>Credits and licences are in the <code>CREDITS.txt</code> of each folder.</p>
+
+<h2>In our code</h2>
+<p><code>make_sounds.py</code> downloads and cuts the sounds. <code>run.py</code> runs the five searches on each of them
+with the <a href="#floor">floor loss</a>. For the single notes <a href="#card">three numbers</a> say how close each match is.</p>
+
+<h2>Where it comes from</h2>
+<ul>
+  <li>J. Engel, C. Resnick, A. Roberts, S. Dieleman, D. Eck, K. Simonyan, M. Norouzi, "Neural Audio Synthesis of Musical Notes with WaveNet Autoencoders", ICML 2017. <a href="https://arxiv.org/abs/1704.01279">arXiv 1704.01279</a>. The data set: <a href="https://magenta.tensorflow.org/datasets/nsynth">magenta.tensorflow.org/datasets/nsynth</a>, CC BY 4.0.</li>
+</ul>
+
+<h2>What we measured on the notes</h2>
+<p>Five searches with 10000 renders each, guided by the <a href="#floor">floor loss</a>. The best match of each note,
+with the <a href="#card">three numbers</a> that say how close it is:</p>
+<table>
+  <tr><th>note</th><th>loss of the five searches</th><th>best search</th><th>pitch off</th><th>harmonics off</th><th>loudness off</th></tr>
+  <tr><td>flute, C5</td><td class="n">4.20 to 4.23</td><td>genetic then CMA-ES</td><td class="n">−1 c</td><td class="n">3.7 dB</td><td class="n">1.7 dB</td></tr>
+  <tr><td>reed instrument, D4</td><td class="n">4.02 to 4.08</td><td>genetic</td><td class="n">+2 c</td><td class="n">3.5 dB</td><td class="n">1.0 dB</td></tr>
+  <tr><td>brass instrument, E4</td><td class="n">6.39 to 6.63</td><td>genetic then CMA-ES</td><td class="n">0 c</td><td class="n">7.6 dB</td><td class="n">0.6 dB</td></tr>
+  <tr><td>bowed string, E3</td><td class="n">4.34 to 4.54</td><td>genetic then gradient</td><td class="n">+3 c</td><td class="n">6.8 dB</td><td class="n">1.1 dB</td></tr>
+  <tr><td>organ, C4</td><td class="n">1.43 to 1.54</td><td>genetic then gradient</td><td class="n">−2 c</td><td class="n">6.7 dB</td><td class="n">0.6 dB</td></tr>
+  <tr><td>piano, A#3</td><td class="n">1.05 to 2.10</td><td>gradient, pitch start</td><td class="n">0 c</td><td class="n">1.9 dB</td><td class="n">0.5 dB</td></tr>
+  <tr><td>acoustic guitar, A3</td><td class="n">1.55 to 1.68</td><td>gradient</td><td class="n">0 c</td><td class="n">5.2 dB</td><td class="n">0.5 dB</td></tr>
+  <tr><td>electric bass, G2</td><td class="n">1.13 to 1.39</td><td>gradient, pitch start</td><td class="n">+3 c</td><td class="n">3.4 dB</td><td class="n">2.1 dB</td></tr>
+</table>
+<ul>
+  <li>Every search finds the pitch of every note. The largest distance in the 40 runs is 5 cents.</li>
+  <li>On 7 of 8 notes the five searches end at nearly the same loss. There the synth is the limit and not the search.</li>
+  <li>The piano is the exception. The three searches that start with the genetic algorithm end at an FM sound that has only one partial on the note (harmonics 17.7 dB off). The two gradient searches find a plain tone at the note (1.9 and 2.1 dB off).</li>
+  <li>The same search guided by the plain loss gets 3 of the 8 notes right. That match is in the viewer too, as "genetic then CMA-ES, plain loss".</li>
+  <li>One seed per search and 8 notes. A first look, not a proof.</li>
+</ul>
+
+<h2>Reading the loss on a recording</h2>
+<p>The loss alone does not tell a good match from a bad one. The brass note ends at a loss of 6.39 and is a good
+match, the robin ends at 4.86 and is a click. Read against silence it says more: the notes end at 21 to 50 %
+of the loss that silence gets, the six other sounds at 40 to 107 %. The viewer shows the loss of silence and of
+random settings under the table of every target.</p>
+
+<h2>Limits and what could help</h2>
+<p>What the recordings show about our synth and our searches, from small change to big change. None of this is
+built or tested yet.</p>
+<table>
+  <tr><th>limit</th><th>seen on</th><th>what could help</th></tr>
+  <tr><td>the pitch can not move</td><td>whale call, robin</td><td>a pitch glide (two more settings)</td></tr>
+  <tr><td>one oscillator</td><td>detuned lead, train whistle</td><td>a second oscillator with a detune setting, more voices for several pitches</td></tr>
+  <tr><td>the filter does not move</td><td>bass, bowed string</td><td>an envelope on the cutoff (about three more settings)</td></tr>
+  <tr><td>the filter has one fixed shape</td><td>organ, brass, reed, guitar</td><td>a steeper filter, a second resonance</td></tr>
+  <tr><td>the decay is a straight line of at most 500 ms</td><td>guitar, bass</td><td>a longer decay that falls in a curve</td></tr>
+  <tr><td>no noise and no wobble</td><td>flute</td><td>a noise source, a slow wobble on the loudness</td></tr>
+  <tr><td>one note per sound</td><td>trumpet phrase, robin</td><td>cut the sound into notes first (onset detection), then match each note</td></tr>
+  <tr><td>the settings are fixed for the whole sound</td><td>spoken voice</td><td>settings that change over time, as in DDSP. That is another kind of model</td></tr>
+  <tr><td>a search can get stuck</td><td>piano</td><td>more seeds, a pitch start for the genetic search too</td></tr>
+</table>
+<p>Every added setting makes the search harder. What each one costs in renders is open.</p>
+</article>
+
+<!-- ------------------------------------------------------------ -->
+<article id="floor">
+<h1>Multi scale loss with a floor</h1>
+<p class="lead">The multi scale loss with two changes, so that it works on recordings. The viewer calls it floor loss.</p>
+
+<h2>The idea</h2>
+<p>On a recorded note the plain multi scale loss often sends the search to a wrong note. Two things in a
+recording cause that. Neither exists in the targets from our own synth.</p>
+<ul>
+  <li><b>Noise far below hearing.</b> The log part of the plain loss compares everything down to below −120 dB.
+  Our synth is silent between its harmonics and after the note. A recording never is, there is breath, room
+  and rounding noise. These quiet places are most of the spectrogram. So matching the noise pays more than
+  matching the note, and the search picks a sound that puts a little energy everywhere.</li>
+  <li><b>Loudness.</b> Our synth has no volume setting. Its output is always scaled to a peak of 0.9. A recording
+  with the same peak can be louder or quieter on average. The only way the search can change the average
+  loudness is to bend the envelope, for example with a short spike at the start.</li>
+</ul>
+<p>The floor loss treats everything below −60 dB as silence, and it brings the match to the loudness of the
+recording before it compares.</p>
+
+<h2>Step by step</h2>
+<ol>
+  <li>Scale the match so that its RMS level is the same as that of the target.</li>
+  <li>For each of the six window sizes compute the two magnitude spectrograms, as in the plain loss.</li>
+  <li>Take the mean absolute difference of the spectrograms, as in the plain loss.</li>
+  <li>Take the mean absolute difference of their logs. Before the log, add the magnitude of a tone at −60 dB to both.</li>
+  <li>Add both and sum over the six sizes.</li>
+</ol>
+
+<h2>Formula</h2>
+<div class="f">x' = x · rms(y) / rms(x)
+
+L(x, y) = Σ<sub>n</sub> [  mean | S<sub>n</sub>(x') − S<sub>n</sub>(y) |
+               + mean | log(S<sub>n</sub>(x') + ε<sub>n</sub>) − log(S<sub>n</sub>(y) + ε<sub>n</sub>) |  ]
+
+ε<sub>n</sub> = (n / 4) · 10<sup>−60 / 20</sup></div>
+<p>A full scale sine has the magnitude n / 4 in an STFT with a Hann window of size n. So ε<sub>n</sub> is the
+magnitude of a sine at −60 dB. The plain loss uses ε = 1e-5 for every window size. On the same scale that is
+−124 dB for the smallest window and −154 dB for the largest.</p>
+
+<h2>In our code</h2>
+<p><code>losses.py</code>, function <code>multiscale_floor</code>. <code>run.py</code> uses it for every recorded sound.
+The match is also saved at the loudness of the recording, so the two can be compared by ear. If that would go
+over full scale, the saved match is turned down until it fits.</p>
+
+<h2>Where it comes from</h2>
+<ul>
+  <li>The loss itself: Engel et al., "DDSP: Differentiable Digital Signal Processing", ICLR 2020. <a href="https://arxiv.org/abs/2001.04643">arXiv 2001.04643</a></li>
+  <li>That the choices inside this loss matter, among them how the magnitudes are compressed: S. Schwär, M. Müller, "Multi-Scale Spectral Loss Revisited", IEEE Signal Processing Letters 30, 2023. <a href="https://doi.org/10.1109/LSP.2023.3333205">doi 10.1109/LSP.2023.3333205</a></li>
+  <li>The floor at −60 dB and the loudness step are our own changes. We have not found them in this form in a paper.</li>
+</ul>
+
+<h2>What we measured</h2>
+<p><code>python compare_floor.py</code>. Genetic then CMA-ES with 2000 renders on the 8 recorded notes, one seed.
+In tune: the pitch of the match is less than 10 cents from the note. Good: in tune and the harmonics less
+than 10 dB off.</p>
+<table>
+  <tr><th>loss</th><th>in tune</th><th>good</th><th>harmonics off, median</th><th>loudness off, median</th></tr>
+  <tr><td>plain</td><td class="n">2 of 8</td><td class="n">2 of 8</td><td class="n">12.2 dB</td><td class="n">2.5 dB</td></tr>
+  <tr><td>floor −40 dB</td><td class="n">7 of 8</td><td class="n">6 of 8</td><td class="n">7.5 dB</td><td class="n">1.3 dB</td></tr>
+  <tr><td>floor −50 dB</td><td class="n">8 of 8</td><td class="n">6 of 8</td><td class="n">6.5 dB</td><td class="n">1.3 dB</td></tr>
+  <tr><td>floor −60 dB (the one we use)</td><td class="n">8 of 8</td><td class="n">7 of 8</td><td class="n">6.5 dB</td><td class="n">1.4 dB</td></tr>
+  <tr><td>floor −70 dB</td><td class="n">8 of 8</td><td class="n">7 of 8</td><td class="n">6.8 dB</td><td class="n">1.5 dB</td></tr>
+  <tr><td>floor −80 dB</td><td class="n">8 of 8</td><td class="n">7 of 8</td><td class="n">6.5 dB</td><td class="n">1.3 dB</td></tr>
+  <tr><td>floor −100 dB</td><td class="n">7 of 8</td><td class="n">6 of 8</td><td class="n">7.2 dB</td><td class="n">1.0 dB</td></tr>
+  <tr><td>floor −60 dB, loudness not matched</td><td class="n">7 of 8</td><td class="n">7 of 8</td><td class="n">5.9 dB</td><td class="n">1.6 dB</td></tr>
+</table>
+<ul>
+  <li>The plain loss gets 2 of 8 notes right. The flute ends two and a half octaves too low, the reed one octave too low.</li>
+  <li>Any floor between −60 and −80 dB gets 7 of 8 right. Inside that range we see no clear difference, so −60 dB is a choice and not a tuned value. The note they miss is the piano: in tune by the pitch estimate, but an inharmonic FM sound.</li>
+  <li>Without the loudness step the flute ends an octave too low. On the other notes it makes no clear difference.</li>
+  <li>One seed and 2000 renders. This is a first look and not a proof.</li>
+</ul>
+
+<h2>What to watch for</h2>
+<ul>
+  <li>What is below −60 dB hardly counts in the floor loss. Quiet detail of a recording, like the breath noise of the flute, has little say in which match wins.</li>
+  <li>Its numbers can not be compared with the plain loss. A floor loss of 4 and a plain loss of 4 mean different things.</li>
+  <li>It still never gets to 0 on a recording. How close a match is in the end is better read from pitch, harmonics and loudness, see <a href="#card">How close is a match</a>.</li>
+</ul>
+</article>
+
+<!-- ------------------------------------------------------------ -->
+<article id="card">
+<h1>How close is a match</h1>
+<p class="lead">Three numbers for a match to a recorded note: pitch, harmonics and loudness.</p>
+
+<h2>The idea</h2>
+<p>For our own synth targets we know the true settings, so we can count how far off a search is. A recording
+has no true settings. Its loss never gets to 0 and its size depends on the sound, so the loss alone is
+hard to read. For a single note we can measure three things that have a meaning without the loss.</p>
+
+<h2>Step by step</h2>
+<ol>
+  <li>Bring the match to the loudness (RMS) of the recording.</li>
+  <li><b>Pitch off.</b> Estimate the pitch of both sounds from the audio with the autocorrelation (see <a href="#gradpitch">Gradient with pitch start</a>). Give the distance in cents. 100 cents are one semitone. Under about 10 cents a note is in tune.</li>
+  <li><b>Harmonics off.</b> Take the part from 0.15 s to 0.65 s of both sounds and compute one long spectrum. Read the level at 1, 2, 3 ... times the pitch, up to 40 harmonics. Compare harmonic k of the match with harmonic k of the note and average the differences in dB.</li>
+  <li><b>Loudness off.</b> Compute the RMS level of both sounds in steps of 20 ms. Average the differences in dB.</li>
+</ol>
+<p>For harmonics and loudness only the points count that can be heard in at least one of the two sounds
+(above −50 dB). Anything below −60 dB counts as −60 dB. Without that, noise far below hearing would decide
+the number.</p>
+
+<h2>Formula</h2>
+<div class="f">pitch off = 1200 · log<sub>2</sub>( f<sub>match</sub> / f<sub>note</sub> )          in cents
+
+harmonics off = mean<sub>k</sub> | max(H<sub>match</sub>[k], −60) − max(H<sub>note</sub>[k], −60) |     in dB
+                over the k where H<sub>match</sub>[k] or H<sub>note</sub>[k] is above −50
+
+loudness off = the same with the RMS level of 20 ms steps in place of H</div>
+<p>H[k] is the level of harmonic k in dB, where a full scale sine is 0 dB.</p>
+
+<h2>In our code</h2>
+<p><code>evaluate.py</code>, function <code>report_card</code>. <code>run.py</code> and the server store the three numbers
+with every match of a recorded note. The viewer shows them in the table on the right.</p>
+
+<h2>Where it comes from</h2>
+<ul>
+  <li>Cents: A. J. Ellis, "On the Musical Scales of Various Nations", Journal of the Society of Arts, 1885.</li>
+  <li>Pitch from the autocorrelation: L. Rabiner, "On the Use of Autocorrelation Analysis for Pitch Detection", IEEE Transactions on Acoustics, Speech, and Signal Processing, 1977.</li>
+  <li>Judging a match by the levels of its harmonics goes back to an early paper on this task: Horner, Beauchamp and Haken, "Machine Tongues XVI: Genetic Algorithms and Their Application to FM Matching Synthesis", Computer Music Journal, 1993. The exact three numbers and the −50 and −60 dB limits are our own choice.</li>
+</ul>
+
+<h2>What to watch for</h2>
+<ul>
+  <li>The pitch is measured on the audio and not read from the pitch setting. The two can differ. With FM the search often puts the pitch setting on two or three times the note and lets the FM add the note below it. Such a match sounds at the pitch of the note.</li>
+  <li>The pitch estimate is exact to about a cent on clean notes of our synth. On an inharmonic match it can be wrong. A match with a good pitch number and a harmonics number above 10 dB is not a good match.</li>
+  <li>Harmonics and loudness are averages. A match can be 3 dB off on average and still miss one strong harmonic.</li>
+  <li>These numbers only make sense for one single note. The sounds in <code>sounds/not_ideal</code> have no single pitch, so they get no such numbers.</li>
 </ul>
 </article>
 

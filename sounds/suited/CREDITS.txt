@@ -1,0 +1,31 @@
+Single notes of real instruments, the kind of sound our synth is made for:
+one instrument, one pitch, one tone colour. Each file is the first 0.72 s of
+the note, then silence, at 16 kHz mono (make_sounds.py).
+
+All eight come from the test set of the NSynth data set:
+
+  Jesse Engel, Cinjon Resnick, Adam Roberts, Sander Dieleman, Douglas Eck,
+  Karen Simonyan and Mohammad Norouzi. "Neural Audio Synthesis of Musical
+  Notes with WaveNet Autoencoders." ICML 2017.
+  https://magenta.tensorflow.org/datasets/nsynth   CC BY 4.0
+
+NSynth names the instrument family and how the sound was made, not the exact
+instrument. "piano" and "electric bass" are our reading of "keyboard, acoustic"
+and "bass, electronic". The name of a note in NSynth is
+family_source_number-midi pitch-velocity.
+
+file         NSynth note                     note   pitch
+flute.wav    flute_acoustic_002-072-127      C5     523.3 Hz
+reed.wav     reed_acoustic_011-062-100       D4     293.7 Hz
+brass.wav    brass_acoustic_016-064-100      E4     329.6 Hz
+string.wav   string_acoustic_071-052-127     E3     164.8 Hz
+organ.wav    organ_electronic_001-060-100    C4     261.6 Hz
+piano.wav    keyboard_acoustic_004-058-100   A#3    233.1 Hz
+guitar.wav   guitar_acoustic_010-057-100     A3     220.0 Hz
+bass.wav     bass_electronic_018-043-075     G2      98.0 Hz
+
+How they were picked: we measured the loud notes of the test set between A2
+and C5 (velocity 100 or 127, 637 notes): how much of the energy sits on the
+harmonics, how much pitch and loudness wobble, and how well the note is in
+tune. Then we took one clean note per instrument family. The bass was picked
+the same way from the notes around G2.

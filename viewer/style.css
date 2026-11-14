@@ -202,11 +202,15 @@ main.dragover { outline: 2px solid #e4e4e4; outline-offset: -8px; }
 #info td.off { color: #f06048; }
 #info tr.gap td { padding-top: 12px; }
 #info p { color: #8c8c8c; font-size: 11px; margin: 8px 0 14px; }
+#info .limit { font-size: 12px; line-height: 1.5; margin: 0 0 14px; padding: 6px 10px; background: #1c1c1c; border-left: 2px solid #8c8c8c; }
+#info .limit b { font-weight: normal; color: #8c8c8c; margin-right: 4px; }
 #curve { width: 100%; height: 120px; display: block; }
 
 /* list in run mode */
 .group.sub { padding: 6px 14px 2px 30px; }
+.group .unit { float: right; }
 .item.sub { padding-left: 24px; }
+.item.sub .name { white-space: normal; }
 .item.trow .name { white-space: pre; }
 .item.isA .mark { color: rgb(0,90,170); }
 .item.isB .mark { color: rgb(255,150,40); }

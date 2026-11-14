@@ -24,6 +24,37 @@ def multiscale(x, y):
     return total
 
 
+def rms(x):
+    return x.pow(2).mean(dim=1, keepdim=True).sqrt()
+
+
+def match_level(x, y):
+    """x scaled so that it is as loud (rms) as y."""
+    return x * rms(y) / (rms(x) + 1e-8)
+
+
+# The multi scale loss for recorded sounds. Two changes:
+#
+# 1. Loudness is not a setting of our synth, its output is always scaled to
+#    the same peak. A recording with the same peak can be louder or quieter on
+#    average. So the match is brought to the loudness of the target first.
+# 2. The 1e-5 inside the log above is more than 120 dB below a full scale
+#    tone. The log part therefore also compares what is far below hearing. In
+#    a recording that is noise, and the search then tries to match the noise
+#    and gets the note wrong. Here everything below floor_db counts as silence.
+def multiscale_floor(x, y, floor_db=-60.0, level=True):
+    if level:
+        x = match_level(x, y)
+    total = 0
+    for n in [2048, 1024, 512, 256, 128, 64]:
+        X = stft_mag(x, n, n // 4)
+        Y = stft_mag(y, n, n // 4)
+        floor = (n / 4) * 10 ** (floor_db / 20)      # a full scale sine has magnitude n/4 in this stft
+        total = total + (X - Y).abs().mean(dim=(1, 2))
+        total = total + (torch.log(X + floor) - torch.log(Y + floor)).abs().mean(dim=(1, 2))
+    return total
+
+
 def mel_filters(n_fft=1024, n_mels=64):
     def hz_to_mel(f):
         return 2595 * math.log10(1 + f / 700)
@@ -71,4 +102,5 @@ def waveform(x, y):
     return ((x - y) ** 2).mean(dim=1)
 
 
-LOSSES = {'multiscale': multiscale, 'logmel': logmel, 'mfcc': mfcc, 'waveform': waveform}
+LOSSES = {'multiscale': multiscale, 'multiscale_floor': multiscale_floor, 'logmel': logmel, 'mfcc': mfcc,
+          'waveform': waveform}

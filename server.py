@@ -23,45 +23,42 @@ import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-import numpy as np
 import torch
 
-from synth import render, SR, N
-from losses import LOSSES
-from search import run_ga, run_grad, run_grad_pitch, run_hybrid, run_ga_cmaes
-
-SEARCHES = {'ga': run_ga, 'grad': run_grad, 'grad_pitch': run_grad_pitch, 'hybrid': run_hybrid,
-            'ga_cmaes': run_ga_cmaes}
+from synth import render, SR
+from losses import LOSSES, match_level
+from run import SEARCHES, load_wav, score_match
 
 PORT = 8000
 
 state = {'running': False, 'stop': False, 'step': 0, 'renders': 0, 'budget': 0,
          'loss': None, 'params': None, 'history': [], 'saved': None}
+# the recording that the running search has to match. None for our own synth
+# targets. Not part of state because state is sent to the page as json.
+recording = None
 
 
-def load_wav(path):
-    with wave.open(path, 'rb') as f:
-        data = np.frombuffer(f.readframes(f.getnframes()), dtype='<i2')
-    x = torch.zeros(1, N)
-    n = min(N, len(data))
-    x[0, :n] = torch.tensor(data[:n] / 32768.0)
-    return x
+def find_entry(target_file):
+    """The entry of a target in runs/results.json."""
+    name = os.path.basename(target_file)
+    with open(os.path.join('runs', 'results.json')) as f:
+        results = json.load(f)
+    for t in results['targets']:
+        if t['file'] == name:
+            return t
+    return None
 
 
-def load_target(target_file):
+def load_target(entry):
     """The target a search has to match.
     For our own targets it is rendered again from the true settings. The wav
     file in runs/ is not used for that: it is rounded to 16 bit, and the multi
     scale loss reacts strongly to that rounding in the quiet parts (the true
     settings then score 0.2 to 5.7 and not 0)."""
-    name = os.path.basename(target_file)
-    with open(os.path.join('runs', 'results.json')) as f:
-        results = json.load(f)
-    for t in results['targets']:
-        if t['file'] == name and t['true']:
-            with torch.no_grad():
-                return render(torch.tensor([t['true']]))
-    return load_wav(os.path.join('runs', name))   # a recorded sound, there are no settings to render it from
+    if entry['true']:
+        with torch.no_grad():
+            return render(torch.tensor([entry['true']]))
+    return load_wav(os.path.join('runs', entry['file']))   # a recorded sound, there are no settings to render it from
 
 
 def repair_old_saves():
@@ -95,17 +92,19 @@ def repair_old_saves():
 
 
 def wav_bytes(x):
+    x = x.numpy().flatten()
+    x = x / max(1.0, abs(x).max())      # a match at the loudness of a recording can go over full scale
     buf = io.BytesIO()
     with wave.open(buf, 'wb') as f:
         f.setnchannels(1)
         f.setsampwidth(2)
         f.setframerate(SR)
-        f.writeframes((x.numpy().flatten() * 32767).astype('<i2').tobytes())
+        f.writeframes((x * 32767).astype('<i2').tobytes())
     return buf.getvalue()
 
 
 def worker(target_file, method, measure, budget, seed):
-    target = load_target(target_file)
+    global recording
 
     def on_step(renders, loss, params):
         state['renders'] = renders
@@ -116,30 +115,30 @@ def worker(target_file, method, measure, budget, seed):
         if state['stop']:
             return 'stop'
 
-    search = SEARCHES[method]
     try:
-        best, history = search(target, LOSSES[measure], budget=budget, seed=seed, on_step=on_step)
+        entry = find_entry(target_file)
+        target = load_target(entry)
+        recording = None if entry['true'] else target
+        best, history = SEARCHES[method](target, LOSSES[measure], budget=budget, seed=seed, on_step=on_step)
         if not state['stop']:
-            state['saved'] = save_result(target_file, target, method, measure, budget, best, history)
+            state['saved'] = save_result(entry['id'], target, method, measure, budget, best, history)
     finally:
         state['running'] = False
 
 
-def save_result(target_file, target, method, measure, budget, best, history):
+def save_result(target_id, target, method, measure, budget, best, history):
     """Add a finished search to runs/results.json, the same way run.py does."""
     path = os.path.join('runs', 'results.json')
     with open(path) as f:
         results = json.load(f)
     entry = None
     for t in results['targets']:
-        if t['file'] == os.path.basename(target_file):
+        if t['id'] == target_id:
             entry = t
     if entry is None:
         return None
 
-    with torch.no_grad():
-        audio = render(best[None, :])
-        scores = {k: fn(audio, target).item() for k, fn in LOSSES.items()}
+    audio, scores, param_error, card = score_match(entry, target, best)
     name = '%s_%s_%d' % (method, measure, budget)
     fname = entry['id'] + '_' + name + '.wav'
     with open(os.path.join('runs', fname), 'wb') as f:
@@ -148,7 +147,7 @@ def save_result(target_file, target, method, measure, budget, best, history):
         'name': name, 'method': method, 'loss': measure, 'budget': budget, 'file': fname, 'rerun': True,
         'exact_target': True, 'seed': state.get('seed'),
         'params': best.tolist(), 'history': [list(h) for h in history], 'scores': scores,
-        'param_error': (best - torch.tensor(entry['true'])).abs().mean().item() if entry['true'] else None,
+        'param_error': param_error, 'card': card,
     }
     # a new run of the same search with the same budget replaces the old one
     entry['runs'] = [r for r in entry['runs'] if r['name'] != name] + [saved]
@@ -197,6 +196,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return
             with torch.no_grad():
                 audio = render(torch.tensor([state['params']]))
+                if recording is not None:
+                    audio = match_level(audio, recording)    # as loud as the recording, like the saved matches
             self.send(wav_bytes(audio), ctype='audio/wav')
 
         else:

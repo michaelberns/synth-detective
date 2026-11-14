@@ -1,5 +1,9 @@
-Recorded sounds used as targets. Each file is a one second excerpt (0.72 s of
-sound, then silence), resampled to 16 kHz mono by make_sounds.py.
+Sounds that do not suit our synth: a phrase with several notes, a bird, a
+whale, speech, a train whistle, and a synth lead made of two oscillators that
+are slightly out of tune with each other. They are kept as targets to show
+where the method stops working. Each file is a one second excerpt (the loudest
+0.72 s of the recording, then silence), at 16 kHz mono. Rumble below 50 Hz is
+removed first. All of that is done by make_sounds.py.
 
 trumpet.wav
   From "Jazz Trumpet Loops Pack in F 90 bpm" by Mihai Sorohan.
@@ -25,3 +29,9 @@ train.wav
   Steam train whistle by Daniel Simon, from the torchaudio tutorial files
   (download.pytorch.org/torchaudio/tutorial-assets). We have not checked the
   licence of this one yet. Check before the repo is made public.
+
+detuned_lead.wav
+  Note A3 of "Lead 1 (square)" from the FluidR3 GM sound set by Frank Wen,
+  as mp3 from github.com/gleitz/midi-js-soundfonts.   CC BY 3.0
+  The loudness of this note swings up and down (beating), which one
+  oscillator can not do.

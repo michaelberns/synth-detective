@@ -11,28 +11,40 @@ This repo is the working prototype, not the final repo.
 ## What is in here
 
     synth.py     the synth in PyTorch, 10 settings, all scaled to 0..1
-    losses.py    4 similarity measures: multi scale spectral, log mel, MFCC, waveform
+    losses.py    5 similarity measures: multi scale spectral, the same with a
+                 floor for recordings, log mel, MFCC, waveform
     search.py    genetic algorithm, gradient method (Adam with restarts),
                  the combined search, the gradient method with a pitch start,
                  and three versions of CMA-ES
+    evaluate.py  for a recorded note: how far off pitch, harmonics and loudness
+                 of a match are
     run.py       the experiment, writes runs/
     make_sounds.py   downloads and cuts the recorded sounds into sounds/
     compare_methods.py   the four searches on 12 targets with 2 seeds, writes runs/compare.csv
     compare_budget.py    five searches at 2000 and at 10000 renders, writes runs/compare_budget.csv
+    compare_floor.py     the plain loss against the loss with a floor on the recorded notes
     server.py    local server for the viewer, can also run one search live
-    runs/        output of the last run: wav files and results.json
+    sounds/suited      8 single notes of real instruments, the kind of sound this is made for
+    sounds/not_ideal   6 sounds our synth can not make, kept to show the limit
+    runs/        output of the last run: wav files, results.json and the csv
+                 files of the compare scripts
+    REPORT.md    one page on where the project stands
+    CHANGES.md   what changed last
     viewer/      browser page to look at and listen to targets and matches
                  viewer/theory.html explains every method: idea, formula, paper
 
 ## How to run
 
     pip install torch numpy cma
-    python run.py        # about 5 minutes on a laptop cpu, only needed to redo the runs
+    python run.py        # about three hours on a laptop cpu, only needed to redo the runs
     python server.py     # then open http://localhost:8000/viewer
 
 Without the server the viewer still shows the saved runs: open
 `viewer/index.html` and drop the `runs` folder on the page. The live search
 needs the server.
+
+The recorded sounds are in the repo. `python make_sounds.py` builds them again
+(needs `pip install soundfile scipy` and downloads 350 MB once).
 
 ## The synth
 
@@ -47,9 +59,15 @@ clamps. That keeps everything differentiable.
 
 ## The experiment
 
-`python run.py`. 8 random targets rendered with our own synth, so the true
-settings are known, plus 5 recorded sounds from `sounds/`. Every search gets
-10000 synth renders.
+`python run.py`. Every search gets 10000 synth renders. Three kinds of targets:
+
+- 8 random sounds rendered with our own synth, so the true settings are known.
+- 8 recorded single notes of real instruments from the NSynth data set
+  (`sounds/suited`). This is the kind of sound the project is made for.
+- 6 recorded sounds that our synth can not make (`sounds/not_ideal`). They
+  show where the method stops working.
+
+The searches:
 
 - Genetic algorithm: population 32, tournament selection, uniform crossover,
   gaussian mutation, the best one is always kept.
@@ -58,8 +76,10 @@ settings are known, plus 5 recorded sounds from `sounds/`. Every search gets
 - Gradient with pitch start, genetic then gradient, genetic then CMA-ES: see
   the experiments below and `viewer/theory.html`.
 
-All use the multi scale spectral loss. For the synth targets the genetic
-algorithm is also run with the other three measures.
+On our own targets all searches use the multi scale spectral loss, and the
+genetic algorithm is also run with the other three measures. On recordings
+they use the multi scale loss with a floor (short: floor loss), because the
+plain one fails there. See the fourth experiment.
 
 ## Results on our own synth targets (10000 renders)
 
@@ -71,7 +91,7 @@ third experiment), so read them as a first look.
 | genetic | multi scale | 1.83 | 0.045 | 8 of 8 |
 | gradient | multi scale | 5.58 | 0.206 | 5 of 8 |
 | genetic then gradient | multi scale | 1.37 | 0.051 | 8 of 8 |
-| gradient, pitch start | multi scale | 4.09 | 0.147 | 6 of 8 |
+| gradient, pitch start | multi scale | 4.82 | 0.171 | 7 of 8 |
 | genetic then CMA-ES | multi scale | 0.27 | 0.040 | 8 of 8 |
 | genetic | log mel | 3.71 | 0.088 | 6 of 8 |
 | genetic | MFCC | 6.26 | 0.130 | 4 of 8 |
@@ -80,40 +100,149 @@ third experiment), so read them as a first look.
 The loss column is always the multi scale loss of the final match, also for
 the searches that were guided by another measure.
 
-## Results on recorded sounds (10000 renders)
+## Results on recorded single notes (10000 renders)
 
-`python make_sounds.py` downloads five recordings and cuts 0.72 s out of each
-(credits in `sounds/CREDITS.txt`). There are no true settings, so only the loss
-says how close a match is. For comparison: the loss of 64 random settings, and
-of silence.
+Eight notes from the test set of NSynth, one per instrument family, the first
+0.72 s of each (credits in `sounds/suited/CREDITS.txt`).
 
-| sound | best match | search that found it | random settings (median) | silence |
+A recording has no true settings, and its loss never gets to 0. So
+`evaluate.py` measures three things on the audio of every match:
+
+- pitch off: the pitch of the match against the pitch of the note, in cents.
+  100 cents are one semitone. Under about 10 cents a note is in tune.
+- harmonics off: how far the levels of the harmonics are off on average, in dB.
+- loudness off: how far the loudness over time is off on average, in dB.
+
+The best of the five searches for each note (the one with the lowest loss):
+
+| note | loss of the five searches | best search | pitch off | harmonics off | loudness off |
+| --- | --- | --- | --- | --- | --- |
+| flute, C5 | 4.20 to 4.23 | genetic then CMA-ES | -1 c | 3.7 dB | 1.7 dB |
+| reed instrument, D4 | 4.02 to 4.08 | genetic | +2 c | 3.5 dB | 1.0 dB |
+| brass instrument, E4 | 6.39 to 6.63 | genetic then CMA-ES | 0 c | 7.6 dB | 0.6 dB |
+| bowed string, E3 | 4.34 to 4.54 | genetic then gradient | +3 c | 6.8 dB | 1.1 dB |
+| organ, C4 | 1.43 to 1.54 | genetic then gradient | -2 c | 6.7 dB | 0.6 dB |
+| piano, A#3 | 1.05 to 2.10 | gradient, pitch start | 0 c | 1.9 dB | 0.5 dB |
+| acoustic guitar, A3 | 1.55 to 1.68 | gradient | 0 c | 5.2 dB | 0.5 dB |
+| electric bass, G2 | 1.13 to 1.39 | gradient, pitch start | +3 c | 3.4 dB | 2.1 dB |
+
+How far off the harmonics are, in dB, for every search. The last column is
+genetic then CMA-ES guided by the plain multi scale loss. A match is good when
+it is in tune and its harmonics are less than 10 dB off.
+
+| note | genetic | gradient | genetic then gradient | gradient, pitch start | genetic then CMA-ES | genetic then CMA-ES, plain loss |
+| --- | --- | --- | --- | --- | --- | --- |
+| flute, C5 | 3.5 | 3.6 | 3.7 | 3.6 | 3.7 | wrong pitch (-2184 c) |
+| reed instrument, D4 | 3.5 | 3.8 | 3.7 | 3.7 | 3.7 | 4.5 |
+| brass instrument, E4 | 7.6 | 8.0 | 7.5 | 8.1 | 7.6 | 7.4 |
+| bowed string, E3 | 6.8 | 6.0 | 6.8 | 6.0 | 6.7 | wrong pitch (-11 c) |
+| organ, C4 | 7.5 | 6.7 | 6.7 | 6.7 | 7.4 | 20.2 |
+| piano, A#3 | 17.7 | 2.1 | 17.7 | 1.9 | 17.7 | 14.7 |
+| acoustic guitar, A3 | 6.5 | 5.2 | 6.6 | 7.0 | 6.6 | 6.8 |
+| electric bass, G2 | 5.0 | 3.8 | 5.2 | 3.4 | 4.7 | 15.6 |
+| good matches | 7 of 8 | 8 of 8 | 7 of 8 | 8 of 8 | 7 of 8 | 3 of 8 |
+
+- With the floor loss every search finds the pitch of every note. The largest
+  distance in these 40 runs is 5 cents.
+- On 7 of 8 notes the five searches end within 0.26 of each other in loss. So
+  there the synth is the limit and not the search. In the best match of each
+  note the loudness over time is 0.5 to 2.1 dB off and the harmonics are 1.9
+  to 7.6 dB off.
+- The piano is the exception. The three searches that start with the genetic
+  algorithm end at an FM sound with the pitch setting at 80 Hz. One FM
+  sideband sits on the note, so our pitch estimate calls it in tune, but the
+  harmonics are 17.7 dB off. The two gradient searches find a plain tone at
+  the note. The three genetic ones share their first 2000 renders (same
+  seed), so this is one miss and not three.
+- The gradient method was the weakest search on our own targets. Here it is at
+  least as good as the others (median loss 2.81 against 3.05 to 3.09 for the
+  three genetic ones). Two things differ from our own targets, the loss and
+  the kind of sound. We do not know yet which one causes this.
+- With the plain loss only 3 of 8 matches are good. The flute match is almost
+  two octaves too low. Organ, piano and bass are in tune by the pitch estimate
+  but are FM sounds with harmonics 15 to 20 dB off.
+- Very different settings can give about the same match. On the bowed string
+  the genetic searches put the pitch setting on three times the note and add
+  the rest with FM, the gradient searches put it on the note with no FM. The
+  loss is 4.34 to 4.54 against 4.41. Where a setting matters the searches
+  agree: on the flute all five have the same pitch, wave, cutoff, resonance
+  and attack within a few percent.
+
+## Results on sounds that do not suit our synth (10000 renders)
+
+Six sounds our synth can not make (credits in `sounds/not_ideal/CREDITS.txt`).
+They are in the viewer on purpose, to show the limits.
+
+| sound | why it fails | what the matches do | what could help |
+| --- | --- | --- | --- |
+| trumpet phrase | four notes in a row, our synth holds one pitch | the first note, then almost silence | cut the sound into notes first and match each one |
+| robin whistle | whistles at 3 to 7 kHz that glide, our pitch ends at 640 Hz | a click of 25 ms | a higher pitch range and a pitch that can glide |
+| humpback whale call | the tone glides from 369 to 338 Hz, our pitch can not move | one held tone at 364 Hz | a pitch glide, two more settings |
+| spoken voice | speech changes pitch and tone colour all the time | a dark rumble | settings that change over time, which is another kind of model |
+| steam train whistle | several pitches at once, one oscillator makes one | the strongest pitch plus strong FM | more oscillators |
+| detuned synth lead | two detuned oscillators make the loudness dip, one can not | right pitch and tone, no dip | a second oscillator with a detune setting |
+
+The loss, with two points to read it against: silence, and the median of 64
+random settings.
+
+| sound | loss of the five searches | best search | random settings (median) | silence |
 | --- | --- | --- | --- | --- |
-| trumpet phrase | 10.80 | genetic then CMA-ES | 20.98 | 38.70 |
-| robin whistle | 11.18 | genetic then CMA-ES | 24.67 | 34.34 |
-| humpback whale call | 9.18 | genetic | 21.58 | 44.02 |
-| spoken voice | 8.56 | gradient | 18.07 | 36.97 |
-| steam train whistle | 7.58 | genetic then CMA-ES | 21.68 | 46.46 |
+| trumpet phrase | 5.12 to 5.17 | genetic then gradient | 8.38 | 6.93 |
+| robin whistle | 4.86 to 4.89 | genetic then CMA-ES | 8.57 | 4.54 |
+| humpback whale call | 5.59 to 5.67 | genetic then gradient | 10.82 | 9.38 |
+| spoken voice | 3.96 to 4.11 | genetic | 5.77 | 5.46 |
+| steam train whistle | 5.13 to 6.10 | genetic | 10.04 | 9.41 |
+| detuned synth lead, A3 | 5.64 to 7.15 | gradient, pitch start | 14.68 | 14.18 |
 
-- The matches are far from the recordings. A loss of 8 to 11 is worse than
-  anything the searches end at on our own targets, and it is audible at once.
-- All five searches end at nearly the same loss on each sound (for the trumpet
-  10.80 to 11.04). So here the synth is the limit and not the search.
-- The trumpet excerpt has several notes in it. Our synth plays one fixed pitch,
-  so it can not follow that. The match it settles on is mostly quiet.
-- The loss problem with quiet parts (see "Not done yet") also applies here.
+- The loss alone does not tell a good match from a bad one. The brass note
+  ends at 6.39 and is a good match, the robin ends at 4.86 and is a click.
+  Read against silence it says more: the notes end at 21 to 50 % of the loss
+  that silence gets, these six sounds at 40 to 107 %.
+- On the robin, silence would get a lower loss (4.54) than the best match
+  (4.86). The loudness step does not let a search choose silence.
+
+## Limits and what could help
+
+What the recordings show about our synth and our searches, from small change
+to big change. None of this is built or tested yet.
+
+| limit | seen on | what could help |
+| --- | --- | --- |
+| the pitch can not move | whale call, robin | a pitch glide (two more settings) |
+| one oscillator | detuned lead, train whistle | a second oscillator with a detune setting, more voices for several pitches |
+| the filter does not move | bass, bowed string | an envelope on the cutoff (about three more settings) |
+| the filter has one fixed shape | organ, brass, reed, guitar | a steeper filter, a second resonance |
+| the decay is a straight line of at most 500 ms | guitar, bass | a longer decay that falls in a curve |
+| no noise and no wobble | flute | a noise source, a slow wobble on the loudness |
+| one note per sound | trumpet phrase, robin | cut the sound into notes first (onset detection), then match each note |
+| the settings are fixed for the whole sound | spoken voice | settings that change over time, as in DDSP. That is another kind of model |
+| a search can get stuck | piano | more seeds, a pitch start for the genetic search too |
+
+- Every added setting makes the search harder. What each one costs in renders
+  is open.
+- A check before the search could tell the user that a sound does not suit
+  the synth: is there one pitch, is it steady, is the sound harmonic? We made
+  these measurements by hand to pick the eight notes.
 
 ## What we see so far (open questions)
 
-- The gradient method often stops at the wrong pitch, also with 10000 renders.
+- On our own targets the gradient method often stops at the wrong pitch, also
+  with 10000 renders. On the recorded notes it does not. Why?
 - Some settings can not be recovered in principle. When FM depth is close to 0
   the FM ratio does not change the sound. When sustain is close to 1 the decay
   does not matter. Setting error punishes these cases even when the match
   sounds right.
+- FM gives the search more than one way to a note: the pitch setting on the
+  note, or on a multiple of it with FM filling in the rest. Both can match
+  about equally well. For someone who wants to read the settings that is a
+  problem.
+- How should a match to a recording be judged? The loss does not say it. For
+  single notes we now measure pitch, harmonics and loudness, and even there a
+  match can be in tune by the estimate and still wrong (the piano). For sounds
+  that are not one note we have no number at all.
 - The waveform distance is a bad guide, as expected. With 10000 renders log
   mel is clearly behind multi scale (3.71 against 1.83).
-- For recorded sounds our synth is too simple. Which parts would it need
-  (pitch that moves, noise, more than one voice)?
+- Which of the limits above is worth building first?
 
 ## Second experiment: combined search and pitch start
 
@@ -128,15 +257,17 @@ autocorrelation estimate of the target.
 | --- | --- | --- | --- | --- |
 | genetic | 4.63 | 4.67 | 0.140 | 17 of 24 |
 | gradient | 7.22 | 6.46 | 0.207 | 12 of 24 |
-| gradient, pitch start | 6.25 | 5.41 | 0.189 | 13 of 24 |
+| gradient, pitch start | 6.65 | 6.25 | 0.213 | 14 of 24 |
 | genetic then gradient | 3.64 | 3.64 | 0.135 | 19 of 24 |
 
 - The combined search has a lower loss than the genetic algorithm alone in 21
   of 24 runs, and lower than the gradient method alone in 23 of 24.
 - It does not repair a wrong pitch from the genetic stage (2 of 7 such runs).
-- The pitch start works when the estimate is right (8 of 8 runs end at the
-  right pitch). But the estimate is right for only 4 of 12 targets. FM with a
-  ratio that is not a whole number makes the sound inharmonic.
+- The pitch start helps when the estimate is right: 10 of 12 such runs end at
+  the right pitch, against 4 of 12 when it is wrong. But the estimate is right
+  for only 6 of 12 targets. FM with a ratio that is not a whole number makes
+  the sound inharmonic. Over all runs it is not better than random starts by
+  a clear margin (mean loss 6.65 against 7.22).
 - No run of any method gets below a loss of 1. An exact match would be 0.
 
 Two checks on why no method gets to 0 (not in the repo as scripts, numbers from
@@ -200,31 +331,96 @@ package.
 The viewer has the 10000 render result of genetic then CMA-ES for the first 8
 targets. `viewer/theory.html` has a page on what recent papers do differently.
 
+## Fourth experiment: a loss for recorded notes
+
+On recorded notes the plain multi scale loss often leads to a wrong note. Two
+things in a recording cause that:
+
+- The log part of the plain loss compares everything down to below -120 dB.
+  Our synth is silent between its harmonics and after the note, a recording
+  never is. Those quiet places are most of the spectrogram, so matching the
+  noise pays more than matching the note.
+- Our synth has no volume setting, its output is always scaled to the same
+  peak. A recording with the same peak can be louder or quieter on average.
+  The search can only change that by bending the envelope.
+
+The floor loss (`multiscale_floor` in `losses.py`) treats everything below
+-60 dB as silence, and brings the match to the loudness (RMS) of the
+recording before it compares.
+
+`python compare_floor.py` (about 15 minutes): genetic then CMA-ES with 2000
+renders on the 8 notes, one seed, once for every version of the loss.
+
+| loss | in tune | good | harmonics off, median | loudness off, median |
+| --- | --- | --- | --- | --- |
+| plain | 2 of 8 | 2 of 8 | 12.2 dB | 2.5 dB |
+| floor -40 dB | 7 of 8 | 6 of 8 | 7.5 dB | 1.3 dB |
+| floor -50 dB | 8 of 8 | 6 of 8 | 6.5 dB | 1.3 dB |
+| floor -60 dB (the one we use) | 8 of 8 | 7 of 8 | 6.5 dB | 1.4 dB |
+| floor -70 dB | 8 of 8 | 7 of 8 | 6.8 dB | 1.5 dB |
+| floor -80 dB | 8 of 8 | 7 of 8 | 6.5 dB | 1.3 dB |
+| floor -100 dB | 7 of 8 | 6 of 8 | 7.2 dB | 1.0 dB |
+| floor -60 dB, loudness not matched | 7 of 8 | 7 of 8 | 5.9 dB | 1.6 dB |
+
+- The plain loss gets 2 of 8 notes right with 2000 renders (3 of 8 with
+  10000, see above).
+- Any floor between -60 and -80 dB gets 7 of 8. Inside that range we see no
+  clear difference, so -60 dB is a choice and not a tuned value. The note
+  they miss is the piano, the same miss as in the main results.
+- Without the loudness step the flute ends an octave too low. On the other
+  notes it makes no clear difference.
+- One seed and 2000 renders. This is a first look and not a proof.
+
+Our pitch estimate was also wrong for recordings. It only looked at whole
+samples and stopped at the first point above 90 % of the highest
+autocorrelation value. On the 8 notes it was 15 to 95 cents sharp, and an
+octave low on the brass. It now works at 8 points per sample, walks to the
+top of the peak and fits a parabola. On the 8 notes it is now within 7 cents
+of the note names. On 300 clean notes of our own synth the largest error is
+3.5 cents and the median is 0.06. The gradient method with pitch start was
+run again with it for all tables in this file.
+
 ## Not done yet
 
-- Recorded sounds are in, but only five and with a synth that can not reach them. No NSynth yet.
-- No search reaches an exact match reliably. With 10000 renders it works on some targets.
+- Only 8 notes and one seed per search on the recordings. That the gradient
+  method keeps up there needs more notes and more seeds before we can claim it.
+- No search reaches an exact match reliably on our own targets. With 10000
+  renders it works on some targets.
 - The newer losses from the papers (spectral optimal transport, scattering) are not tried.
-- The pitch estimate fails on inharmonic FM sounds.
-- Two seeds per search, so only a first look at the spread over repeated runs.
+- The floor at -60 dB is a choice in the middle of a range that works, it is not tuned.
+- The pitch estimate fails on inharmonic FM sounds, and it can call an
+  inharmonic match in tune when one partial sits on the note.
+- Two seeds per search in the second experiment, one in the others, so only a
+  first look at the spread over repeated runs.
 - The filter is static and the FM can alias at high pitch with high depth.
-- The multi scale loss reacts strongly to tiny noise in quiet parts. A target
-  that went through a 16 bit wav file scores 0.2 to 5.7 against its own true
-  settings, where the exact target scores 0. For our own targets the server
-  now renders the target again from its settings. For recorded sounds this
-  has to be solved first, for example with a larger constant inside the log.
+- The plain multi scale loss reacts strongly to tiny noise in quiet parts. A
+  target that went through a 16 bit wav file scores 0.2 to 5.7 against its own
+  true settings, where the exact target scores 0. For our own targets the
+  server renders the target again from its settings. The recordings use the
+  floor loss, which does not have this problem. Our own targets still use the
+  plain loss.
 
 ## Viewer
 
-The list on the left has the 8 synth targets and the 5 recorded sounds. Click a target to open it, the matches
-that the searches found are listed under it. Click a match and it is shown
-under its target. A row can also be dragged onto plot A or B.
+The list on the left has three groups: the 8 targets from our own synth, the
+8 recorded notes, and the 6 sounds that do not suit our synth. Click a target
+to open it, the matches that the searches found are listed under it. Click a
+match and it is shown under its target. A row can also be dragged onto plot A
+or B.
 
 - A (blue) is the target, B (orange) is the match.
 - `o` or the overlay button puts both spectrograms in one picture. Blue is
   energy only the target has, orange is energy only the match has, white is
   where they agree.
-- The table on the right has the true settings and the found settings.
+- The table on the right has the settings each search found. For our own
+  targets it also has the true settings and the setting error. For a recorded
+  note it has pitch off, harmonics off and loudness off. Red marks a setting
+  more than 0.15 off, a pitch more than 50 cents off, or harmonics more than
+  10 dB off.
+- The number next to a match in the list is the setting error for our own
+  targets and the floor loss for recordings.
+- Matches for recordings are saved at the loudness of the recording, so both
+  can be compared by ear.
 - The small plot at the bottom right is the spectrum at the cursor, target and
   match as two lines.
 - The buttons at the top right start a new search on the open target. "renders
@@ -242,4 +438,4 @@ The spectrogram uses one FFT per pixel column (Hann window, zero padded to
 4096), so it stays sharp when zooming in. Zooming in further than about one
 window length (64 ms at window 1024) shows nothing new, the picture turns into
 flat stripes. `mean |A - B|` is computed on the plot pixels and is only for
-looking, it is not one of our four measures.
+looking, it is not one of our measures.

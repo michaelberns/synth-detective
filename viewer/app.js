@@ -111,6 +111,7 @@ function attachRun() {
   samples.forEach(function (s) { if (!s.live) { s.tid = -1; s.run = null; s.order = 99999; } });
   if (!run) return;
   run.targets.forEach(function (t, ti) {
+    t.runs.forEach(function (r) { r.main = mainLoss(t); });
     samples.forEach(function (s) {
       if (s.name === t.file) { s.tid = ti; s.order = ti * 100; }
       t.runs.forEach(function (r, ri) {
@@ -205,11 +206,42 @@ function budgetOf(r) {
   return r.budget || run.budget;
 }
 
+// every target has one main loss, the one its five standard searches used:
+// plain multi scale for our own synth targets, the one with a floor for recordings
+function mainLoss(t) {
+  return t.main_loss || 'multiscale';
+}
+
+var LOSS_KEYS = ['multiscale', 'multiscale_floor', 'logmel', 'mfcc', 'waveform'];
+
+// name of a similarity measure, to be followed by the word "loss".
+// next to the loss with a floor, the usual multi scale loss is called plain.
+function lossName(k, main) {
+  if (k === 'multiscale') return main === 'multiscale_floor' ? 'plain' : 'multi scale';
+  if (k === 'multiscale_floor') return 'floor';
+  return { logmel: 'log mel', mfcc: 'MFCC', waveform: 'waveform' }[k] || k;
+}
+
+// the same as a label that stands on its own
+function lossRow(k, main) {
+  var n = lossName(k, main);
+  return n === 'floor' || n === 'plain' ? n + ' loss' : n;
+}
+
 function runLabel(r) {
   var m = METHOD_NAMES[r.method];
-  var l = { multiscale: '', logmel: ', log mel', mfcc: ', MFCC', waveform: ', waveform' }[r.loss];
+  // the measure is only named when it is not the main one of this target
+  var main = r.main || 'multiscale';
+  var l = r.loss === main ? '' : ', ' + lossRow(r.loss, main);
   var b = budgetOf(r) !== run.budget ? ', ' + Math.round(budgetOf(r) / 1000) + 'k renders' : '';
   return (r.live ? 'live ' : r.rerun ? 'new ' : '') + m + l + b;
+}
+
+// short name of a search, for table heads and plot labels
+function shortLabel(r) {
+  var m = METHOD_SHORT[r.method] || r.method;
+  var main = r.main || 'multiscale';
+  return r.loss === main ? m : m + ', ' + lossName(r.loss, main);
 }
 
 // name of a target: the label from run.py, or its id for older result files
@@ -230,10 +262,17 @@ function sampleLabel(s) {
   return s.run ? 'match for ' + name + ': ' + runLabel(s.run) : 'target: ' + name;
 }
 
-function addCaption(list, text, cls) {
+function addCaption(list, text, cls, right) {
   var g = document.createElement('div');
   g.className = 'group ' + (cls || '');
   g.textContent = text;
+  if (right) {
+    // names what the numbers at the right of the rows below are
+    var u = document.createElement('span');
+    u.className = 'unit';
+    u.textContent = right;
+    g.appendChild(u);
+  }
   list.appendChild(g);
 }
 
@@ -273,20 +312,28 @@ function renderList() {
       var k = -1;
       samples.forEach(function (s, j) { if (s.tid === ti && !s.run) k = j; });
       if (k < 0) return;
-      // two groups: sounds from our own synth, and recorded sounds
-      var kind = t.true ? 'synth' : 'recorded';
+      // three groups: sounds from our own synth, recorded single notes, and
+      // recorded sounds that our synth is not made for
+      var kind = t.true ? 'synth' : (t.group || 'not_ideal');
       if (kind !== lastKind) {
-        addCaption(list, t.true ? 'targets from our own synth (true settings known)' : 'recorded sounds (no true settings)');
+        addCaption(list, {
+          synth: 'targets from our own synth (true settings known)',
+          suited: 'recorded single notes (the kind of sound this is made for)',
+          not_ideal: 'recorded sounds that do not suit our synth (to show the limit)'
+        }[kind]);
         lastKind = kind;
       }
-      addRow(list, k, targetName(t), t.true ? fmtParam(0, t.true[0]) : '', 'trow');
+      addRow(list, k, targetName(t), t.true ? fmtParam(0, t.true[0]) : (t.note_hz ? t.note_hz.toFixed(0) + ' Hz' : ''), 'trow');
       if (ti !== open) return;
-      addCaption(list, 'matches found by', 'sub');
+      // right column: setting error where the true settings are known, else the loss
+      addCaption(list, 'matches found by', 'sub', t.true ? 'setting error' : 'loss');
       samples.forEach(function (s, j) {
         if (s.tid !== ti || !s.run) return;
-        // right column: setting error where the true settings are known, else the loss
-        var right = errText(s.run, 2) ? 'err ' + errText(s.run, 2) : '';
-        if (!t.true && s.run.scores) right = 'loss ' + s.run.scores[s.run.loss].toPrecision(3);
+        var right = errText(s.run, 2);
+        if (!t.true) {
+          var v = s.run.scores ? s.run.scores[mainLoss(t)] : undefined;
+          right = v === undefined ? '' : v.toPrecision(3);
+        }
         addRow(list, j, runLabel(s.run), right, 'sub');
       });
     });
@@ -391,47 +438,93 @@ function renderInfo() {
   var cols = t.runs.filter(function (r) { return r.name === 'ga' || r.name === 'grad'; });
   if (b && cols.indexOf(b) < 0) cols.push(b);
 
-  var h = '<table><tr><th></th><th>true</th>';
+  // second column: the true settings. a recorded note only has its pitch, other recordings have nothing.
+  var ref = t.true ? 'true' : (t.note_hz ? 'note' : '');
+  var h = '';
+  if (t.limit) {
+    // what our synth can not do with this recording, and what could be done about it (from run.py)
+    h += '<div class="limit"><b>' + (t.group === 'suited' ? 'still off' : 'why it fails') + '</b> ' + t.limit +
+         '<br><b>could help</b> ' + t.potential + '</div>';
+  }
+  h += '<table><tr><th></th>' + (ref ? '<th>' + ref + '</th>' : '');
   cols.forEach(function (r) {
-    h += '<th' + (r === b ? ' class="sel"' : '') + '>' + (r.live ? 'live' : (r.rerun ? 'new ' : '') + (r.loss === 'multiscale' ? METHOD_SHORT[r.method] : runLabel(r).replace('new ', '').replace('genetic', 'gen.'))) + '</th>';
+    h += '<th' + (r === b ? ' class="sel"' : '') + '>' + (r.live ? 'live' : (r.rerun ? 'new ' : '') + shortLabel(r)) + '</th>';
   });
   h += '</tr>';
   run.params.forEach(function (p, i) {
-    h += '<tr><td>' + p.name.replace('_', ' ') + '</td><td>' + (t.true ? fmtParam(i, t.true[i]) : '') + '</td>';
+    h += '<tr><td>' + p.name.replace('_', ' ') + '</td>';
+    if (t.true) h += '<td>' + fmtParam(i, t.true[i]) + '</td>';
+    else if (ref) h += '<td>' + (i === 0 ? t.note_hz.toFixed(0) + ' Hz' : '') + '</td>';
     cols.forEach(function (r) {
       var off = t.true && Math.abs(r.params[i] - t.true[i]) > 0.15;
       h += '<td' + (off ? ' class="off"' : '') + '>' + fmtParam(i, r.params[i]) + '</td>';
     });
     h += '</tr>';
   });
-  h += '<tr class="gap"><td>setting error</td><td></td>';
-  cols.forEach(function (r) { h += '<td>' + errText(r, 3) + '</td>'; });
-  h += '</tr>';
-  Object.keys(cols[0].scores).forEach(function (k) {
-    h += '<tr><td>' + k + '</td><td></td>';
-    cols.forEach(function (r) { h += '<td>' + (r.scores ? r.scores[k].toPrecision(3) : '') + '</td>'; });
+  var blank = ref ? '<td></td>' : '';
+  if (t.true) {
+    h += '<tr class="gap"><td>setting error</td>' + blank;
+    cols.forEach(function (r) { h += '<td>' + errText(r, 3) + '</td>'; });
+    h += '</tr>';
+  }
+  if (t.note_hz) {
+    // how close the match is to the note, measured on the audio (evaluate.py)
+    var card = function (name, cls, text) {
+      h += '<tr' + cls + '><td>' + name + '</td>' + blank;
+      cols.forEach(function (r) { h += r.card ? text(r.card) : '<td></td>'; });
+      h += '</tr>';
+    };
+    card('pitch off', ' class="gap"', function (c) {
+      var v = Math.round(c.pitch_cents);
+      return '<td' + (Math.abs(v) > 50 ? ' class="off"' : '') + '>' + (v > 0 ? '+' : '') + v + ' c</td>';
+    });
+    card('harmonics off', '', function (c) {
+      return '<td' + (c.harmonics_db > 10 ? ' class="off"' : '') + '>' + c.harmonics_db.toFixed(1) + ' dB</td>';
+    });
+    card('loudness off', '', function (c) { return '<td>' + c.loudness_db.toFixed(1) + ' dB</td>'; });
+  }
+  // the similarity measures, the main one of this target first
+  var main = mainLoss(t);
+  var first = true;
+  [main].concat(LOSS_KEYS.filter(function (k) { return k !== main; })).forEach(function (k) {
+    if (!cols.some(function (r) { return r.scores && r.scores[k] !== undefined; })) return;
+    h += '<tr' + (first && !t.true ? ' class="gap"' : '') + '><td>' + lossRow(k, main) + '</td>' + blank;
+    first = false;
+    cols.forEach(function (r) { h += '<td>' + (r.scores && r.scores[k] !== undefined ? r.scores[k].toPrecision(3) : '') + '</td>'; });
     h += '</tr>';
   });
   h += '</table>';
   if (t.true) {
     h += '<p>True settings next to what each search found. Red = more than 0.15 off on the 0 to 1 scale. ' +
          'Lower rows: distance between match and target.</p>';
+  } else if (t.note_hz) {
+    h += '<p>A recording has no true settings. Pitch off is measured on the audio, in cents (under 10 is in tune). ' +
+         'Harmonics off and loudness off are average gaps in dB, about 3 is small. ' +
+         'Red: another note, or harmonics more than 10 dB off. ' +
+         'Floor loss is the loss the searches use on recordings (<a href="theory.html#floor">why</a>).</p>';
   } else {
-    h += '<p>A recorded sound has no true settings. The table shows what each search chose. ' +
-         'Lower rows: distance between match and target. Our synth can not make this sound exactly, so 0 is out of reach.</p>';
+    h += '<p>A recording has no true settings. Lower rows: distance between match and target. ' +
+         'Floor loss is the loss the searches use on recordings (<a href="theory.html#floor">why</a>).</p>';
+  }
+
+  if (t.reference) {
+    // two points to read the loss against
+    h += '<p>For scale: silence gets a ' + lossRow(main, main) + (lossRow(main, main).indexOf('loss') < 0 ? ' loss' : '') + ' of ' +
+         t.reference.silence.toPrecision(3) + ' on this target, random settings ' + t.reference.random.toPrecision(3) +
+         ' (median of 64).</p>';
   }
 
   // loss curves. a live run on another measure has its own scale, so it is drawn alone.
-  var curves = t.runs.filter(function (r) { return r.loss === 'multiscale' && budgetOf(r) === run.budget && !r.rerun; });
-  if (b && b.loss === 'multiscale' && curves.indexOf(b) < 0) curves.push(b);
-  var what = 'multi scale';
-  if (b && b.loss !== 'multiscale') { curves = [b]; what = b.loss; }
+  var curves = t.runs.filter(function (r) { return r.loss === main && budgetOf(r) === run.budget && !r.rerun; });
+  if (b && b.loss === main && curves.indexOf(b) < 0) curves.push(b);
+  var what = lossName(main, main);
+  if (b && b.loss !== main) { curves = [b]; what = lossName(b.loss, main); }
   h += '<canvas id="curve"></canvas>';
   h += '<p>Best ' + what + ' loss so far against synth renders. <a href="#" id="popOpen2">pop out</a></p>';
   // the big version of this plot shows every search on this measure, also the long one
-  bigRuns = t.runs.filter(function (r) { return r.loss === 'multiscale'; });
-  if (b && b.loss === 'multiscale' && bigRuns.indexOf(b) < 0) bigRuns.push(b);
-  if (b && b.loss !== 'multiscale') bigRuns = [b];
+  bigRuns = t.runs.filter(function (r) { return r.loss === main; });
+  if (b && b.loss === main && bigRuns.indexOf(b) < 0) bigRuns.push(b);
+  if (b && b.loss !== main) bigRuns = [b];
   bigWhat = what;
   bigTarget = targetName(t);
   h += '<canvas id="slice"></canvas>';
@@ -689,7 +782,7 @@ function drawBigCurve(rebuildList) {
       if (v === null) return;
       g.fillStyle = curveColor(r);
       g.beginPath(); g.arc(curveMouse, yOf(v), 3.5, 0, 2 * Math.PI); g.fill();
-      read += '   ' + (r.live ? 'live' : (r.rerun ? 'new ' : '') + (METHOD_SHORT[r.method] || r.name)) + ' ' + v.toPrecision(3);
+      read += '   ' + (r.live ? 'live' : (r.rerun ? 'new ' : '') + shortLabel(r)) + ' ' + v.toPrecision(3);
     });
   }
   $('curveRead').textContent = read;
@@ -906,7 +999,9 @@ fetch('/api/status').then(function (r) { return r.ok ? r.json() : null; }).then(
 // one button for every search that run.py also did (method + measure).
 // the number of renders comes from the select next to them.
 function liveChoices() {
-  return run.targets[0].runs.filter(function (r) { return !r.rerun; });
+  var a = samples[selA];
+  var t = run.targets[a && a.tid >= 0 ? a.tid : 0];
+  return t.runs.filter(function (r) { return !r.rerun; });
 }
 
 function renderLiveButtons() {
@@ -914,7 +1009,7 @@ function renderLiveButtons() {
   box.innerHTML = '';
   liveChoices().forEach(function (r) {
     var btn = document.createElement('button');
-    btn.textContent = runLabel({ method: r.method, loss: r.loss });
+    btn.textContent = runLabel({ method: r.method, loss: r.loss, main: r.main });
     btn.disabled = !hasServer || !!liveTimer;
     var lr = liveSample ? liveSample.run : null;
     if (liveTimer && lr.method === r.method && lr.loss === r.loss) btn.className = 'on';
@@ -947,8 +1042,8 @@ async function startLive(method, measure) {
   liveSample = {
     id: nextId++, path: 'live', name: 'live', group: '', live: true, tid: a.tid, order: a.tid * 100 + 90,
     sr: run.sr, data: new Float32Array(run.sr), dur: 1, peak: -100, rms: -100,
-    run: { method: method, loss: measure, budget: budget, live: true, params: run.params.map(function () { return 0.5; }),
-           history: [], scores: null, param_error: NaN }
+    run: { method: method, loss: measure, main: mainLoss(t), budget: budget, live: true,
+           params: run.params.map(function () { return 0.5; }), history: [], scores: null, param_error: NaN }
   };
   samples.push(liveSample);
   samples.forEach(function (x, k) { if (x.tid === a.tid && !x.run) selA = k; });
@@ -982,6 +1077,7 @@ function keepLive(saved) {
     });
     return false;
   });
+  saved.main = mainLoss(t);
   t.runs.push(saved);
   s.live = false;
   s.run = saved;
