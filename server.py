@@ -24,9 +24,10 @@ import torch
 
 from synth import render, SR, N
 from losses import LOSSES
-from search import run_ga, run_grad, run_grad_pitch, run_hybrid
+from search import run_ga, run_grad, run_grad_pitch, run_hybrid, run_ga_cmaes
 
-SEARCHES = {'ga': run_ga, 'grad': run_grad, 'grad_pitch': run_grad_pitch, 'hybrid': run_hybrid}
+SEARCHES = {'ga': run_ga, 'grad': run_grad, 'grad_pitch': run_grad_pitch, 'hybrid': run_hybrid,
+            'ga_cmaes': run_ga_cmaes}
 
 PORT = 8000
 

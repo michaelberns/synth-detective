@@ -19,12 +19,14 @@ import torch
 
 from synth import render, PARAMS, N_PARAMS, SR
 from losses import LOSSES
-from search import run_ga, run_grad, run_grad_pitch, run_hybrid
+from search import run_ga, run_grad, run_grad_pitch, run_hybrid, run_ga_cmaes
 
-SEARCHES = {'ga': run_ga, 'grad': run_grad, 'grad_pitch': run_grad_pitch, 'hybrid': run_hybrid}
+SEARCHES = {'ga': run_ga, 'grad': run_grad, 'grad_pitch': run_grad_pitch, 'hybrid': run_hybrid,
+            'ga_cmaes': run_ga_cmaes}
 
 N_TARGETS = 8
 BUDGET = 2000          # synth renders per search
+BIG_BUDGET = 10000     # for the one search that is allowed to run longer
 OUT = 'runs'
 
 
@@ -49,14 +51,15 @@ def main():
         'targets': [],
     }
 
-    # (name in the viewer, method, similarity measure)
-    jobs = [('ga', 'ga', 'multiscale'),
-            ('grad', 'grad', 'multiscale'),
-            ('hybrid', 'hybrid', 'multiscale'),
-            ('grad_pitch', 'grad_pitch', 'multiscale'),
-            ('ga_logmel', 'ga', 'logmel'),
-            ('ga_mfcc', 'ga', 'mfcc'),
-            ('ga_waveform', 'ga', 'waveform')]
+    # (name in the viewer, method, similarity measure, renders)
+    jobs = [('ga', 'ga', 'multiscale', BUDGET),
+            ('grad', 'grad', 'multiscale', BUDGET),
+            ('hybrid', 'hybrid', 'multiscale', BUDGET),
+            ('grad_pitch', 'grad_pitch', 'multiscale', BUDGET),
+            ('ga_cmaes', 'ga_cmaes', 'multiscale', BIG_BUDGET),
+            ('ga_logmel', 'ga', 'logmel', BUDGET),
+            ('ga_mfcc', 'ga', 'mfcc', BUDGET),
+            ('ga_waveform', 'ga', 'waveform', BUDGET)]
 
     for i in range(N_TARGETS):
         tid = 't%02d' % i
@@ -66,10 +69,10 @@ def main():
         save_wav(tid + '_target.wav', target)
         entry = {'id': tid, 'file': tid + '_target.wav', 'true': p_true[0].tolist(), 'runs': []}
 
-        for (name, method, loss_name) in jobs:
+        for (name, method, loss_name, budget) in jobs:
             t0 = time.time()
             search = SEARCHES[method]
-            best, history = search(target, LOSSES[loss_name], budget=BUDGET, seed=i)
+            best, history = search(target, LOSSES[loss_name], budget=budget, seed=i)
             with torch.no_grad():
                 audio = render(best[None, :])
                 scores = {k: fn(audio, target).item() for k, fn in LOSSES.items()}
@@ -78,7 +81,7 @@ def main():
             fname = tid + '_' + name + '.wav'
             save_wav(fname, audio)
             entry['runs'].append({
-                'name': name, 'method': method, 'loss': loss_name, 'file': fname,
+                'name': name, 'method': method, 'loss': loss_name, 'budget': budget, 'file': fname,
                 'params': best.tolist(), 'history': history,
                 'scores': scores, 'param_error': param_error,
             })
@@ -92,7 +95,7 @@ def main():
 
     print()
     print('mean param error over %d targets' % N_TARGETS)
-    for (name, method, loss_name) in jobs:
+    for (name, method, loss_name, budget) in jobs:
         errs = [r['param_error'] for t in results['targets'] for r in t['runs'] if r['name'] == name]
         print('  %-12s %.3f' % (name, np.mean(errs)))
 

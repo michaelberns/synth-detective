@@ -195,14 +195,21 @@ function fmtDur(d) {
   return d.toFixed(d < 10 ? 2 : 1) + ' s';
 }
 
-var METHOD_NAMES = { ga: 'genetic', grad: 'gradient', hybrid: 'genetic then gradient', grad_pitch: 'gradient, pitch start' };
-var METHOD_SHORT = { ga: 'gen.', grad: 'grad.', hybrid: 'hybrid', grad_pitch: 'g.pitch' };
-var METHOD_DASH = { ga: [], grad: [4, 3], hybrid: [9, 3], grad_pitch: [1, 3] };
+var METHOD_NAMES = { ga: 'genetic', grad: 'gradient', hybrid: 'genetic then gradient', grad_pitch: 'gradient, pitch start',
+                     ga_cmaes: 'genetic then CMA-ES' };
+var METHOD_SHORT = { ga: 'gen.', grad: 'grad.', hybrid: 'hybrid', grad_pitch: 'g.pitch', ga_cmaes: 'gen+cma' };
+var METHOD_DASH = { ga: [], grad: [4, 3], hybrid: [9, 3], grad_pitch: [1, 3], ga_cmaes: [12, 3, 2, 3] };
+
+// most searches get run.budget renders, a run can say that it got more
+function budgetOf(r) {
+  return r.budget || run.budget;
+}
 
 function runLabel(r) {
   var m = METHOD_NAMES[r.method];
   var l = { multiscale: '', logmel: ', log mel', mfcc: ', MFCC', waveform: ', waveform' }[r.loss];
-  return (r.live ? 'live ' : '') + m + l;
+  var b = budgetOf(r) !== run.budget ? ', ' + Math.round(budgetOf(r) / 1000) + 'k renders' : '';
+  return (r.live ? 'live ' : '') + m + l + b;
 }
 
 // the name shown above a plot
@@ -361,8 +368,8 @@ function renderInfo() {
   var t = run.targets[a.tid];
   var b = selB >= 0 ? samples[selB].run : null;
 
-  // columns: the two methods on the main measure, plus whatever is selected as B
-  var cols = t.runs.filter(function (r) { return r.loss === 'multiscale'; });
+  // columns: genetic and gradient as the reference, plus whatever is selected as B
+  var cols = t.runs.filter(function (r) { return r.name === 'ga' || r.name === 'grad'; });
   if (b && cols.indexOf(b) < 0) cols.push(b);
 
   var h = '<table><tr><th></th><th>true</th>';
@@ -391,9 +398,10 @@ function renderInfo() {
        'Lower rows: distance between match and target.</p>';
 
   // loss curves. a live run on another measure has its own scale, so it is drawn alone.
-  var curves = cols.filter(function (r) { return r.loss === 'multiscale'; });
+  var curves = t.runs.filter(function (r) { return r.loss === 'multiscale' && budgetOf(r) === run.budget; });
+  if (b && b.loss === 'multiscale' && curves.indexOf(b) < 0) curves.push(b);
   var what = 'multi scale';
-  if (b && b.live && b.loss !== 'multiscale') { curves = [b]; what = b.loss; }
+  if (b && b.loss !== 'multiscale') { curves = [b]; what = b.loss; }
   h += '<canvas id="curve"></canvas>';
   h += '<p>Best ' + what + ' loss so far against synth renders.</p>';
   h += '<canvas id="slice"></canvas>';
@@ -431,8 +439,10 @@ function drawCurve(runs) {
   });
   if (lo > hi) return; // nothing to draw yet
   if (hi - lo < 0.05) hi = lo + 0.05;
+  var most = 0;
+  runs.forEach(function (r) { most = Math.max(most, budgetOf(r)); });
   var L = 34, R = 64, T = 6, B = 18;
-  var xOf = function (n) { return L + n / run.budget * (w - L - R); };
+  var xOf = function (n) { return L + n / most * (w - L - R); };
   var yOf = function (v) { return T + (hi - Math.log10(v)) / (hi - lo) * (h - T - B); };
 
   g.fillStyle = '#8c8c8c';
@@ -446,7 +456,7 @@ function drawCurve(runs) {
   g.textAlign = 'left';
   g.fillText('0', L, h - B + 5);
   g.textAlign = 'right';
-  g.fillText(run.budget + ' renders', w - R, h - B + 5);
+  g.fillText(most + ' renders', w - R, h - B + 5);
 
   var labels = [];
   runs.forEach(function (r) {
@@ -633,21 +643,21 @@ function renderLiveButtons() {
   box.innerHTML = '';
   run.targets[0].runs.forEach(function (r) {
     var btn = document.createElement('button');
-    btn.textContent = runLabel({ method: r.method, loss: r.loss });
+    btn.textContent = runLabel({ method: r.method, loss: r.loss, budget: r.budget });
     btn.disabled = !hasServer || !!liveTimer;
     var lr = liveSample ? liveSample.run : null;
     if (liveTimer && lr.method === r.method && lr.loss === r.loss) btn.className = 'on';
-    btn.onclick = function () { startLive(r.method, r.loss); };
+    btn.onclick = function () { startLive(r.method, r.loss, budgetOf(r)); };
     box.appendChild(btn);
   });
   if (!hasServer) $('liveStat').textContent = 'start "python server.py" and reload to use these';
 }
 
-async function startLive(method, measure) {
+async function startLive(method, measure, budget) {
   var a = samples[selA];
   if (!a || a.tid < 0) return;
   var t = run.targets[a.tid];
-  var res = await fetch('/api/start?target=' + t.file + '&method=' + method + '&measure=' + measure + '&budget=' + run.budget);
+  var res = await fetch('/api/start?target=' + t.file + '&method=' + method + '&measure=' + measure + '&budget=' + budget);
   if (!res.ok) { $('liveStat').textContent = 'a search is already running'; return; }
 
   // the live match is a normal sample in the list. it gets new audio after every step.
@@ -655,7 +665,7 @@ async function startLive(method, measure) {
   liveSample = {
     id: nextId++, path: 'live', name: 'live', group: '', live: true, tid: a.tid, order: a.tid * 100 + 50,
     sr: run.sr, data: new Float32Array(run.sr), dur: 1, peak: -100, rms: -100,
-    run: { method: method, loss: measure, live: true, params: t.true.map(function () { return 0.5; }),
+    run: { method: method, loss: measure, budget: budget, live: true, params: t.true.map(function () { return 0.5; }),
            history: [], scores: null, param_error: NaN }
   };
   samples.push(liveSample);

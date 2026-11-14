@@ -41,6 +41,9 @@
 <div class="wrap">
 
 <nav>
+  <div class="group">start here</div>
+  <a href="#overview">How the methods differ</a>
+  <a href="#papers">What recent papers do</a>
   <div class="group">the sound source</div>
   <a href="#synth">Synth</a>
   <div class="group">search methods</div>
@@ -48,6 +51,7 @@
   <a href="#grad">Gradient method</a>
   <a href="#hybrid">Genetic then gradient</a>
   <a href="#gradpitch">Gradient with pitch start</a>
+  <a href="#cmaes">CMA-ES</a>
   <div class="group">similarity measures</div>
   <a href="#multiscale">Multi scale spectral</a>
   <a href="#logmel">Log mel</a>
@@ -56,6 +60,79 @@
 </nav>
 
 <main>
+
+<!-- ------------------------------------------------------------ -->
+<article id="overview">
+<h1>How the methods differ</h1>
+<p class="lead">All of them try settings, listen, and try again. They differ in how they pick the next try.</p>
+
+<h2>The searches side by side</h2>
+<table>
+  <tr><th>search</th><th>picks the next try by</th><th>needs a gradient</th><th>step size</th></tr>
+  <tr><td>Genetic algorithm</td><td>mixing and nudging good candidates</td><td>no</td><td>fixed</td></tr>
+  <tr><td>Gradient method</td><td>following the slope of the loss</td><td>yes</td><td>fixed</td></tr>
+  <tr><td>Gradient, pitch start</td><td>the same, but pitch is measured first</td><td>yes</td><td>fixed</td></tr>
+  <tr><td>Genetic then gradient</td><td>genetic first, slope after</td><td>yes</td><td>fixed</td></tr>
+  <tr><td>CMA-ES</td><td>sampling around the mean of the good candidates</td><td>no</td><td>adapts by itself</td></tr>
+  <tr><td>Genetic then CMA-ES</td><td>genetic first, CMA-ES from its best candidate</td><td>no</td><td>adapts by itself</td></tr>
+</table>
+
+<h2>What we measured</h2>
+<p>12 targets from our own synth, multi scale loss. A loss of 0 is an exact match.</p>
+<table>
+  <tr><th>search</th><th>median loss, 2000 renders</th><th>median loss, 10000 renders</th><th>below 0.5 at 10000</th></tr>
+  <tr><td>Genetic algorithm</td><td class="n">5.14</td><td class="n">2.02</td><td class="n">0 of 12</td></tr>
+  <tr><td>Genetic then gradient</td><td class="n">3.93</td><td class="n">1.50</td><td class="n">0 of 12</td></tr>
+  <tr><td>CMA-ES</td><td class="n">4.70</td><td class="n">3.31</td><td class="n">4 of 12</td></tr>
+  <tr><td>CMA-ES, 4 starts</td><td class="n">5.41</td><td class="n">0.81</td><td class="n">5 of 12</td></tr>
+  <tr><td>Genetic then CMA-ES</td><td class="n">3.50</td><td class="n">0.60</td><td class="n">5 of 12</td></tr>
+</table>
+<p>One seed per target here. The gradient method alone and the pitch start were only run at 2000 renders
+(mean loss 7.22 and 6.25 over 24 runs).</p>
+
+<h2>What this tells us</h2>
+<ul>
+  <li>With 2000 renders no search comes close to an exact match. The combined searches are a bit ahead.</li>
+  <li>With 10000 renders the searches that adapt their step size pull away. Genetic then CMA-ES reaches a loss below 0.1 on 3 of 12 targets. The searches with a fixed step size never get below 0.5.</li>
+  <li>Our explanation, not proven yet: the shape of the loss close to the answer. Being 0.03 off already gives a loss of 3 to 10, so it rises like a V and not like a bowl. A fixed step keeps jumping over the lowest point. CMA-ES shrinks its steps as it gets closer.</li>
+  <li>CMA-ES alone is less safe than the genetic algorithm. It can lock on to a wrong pitch and stay there. Starting it from the genetic result fixes most of that (pitch right in 11 of 12).</li>
+  <li>A perfect sound is not the same as perfect settings. In several runs the loss is close to 0 but one setting is far from the true value, because that setting does not change this sound.</li>
+</ul>
+</article>
+
+<!-- ------------------------------------------------------------ -->
+<article id="papers">
+<h1>What recent papers do</h1>
+<p class="lead">Three directions: a better optimiser, a better loss, or a network that answers in one shot.</p>
+
+<h2>1. A better optimiser for each target</h2>
+<p>This is the family our project is in. Search again for every target sound.</p>
+<ul>
+  <li>P. Bogdan, "Instrumental", 2026. A differentiable 28 setting subtractive synth, searched with CMA-ES. CMA-ES beats gradient descent there too. It uses 100000 evaluations per sound and reports that most of the gain comes in the first 10000. It starts from a spectral analysis of the target and uses several starts. <a href="https://arxiv.org/abs/2603.15905">arXiv 2603.15905</a></li>
+  <li>M. Hagiwara, M. Cusimano, J. Liu, "Modeling Animal Vocalizations through Synthesizers", 2022. Compares many optimisers on a differentiable synth, evolutionary ones do better than Adam. <a href="https://arxiv.org/abs/2210.10857">arXiv 2210.10857</a></li>
+</ul>
+<p><b>Against ours:</b> same idea, a stronger optimiser and 50 times our budget. We tested this direction, see the CMA-ES page.</p>
+
+<h2>2. A better loss</h2>
+<p>If the loss pointed the right way for pitch, the gradient method would not get stuck.</p>
+<ul>
+  <li>B. Torres, G. Peeters, G. Richard, "Unsupervised Harmonic Parameter Estimation Using Differentiable DSP and Spectral Optimal Transport", ICASSP 2024. A loss that measures how far spectral energy has to move along the frequency axis, so it keeps a slope when two partials do not overlap. <a href="https://arxiv.org/abs/2312.14507">arXiv 2312.14507</a></li>
+  <li>N. Uzrad and others, "DiffMoog: a Differentiable Modular Synthesizer for Sound Matching", 2024. Reports that FM chains did not converge with spectral losses and suggests the Wasserstein distance for frequency. <a href="https://arxiv.org/abs/2401.12570">arXiv 2401.12570</a></li>
+  <li>C. Vahidi and others, "Mesostructures: Beyond Spectrogram Loss in Differentiable Time-Frequency Analysis", JAES 2023. Joint time frequency scattering as a loss that is less sensitive to small shifts in time. <a href="https://arxiv.org/abs/2301.10183">arXiv 2301.10183</a></li>
+  <li>A. Salimi, A. Hindle, O. Zaiane, "Evaluating Sound Similarity Metrics for Differentiable, Iterative Sound-Matching", 2025. 300 trials for each of 16 pairs of synth and loss. Which loss is best depends on the synth. <a href="https://arxiv.org/abs/2506.22628">arXiv 2506.22628</a></li>
+</ul>
+<p><b>Against ours:</b> we use four standard measures. None of these newer losses is in our code yet. This is the direction we have not tested.</p>
+
+<h2>3. A network that answers in one shot</h2>
+<p>Train a neural network on many pairs of settings and sound made with the synth. After training it predicts settings for a new sound without any search.</p>
+<ul>
+  <li>B. Hayes, C. Saitis, G. Fazekas, "Audio synthesizer inversion in symmetric parameter spaces with approximately equivariant flow matching", ISMIR 2025. Many settings give the same sound, so one right answer does not exist. They train a generative model that returns a spread of possible settings. <a href="https://arxiv.org/abs/2506.07199">arXiv 2506.07199</a></li>
+  <li>N. Masuda, D. Saito, "Synthesizer Sound Matching with Differentiable DSP", ISMIR 2021. A network trained with a spectral loss through a differentiable synth. <a href="https://archives.ismir.net/ismir2021/paper/000053.pdf">pdf</a></li>
+</ul>
+<p><b>Against ours:</b> a different trade. Training costs a lot once, then every new sound is answered at once.
+Our searches need no training and work on a new synth right away, but pay thousands of renders per sound.
+The Hayes paper also explains something we see: a perfect sound with settings that differ from the true ones.</p>
+</article>
 
 <!-- ------------------------------------------------------------ -->
 <article id="synth">
@@ -318,6 +395,65 @@ f<sub>0</sub> = SR / τ*</div>
 </article>
 
 <!-- ------------------------------------------------------------ -->
+<article id="cmaes">
+<h1>CMA-ES</h1>
+<p class="lead">An evolutionary search that learns in which directions and how far to step.</p>
+
+<h2>The idea</h2>
+<p>CMA-ES stands for covariance matrix adaptation evolution strategy. Like the genetic algorithm it
+only needs the loss of each candidate. It does not mix parents. It keeps a centre point and a cloud
+around it, samples candidates from the cloud, and moves the centre toward the better ones. The shape
+and size of the cloud are updated after every round. If steps keep going the same way the cloud grows.
+If they cancel out it shrinks. Close to the answer the cloud becomes tiny, which is what lets it
+settle on an exact match.</p>
+
+<h2>Step by step</h2>
+<ol>
+  <li>Start with a centre m, a step size σ and a round cloud (covariance C = identity).</li>
+  <li>Sample 32 candidates from the cloud. Render them and measure the loss.</li>
+  <li>Move the centre to the weighted mean of the best half.</li>
+  <li>Stretch the cloud along the directions that worked (update C).</li>
+  <li>Grow or shrink the step size σ, depending on how long the recent path of the centre is.</li>
+  <li>Repeat.</li>
+</ol>
+
+<h2>Formula</h2>
+<div class="f">x<sub>k</sub> = m + σ · N(0, C)                        k = 1 .. 32
+
+m ← Σ<sub>i=1..16</sub>  w<sub>i</sub> · x<sub>i:32</sub>                     best 16, better ones weigh more
+
+C ← (1 − c) · C + c · (spread of the steps that worked)
+
+σ ← σ · exp( (‖path‖ / expected length − 1) · c<sub>σ</sub> / d<sub>σ</sub> )</div>
+<p>x<sub>i:32</sub> is the i-th best candidate of the round. We use the <code>cma</code> package for the updates and do not write them ourselves.</p>
+
+<h2>The three versions in our code</h2>
+<table>
+  <tr><th>function in search.py</th><th>what it does</th></tr>
+  <tr><td><code>run_cmaes</code></td><td>one run from the middle of the range, σ = 0.25</td></tr>
+  <tr><td><code>run_cmaes_restarts</code></td><td>4 short runs from random places with half the budget, the best one continues</td></tr>
+  <tr><td><code>run_ga_cmaes</code></td><td>genetic algorithm for a fifth of the budget, then CMA-ES from its best candidate with σ = 0.1</td></tr>
+</table>
+<p>Compared in <code>compare_budget.py</code>.</p>
+
+<h2>Where it comes from</h2>
+<ul>
+  <li>N. Hansen, A. Ostermeier, "Completely Derandomized Self-Adaptation in Evolution Strategies", Evolutionary Computation 9(2), 2001.</li>
+  <li>A readable summary: N. Hansen, "The CMA Evolution Strategy: A Tutorial", 2016. <a href="https://arxiv.org/abs/1604.00772">arXiv 1604.00772</a></li>
+  <li>Used for synth sound matching: P. Bogdan, "Instrumental", 2026. <a href="https://arxiv.org/abs/2603.15905">arXiv 2603.15905</a></li>
+</ul>
+
+<h2>What we measured</h2>
+<ul>
+  <li>With 2000 renders it is no better than the genetic algorithm. It needs time before the cloud has the right shape.</li>
+  <li>With 10000 renders, genetic then CMA-ES has a median loss of 0.60 on 12 targets, against 2.02 for the genetic algorithm and 1.50 for genetic then gradient.</li>
+  <li>On t00 it recovers all 10 settings to within 0.001 and the loss is 0.04.</li>
+  <li>Alone it locks on to a wrong pitch in some runs (pitch right in 8 of 12). After the genetic start it is right in 11 of 12.</li>
+  <li>It still fails on some targets. t09 ends an octave too low with every search we tried.</li>
+</ul>
+</article>
+
+<!-- ------------------------------------------------------------ -->
 <article id="multiscale">
 <h1>Multi scale spectral loss</h1>
 <p class="lead">Compare the spectrograms of both sounds at six window sizes and add up the differences.</p>
@@ -476,9 +612,9 @@ a fraction of a period later. This measure calls them far apart.</p>
 </div>
 
 <script>
-// show the page that is named in the address (theory.html#ga), default is the synth
+// show the page that is named in the address (theory.html#ga), default is the overview
 function show() {
-  var id = location.hash.slice(1) || 'synth';
+  var id = location.hash.slice(1) || 'overview';
   var pages = document.querySelectorAll('article');
   for (var i = 0; i < pages.length; i++) pages[i].className = pages[i].id === id ? 'on' : '';
   var links = document.querySelectorAll('nav a');

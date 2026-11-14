@@ -13,9 +13,11 @@ This repo is the working prototype, not the final repo.
     synth.py     the synth in PyTorch, 10 settings, all scaled to 0..1
     losses.py    4 similarity measures: multi scale spectral, log mel, MFCC, waveform
     search.py    genetic algorithm, gradient method (Adam with restarts),
-                 the combined search and the gradient method with a pitch start
+                 the combined search, the gradient method with a pitch start,
+                 and three versions of CMA-ES
     run.py       the experiment, writes runs/
     compare_methods.py   the four searches on 12 targets with 2 seeds, writes runs/compare.csv
+    compare_budget.py    five searches at 2000 and at 10000 renders, writes runs/compare_budget.csv
     server.py    local server for the viewer, can also run one search live
     runs/        output of the last run: wav files and results.json
     viewer/      browser page to look at and listen to targets and matches
@@ -23,7 +25,7 @@ This repo is the working prototype, not the final repo.
 
 ## How to run
 
-    pip install torch numpy
+    pip install torch numpy cma
     python run.py        # about 5 minutes on a laptop cpu, only needed to redo the runs
     python server.py     # then open http://localhost:8000/viewer
 
@@ -130,10 +132,45 @@ one run each):
 - Four times the budget (8000 renders, 4 targets): combined search 0.95 to
   3.5, genetic algorithm 2.0 to 4.2. Better, but still not solved.
 
+## Third experiment: can any search reach an exact match?
+
+`python compare_budget.py` (about 45 minutes). 12 targets, one seed, multi
+scale loss, 2000 and 10000 renders. CMA-ES is an evolutionary search that
+adapts its step size and its search directions while it runs (Hansen and
+Ostermeier 2001, used for synth matching by Bogdan 2026). We use the `cma`
+package.
+
+| search | median loss, 2000 | median loss, 10000 | pitch right, 10000 | loss below 0.5, 10000 |
+| --- | --- | --- | --- | --- |
+| genetic | 5.14 | 2.02 | 10 of 12 | 0 of 12 |
+| genetic then gradient | 3.93 | 1.50 | 10 of 12 | 0 of 12 |
+| CMA-ES | 4.70 | 3.31 | 8 of 12 | 4 of 12 |
+| CMA-ES, 4 starts | 5.41 | 0.81 | 9 of 12 | 5 of 12 |
+| genetic then CMA-ES | 3.50 | 0.60 | 11 of 12 | 5 of 12 |
+
+- An exact match is possible. On t00, genetic then CMA-ES ends at a loss of
+  0.04 with all 10 settings within 0.001 of the true values.
+- It is not reliable. Genetic then CMA-ES is below a loss of 0.1 on 3 of 12
+  targets. t09 ends an octave too low with every search.
+- The searches with a fixed step size (genetic, gradient) never get below 0.5,
+  even with 10000 renders. Our explanation, not proven yet: the loss rises very
+  fast around the true settings, and a fixed step keeps jumping over the
+  lowest point.
+- CMA-ES alone can lock on to a wrong pitch. Starting it from the genetic
+  result helps (pitch right in 11 of 12).
+- A low loss does not mean the settings are right. On t01 the loss is 0.05 but
+  one setting is 0.17 away from the true value. Different settings can give
+  the same sound (see Hayes, Saitis and Fazekas, ISMIR 2025).
+- With 2000 renders CMA-ES gives no advantage.
+
+The viewer has the 10000 render result of genetic then CMA-ES for the first 8
+targets. `viewer/theory.html` has a page on what recent papers do differently.
+
 ## Not done yet
 
 - Only synthetic targets. No real instrument sounds (NSynth) yet.
-- No search reaches an exact match within the budget (see above).
+- No search reaches an exact match reliably. With 10000 renders it works on some targets.
+- The newer losses from the papers (spectral optimal transport, scattering) are not tried.
 - The pitch estimate fails on inharmonic FM sounds.
 - Two seeds per search, so only a first look at the spread over repeated runs.
 - The filter is static and the FM can alias at high pitch with high depth.
