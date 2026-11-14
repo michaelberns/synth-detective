@@ -447,7 +447,7 @@ C ← (1 − c) · C + c · (spread of the steps that worked)
 <ul>
   <li>With 2000 renders it is no better than the genetic algorithm. It needs time before the cloud has the right shape.</li>
   <li>With 10000 renders, genetic then CMA-ES has a median loss of 0.60 on 12 targets, against 2.02 for the genetic algorithm and 1.50 for genetic then gradient.</li>
-  <li>On t00 it recovers all 10 settings to within 0.001 and the loss is 0.04.</li>
+  <li>On t00 it recovers all 10 settings to within 0.001 and the loss is 0.04. That was seed 0. With 9 other seeds the same search on t00 ends between 0.53 and 0.94, so the exact match is 1 run in 10.</li>
   <li>Alone it locks on to a wrong pitch in some runs (pitch right in 8 of 12). After the genetic start it is right in 11 of 12.</li>
   <li>It still fails on some targets. t09 ends an octave too low with every search we tried.</li>
 </ul>

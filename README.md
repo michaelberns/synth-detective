@@ -162,6 +162,11 @@ package.
   one setting is 0.17 away from the true value. Different settings can give
   the same sound (see Hayes, Saitis and Fazekas, ISMIR 2025).
 - With 2000 renders CMA-ES gives no advantage.
+- The result depends a lot on the random seed. Genetic then CMA-ES on t00 with
+  10 seeds and 10000 renders: one run ends at 0.04 (seed 0, the saved one),
+  four end near 0.53 and five between 0.87 and 0.94. So the exact match on
+  t00 is 1 run in 10, and the table above (one seed per target) is too
+  optimistic for any single target.
 
 The viewer has the 10000 render result of genetic then CMA-ES for the first 8
 targets. `viewer/theory.html` has a page on what recent papers do differently.
