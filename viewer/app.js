@@ -508,7 +508,7 @@ function openCurve() {
   var el = $('pop2');
   if (el.hidden) {
     el.hidden = false;
-    var w = Math.min(980, window.innerWidth - 40), h = Math.min(520, window.innerHeight - 80);
+    var w = Math.min(1040, window.innerWidth - 40), h = Math.min(640, window.innerHeight - 80);
     el.style.width = w + 'px';
     el.style.height = h + 'px';
     el.style.left = Math.max(10, (window.innerWidth - w) / 2) + 'px';
@@ -533,10 +533,16 @@ function drawBigCurve(rebuildList) {
   if ($('pop2').hidden || !run) return;
   $('curveTitle').textContent = 'target ' + bigTarget + ': best ' + bigWhat + ' loss during each search';
 
-  // the list on the right, one tick box per search
+  // the list on the right, one tick box and one play button per search
   if (rebuildList) {
+    $('curveRun').textContent = 'run the ticked searches again on ' + bigTarget;
     var list = $('curveLegend');
     list.innerHTML = '';
+    var tRow = document.createElement('div');
+    tRow.className = 'trow';
+    tRow.appendChild(listenButton(function () { return samples[selA]; }));
+    tRow.appendChild(document.createTextNode('target ' + bigTarget));
+    list.appendChild(tRow);
     bigRuns.forEach(function (r) {
       var row = document.createElement('label');
       var box = document.createElement('input');
@@ -554,6 +560,10 @@ function drawBigCurve(rebuildList) {
       row.appendChild(box);
       row.appendChild(sw);
       row.appendChild(name);
+      row.appendChild(listenButton(function () {
+        for (var k = 0; k < samples.length; k++) if (samples[k].run === r) return samples[k];
+        return null;
+      }));
       list.appendChild(row);
     });
   }
@@ -653,6 +663,40 @@ function drawBigCurve(rebuildList) {
   }
   $('curveRead').textContent = read;
 }
+
+// small play button for the list. find() gives the sample to play.
+function listenButton(find) {
+  var btn = document.createElement('button');
+  btn.textContent = 'play';
+  btn.className = 'listen';
+  btn.onclick = function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var s = find();
+    if (s) playWhole(s);
+  };
+  return btn;
+}
+
+// run the searches that are ticked in the list again on this target,
+// with the number of renders from the select
+$('curveRun').onclick = function () {
+  var seen = {};
+  liveQueue = [];
+  bigRuns.forEach(function (r) {
+    var key = r.method + '|' + r.loss;
+    if (r.live || hiddenCurves[curveKey(r)] || seen[key]) return;
+    seen[key] = 1;
+    liveQueue.push({ method: r.method, loss: r.loss });
+  });
+  if (!liveQueue.length) { $('curveStat').textContent = 'tick at least one search'; return; }
+  liveTotal = liveQueue.length;
+  var first = liveQueue.shift();
+  startLive(first.method, first.loss);
+};
+$('curveStop').onclick = function () { $('liveStop').onclick(); };
+$('curveBudget').onchange = function () { $('liveBudget').value = this.value; };
+$('liveBudget').onchange = function () { $('curveBudget').value = this.value; };
 
 $('pop2Close').onclick = function () { $('pop2').hidden = true; };
 $('curveZoom').onchange = function () { drawBigCurve(false); };
@@ -848,7 +892,11 @@ function renderLiveButtons() {
   });
   $('liveAll').disabled = !hasServer || !!liveTimer;
   $('liveBudget').disabled = !!liveTimer;
+  $('curveRun').disabled = !hasServer || !!liveTimer;
+  $('curveBudget').disabled = !!liveTimer;
+  $('curveStop').hidden = !liveTimer;
   if (!hasServer) $('liveStat').textContent = 'start "python server.py" and reload to use these';
+  $('curveStat').textContent = $('liveStat').textContent;
 }
 
 var liveQueue = [];    // searches still waiting when "run all" was pressed
@@ -965,6 +1013,7 @@ async function pollLive() {
   } catch (e) {
     console.log(e);
   }
+  $('curveStat').textContent = $('liveStat').textContent;
   liveBusy = false;
 }
 
@@ -1460,6 +1509,21 @@ function play(key) {
   };
   setPlayLabels();
   requestAnimationFrame(tick);
+}
+
+// plays a whole sound from the start, for the play buttons outside the two plots
+function playWhole(s) {
+  stop();
+  var ctx = getCtx();
+  if (ctx.state === 'suspended') ctx.resume();
+  var buf = ctx.createBuffer(1, s.data.length, s.sr);
+  buf.getChannelData(0).set(s.data);
+  var src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.connect(ctx.destination);
+  src.start(0);
+  playing = { src: src, key: 'list', t0: 0, started: ctx.currentTime };
+  src.onended = function () { playing = null; };
 }
 
 function togglePlay(key) {

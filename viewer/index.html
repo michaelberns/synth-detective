@@ -130,10 +130,25 @@
   <div id="pop2Body">
     <canvas id="curveBig"></canvas>
     <div id="curveSide">
+      <div class="again">
+        <div class="cap">run again and listen</div>
+        <label class="budget">renders per search
+          <select id="curveBudget">
+            <option>2000</option>
+            <option>5000</option>
+            <option selected>10000</option>
+            <option>20000</option>
+          </select>
+        </label>
+        <button id="curveRun">run the ticked searches again</button>
+        <button id="curveStop" hidden>stop</button>
+        <div id="curveStat"></div>
+      </div>
       <div class="cap">searches to show</div>
       <div id="curveLegend"></div>
       <div class="btns"><button id="curveAll">all</button> <button id="curveNone">none</button></div>
       <label class="opt"><input type="checkbox" id="curveZoom"> only the first 2000 renders</label>
+
     </div>
   </div>
 </div>
