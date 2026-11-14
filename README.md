@@ -163,10 +163,22 @@ package.
   the same sound (see Hayes, Saitis and Fazekas, ISMIR 2025).
 - With 2000 renders CMA-ES gives no advantage.
 - The result depends a lot on the random seed. Genetic then CMA-ES on t00 with
-  10 seeds and 10000 renders: one run ends at 0.04 (seed 0, the saved one),
-  four end near 0.53 and five between 0.87 and 0.94. So the exact match on
-  t00 is 1 run in 10, and the table above (one seed per target) is too
-  optimistic for any single target.
+  10 seeds and 10000 renders: one run ends at 0.04, four end near 0.53 and
+  five between 0.87 and 0.94.
+- It even depends on rounding. The saved t00 result (0.04, seed 0) was made
+  with PyTorch on one thread. With the same seed on two threads, which is how
+  the server runs, it ends at 0.92. The target then differs in the last digits
+  and the search ends in another dip. So the saved t00 result can not be
+  repeated from the page, and a single run says little.
+- The 8 saved runs again with their own seeds under the server's conditions:
+  median loss 0.64, against 0.27 for the saved ones. One target got better,
+  five got worse, two stayed the same.
+- On t00 all these runs agree on 9 of the 10 settings. Only the FM ratio
+  differs (true 0.54, found 0.25 or 0.03). The FM depth of this target is
+  close to 0, so the ratio hardly changes the sound.
+- Tried and dropped: after CMA-ES, try every setting on its own over its
+  whole range (64 values) and settle again. Lower loss in 6 of 14 runs, no
+  gain or slightly worse in 8. Not a reliable fix.
 
 The viewer has the 10000 render result of genetic then CMA-ES for the first 8
 targets. `viewer/theory.html` has a page on what recent papers do differently.
