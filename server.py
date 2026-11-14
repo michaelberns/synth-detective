@@ -58,10 +58,10 @@ def load_target(target_file):
     with open(os.path.join('runs', 'results.json')) as f:
         results = json.load(f)
     for t in results['targets']:
-        if t['file'] == name:
+        if t['file'] == name and t['true']:
             with torch.no_grad():
                 return render(torch.tensor([t['true']]))
-    return load_wav(os.path.join('runs', name))   # a sound that is not from our synth
+    return load_wav(os.path.join('runs', name))   # a recorded sound, there are no settings to render it from
 
 
 def repair_old_saves():
@@ -76,6 +76,8 @@ def repair_old_saves():
         results = json.load(f)
     fixed = 0
     for t in results['targets']:
+        if not t['true']:
+            continue
         with torch.no_grad():
             target = render(torch.tensor([t['true']]))
         for r in t['runs']:
@@ -146,7 +148,7 @@ def save_result(target_file, target, method, measure, budget, best, history):
         'name': name, 'method': method, 'loss': measure, 'budget': budget, 'file': fname, 'rerun': True,
         'exact_target': True, 'seed': state.get('seed'),
         'params': best.tolist(), 'history': [list(h) for h in history], 'scores': scores,
-        'param_error': (best - torch.tensor(entry['true'])).abs().mean().item(),
+        'param_error': (best - torch.tensor(entry['true'])).abs().mean().item() if entry['true'] else None,
     }
     # a new run of the same search with the same budget replaces the old one
     entry['runs'] = [r for r in entry['runs'] if r['name'] != name] + [saved]

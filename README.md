@@ -16,6 +16,7 @@ This repo is the working prototype, not the final repo.
                  the combined search, the gradient method with a pitch start,
                  and three versions of CMA-ES
     run.py       the experiment, writes runs/
+    make_sounds.py   downloads and cuts the recorded sounds into sounds/
     compare_methods.py   the four searches on 12 targets with 2 seeds, writes runs/compare.csv
     compare_budget.py    five searches at 2000 and at 10000 renders, writes runs/compare_budget.csv
     server.py    local server for the viewer, can also run one search live
@@ -46,63 +47,79 @@ clamps. That keeps everything differentiable.
 
 ## The experiment
 
-8 random targets rendered with our own synth, so the true settings are known.
-Every search gets 2000 synth renders.
+`python run.py`. 8 random targets rendered with our own synth, so the true
+settings are known, plus 5 recorded sounds from `sounds/`. Every search gets
+10000 synth renders.
 
 - Genetic algorithm: population 32, tournament selection, uniform crossover,
   gaussian mutation, the best one is always kept.
-- Gradient method: Adam on the settings (through a sigmoid), 8 random restarts
-  with 250 steps each, best restart wins.
+- Gradient method: Adam on the settings (through a sigmoid), 8 random restarts,
+  best restart wins.
+- Gradient with pitch start, genetic then gradient, genetic then CMA-ES: see
+  the experiments below and `viewer/theory.html`.
 
-Both use the multi scale spectral loss. The genetic algorithm is also run with
-the other three measures.
+All use the multi scale spectral loss. For the synth targets the genetic
+algorithm is also run with the other three measures.
 
-## First results
+## Results on our own synth targets (10000 renders)
 
-One run, 8 targets, one seed per search. Too small to conclude anything yet.
+One run per search and target. The numbers move a lot from run to run (see the
+third experiment), so read them as a first look.
 
-| search | measure used | mean setting error (0..1) | pitch within half a semitone |
-| --- | --- | --- | --- |
-| genetic | multi scale | 0.125 | 6 of 8 |
-| gradient | multi scale | 0.195 | 4 of 8 |
-| genetic | log mel | 0.119 | 6 of 8 |
-| genetic | MFCC | 0.160 | 3 of 8 |
-| genetic | waveform | 0.353 | 3 of 8 |
+| search | measure used | median loss | mean setting error (0..1) | pitch within half a semitone |
+| --- | --- | --- | --- | --- |
+| genetic | multi scale | 1.83 | 0.045 | 8 of 8 |
+| gradient | multi scale | 5.58 | 0.206 | 5 of 8 |
+| genetic then gradient | multi scale | 1.37 | 0.051 | 8 of 8 |
+| gradient, pitch start | multi scale | 4.09 | 0.147 | 6 of 8 |
+| genetic then CMA-ES | multi scale | 0.27 | 0.040 | 8 of 8 |
+| genetic | log mel | 3.71 | 0.088 | 6 of 8 |
+| genetic | MFCC | 6.26 | 0.130 | 4 of 8 |
+| genetic | waveform | 11.13 | 0.253 | 4 of 8 |
 
-Mean error per setting, multi scale loss:
+The loss column is always the multi scale loss of the final match, also for
+the searches that were guided by another measure.
 
-| setting | genetic | gradient |
-| --- | --- | --- |
-| pitch | 0.006 | 0.094 |
-| wave mix | 0.187 | 0.171 |
-| FM ratio | 0.111 | 0.319 |
-| FM depth | 0.071 | 0.243 |
-| cutoff | 0.022 | 0.039 |
-| resonance | 0.209 | 0.185 |
-| attack | 0.154 | 0.251 |
-| decay | 0.351 | 0.266 |
-| sustain | 0.119 | 0.239 |
-| release | 0.021 | 0.139 |
+## Results on recorded sounds (10000 renders)
+
+`python make_sounds.py` downloads five recordings and cuts 0.72 s out of each
+(credits in `sounds/CREDITS.txt`). There are no true settings, so only the loss
+says how close a match is. For comparison: the loss of 64 random settings, and
+of silence.
+
+| sound | best match | search that found it | random settings (median) | silence |
+| --- | --- | --- | --- | --- |
+| trumpet phrase | 10.80 | genetic then CMA-ES | 20.98 | 38.70 |
+| robin whistle | 11.18 | genetic then CMA-ES | 24.67 | 34.34 |
+| humpback whale call | 9.18 | genetic | 21.58 | 44.02 |
+| spoken voice | 8.56 | gradient | 18.07 | 36.97 |
+| steam train whistle | 7.58 | genetic then CMA-ES | 21.68 | 46.46 |
+
+- The matches are far from the recordings. A loss of 8 to 11 is worse than
+  anything the searches end at on our own targets, and it is audible at once.
+- All five searches end at nearly the same loss on each sound (for the trumpet
+  10.80 to 11.04). So here the synth is the limit and not the search.
+- The trumpet excerpt has several notes in it. Our synth plays one fixed pitch,
+  so it can not follow that. The match it settles on is mostly quiet.
+- The loss problem with quiet parts (see "Not done yet") also applies here.
 
 ## What we see so far (open questions)
 
-- The gradient method often stops at the wrong pitch. In t01 the target is
-  373 Hz and it ends at 248 Hz. The loss curve goes flat early.
-- Pitch, cutoff and release are found well by the genetic algorithm. Decay,
-  resonance and wave mix are not, with either method.
+- The gradient method often stops at the wrong pitch, also with 10000 renders.
 - Some settings can not be recovered in principle. When FM depth is close to 0
   the FM ratio does not change the sound. When sustain is close to 1 the decay
   does not matter. Setting error punishes these cases even when the match
   sounds right.
-- Neither method reaches a loss near 0 in 2000 renders, even though an exact
-  match exists for every target.
-- The waveform distance is a bad guide, as expected. Log mel does about as
-  well as multi scale in this run.
+- The waveform distance is a bad guide, as expected. With 10000 renders log
+  mel is clearly behind multi scale (3.71 against 1.83).
+- For recorded sounds our synth is too simple. Which parts would it need
+  (pitch that moves, noise, more than one voice)?
 
 ## Second experiment: combined search and pitch start
 
 `python compare_methods.py` (about 45 minutes on a laptop cpu). 12 targets,
-2 seeds each, 2000 renders, multi scale loss. The combined search runs the
+2 seeds each, 2000 renders, multi scale loss. This was done before run.py went
+to 10000 renders. The combined search runs the
 genetic algorithm for half the budget and then the gradient method from its 8
 best candidates. The pitch start sets the pitch of every gradient restart to an
 autocorrelation estimate of the target.
@@ -185,7 +202,7 @@ targets. `viewer/theory.html` has a page on what recent papers do differently.
 
 ## Not done yet
 
-- Only synthetic targets. No real instrument sounds (NSynth) yet.
+- Recorded sounds are in, but only five and with a synth that can not reach them. No NSynth yet.
 - No search reaches an exact match reliably. With 10000 renders it works on some targets.
 - The newer losses from the papers (spectral optimal transport, scattering) are not tried.
 - The pitch estimate fails on inharmonic FM sounds.
@@ -199,7 +216,7 @@ targets. `viewer/theory.html` has a page on what recent papers do differently.
 
 ## Viewer
 
-The list on the left has the 8 targets. Click a target to open it, the matches
+The list on the left has the 8 synth targets and the 5 recorded sounds. Click a target to open it, the matches
 that the searches found are listed under it. Click a match and it is shown
 under its target. A row can also be dragged onto plot A or B.
 

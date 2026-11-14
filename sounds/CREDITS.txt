@@ -1,0 +1,27 @@
+Recorded sounds used as targets. Each file is a one second excerpt (0.72 s of
+sound, then silence), resampled to 16 kHz mono by make_sounds.py.
+
+trumpet.wav
+  From "Jazz Trumpet Loops Pack in F 90 bpm" by Mihai Sorohan.
+  https://freesound.org/s/77711/   CC BY 3.0
+  Taken from the librosa example data (github.com/librosa/data).
+
+robin.wav
+  "Bird Whistling, Robin, Single, 13" by InspectorJ.
+  https://freesound.org/people/InspectorJ/sounds/456440/   CC BY 3.0
+  Taken from the librosa example data.
+
+whale.wav
+  Glacier Bay humpback whale song, recorded by NPS, Chris Gabriele, 2020.
+  https://www.nps.gov/glba/learn/nature/soundclips.htm   Public domain
+  Taken from the librosa example data.
+
+voice.wav
+  "Ashiel Mystery - A Detective Story", chapter 2, narrated by Garth Comira.
+  LibriSpeech, https://www.openslr.org/12/   CC BY 4.0
+  Taken from the librosa example data.
+
+train.wav
+  Steam train whistle by Daniel Simon, from the torchaudio tutorial files
+  (download.pytorch.org/torchaudio/tutorial-assets). We have not checked the
+  licence of this one yet. Check before the repo is made public.

@@ -212,11 +212,22 @@ function runLabel(r) {
   return (r.live ? 'live ' : r.rerun ? 'new ' : '') + m + l + b;
 }
 
+// name of a target: the label from run.py, or its id for older result files
+function targetName(t) {
+  return t.label || t.id;
+}
+
+// the setting error of a search as text. empty when there are no true settings.
+function errText(r, digits) {
+  if (r.param_error === null || r.param_error === undefined || isNaN(r.param_error)) return '';
+  return r.param_error.toFixed(digits);
+}
+
 // the name shown above a plot
 function sampleLabel(s) {
   if (!run || s.tid < 0) return s.name;
-  var id = run.targets[s.tid].id;
-  return s.run ? 'match for ' + id + ': ' + runLabel(s.run) : 'target ' + id;
+  var name = targetName(run.targets[s.tid]);
+  return s.run ? 'match for ' + name + ': ' + runLabel(s.run) : 'target: ' + name;
 }
 
 function addCaption(list, text, cls) {
@@ -257,18 +268,26 @@ function renderList() {
   if (run) {
     // one row per target. the target that is open shows its matches under it.
     var open = selA >= 0 ? samples[selA].tid : -1;
-    addCaption(list, 'targets (the sounds we try to recreate)');
+    var lastKind = null;
     run.targets.forEach(function (t, ti) {
       var k = -1;
       samples.forEach(function (s, j) { if (s.tid === ti && !s.run) k = j; });
       if (k < 0) return;
-      addRow(list, k, t.id + '    pitch ' + fmtParam(0, t.true[0]), fmtDur(samples[k].dur), 'trow');
+      // two groups: sounds from our own synth, and recorded sounds
+      var kind = t.true ? 'synth' : 'recorded';
+      if (kind !== lastKind) {
+        addCaption(list, t.true ? 'targets from our own synth (true settings known)' : 'recorded sounds (no true settings)');
+        lastKind = kind;
+      }
+      addRow(list, k, targetName(t), t.true ? fmtParam(0, t.true[0]) : '', 'trow');
       if (ti !== open) return;
       addCaption(list, 'matches found by', 'sub');
       samples.forEach(function (s, j) {
         if (s.tid !== ti || !s.run) return;
-        var err = isNaN(s.run.param_error) ? '' : 'err ' + s.run.param_error.toFixed(2);
-        addRow(list, j, runLabel(s.run), err, 'sub');
+        // right column: setting error where the true settings are known, else the loss
+        var right = errText(s.run, 2) ? 'err ' + errText(s.run, 2) : '';
+        if (!t.true && s.run.scores) right = 'loss ' + s.run.scores[s.run.loss].toPrecision(3);
+        addRow(list, j, runLabel(s.run), right, 'sub');
       });
     });
     var other = false;
@@ -378,15 +397,15 @@ function renderInfo() {
   });
   h += '</tr>';
   run.params.forEach(function (p, i) {
-    h += '<tr><td>' + p.name.replace('_', ' ') + '</td><td>' + fmtParam(i, t.true[i]) + '</td>';
+    h += '<tr><td>' + p.name.replace('_', ' ') + '</td><td>' + (t.true ? fmtParam(i, t.true[i]) : '') + '</td>';
     cols.forEach(function (r) {
-      var off = Math.abs(r.params[i] - t.true[i]) > 0.15;
+      var off = t.true && Math.abs(r.params[i] - t.true[i]) > 0.15;
       h += '<td' + (off ? ' class="off"' : '') + '>' + fmtParam(i, r.params[i]) + '</td>';
     });
     h += '</tr>';
   });
   h += '<tr class="gap"><td>setting error</td><td></td>';
-  cols.forEach(function (r) { h += '<td>' + (isNaN(r.param_error) ? '' : r.param_error.toFixed(3)) + '</td>'; });
+  cols.forEach(function (r) { h += '<td>' + errText(r, 3) + '</td>'; });
   h += '</tr>';
   Object.keys(cols[0].scores).forEach(function (k) {
     h += '<tr><td>' + k + '</td><td></td>';
@@ -394,8 +413,13 @@ function renderInfo() {
     h += '</tr>';
   });
   h += '</table>';
-  h += '<p>True settings next to what each search found. Red = more than 0.15 off on the 0 to 1 scale. ' +
-       'Lower rows: distance between match and target.</p>';
+  if (t.true) {
+    h += '<p>True settings next to what each search found. Red = more than 0.15 off on the 0 to 1 scale. ' +
+         'Lower rows: distance between match and target.</p>';
+  } else {
+    h += '<p>A recorded sound has no true settings. The table shows what each search chose. ' +
+         'Lower rows: distance between match and target. Our synth can not make this sound exactly, so 0 is out of reach.</p>';
+  }
 
   // loss curves. a live run on another measure has its own scale, so it is drawn alone.
   var curves = t.runs.filter(function (r) { return r.loss === 'multiscale' && budgetOf(r) === run.budget && !r.rerun; });
@@ -409,7 +433,7 @@ function renderInfo() {
   if (b && b.loss === 'multiscale' && bigRuns.indexOf(b) < 0) bigRuns.push(b);
   if (b && b.loss !== 'multiscale') bigRuns = [b];
   bigWhat = what;
-  bigTarget = t.id;
+  bigTarget = targetName(t);
   h += '<canvas id="slice"></canvas>';
   h += '<p>Spectrum at the cursor. <span class="ca">Blue = A</span>' + (selB >= 0 ? ', <span class="cb">orange = B</span>' : '') +
        '. <a href="#" id="popOpen">pop out</a></p>';
@@ -531,17 +555,17 @@ function lossAt(r, n) {
 
 function drawBigCurve(rebuildList) {
   if ($('pop2').hidden || !run) return;
-  $('curveTitle').textContent = 'target ' + bigTarget + ': best ' + bigWhat + ' loss during each search';
+  $('curveTitle').textContent = bigTarget + ': best ' + bigWhat + ' loss during each search';
 
   // the list on the right, one tick box and one play button per search
   if (rebuildList) {
-    $('curveRun').textContent = 'run the ticked searches again on ' + bigTarget;
+    $('curveRun').textContent = 'run the ticked searches again on this target';
     var list = $('curveLegend');
     list.innerHTML = '';
     var tRow = document.createElement('div');
     tRow.className = 'trow';
     tRow.appendChild(listenButton(function () { return samples[selA]; }));
-    tRow.appendChild(document.createTextNode('target ' + bigTarget));
+    tRow.appendChild(document.createTextNode('target: ' + bigTarget));
     list.appendChild(tRow);
     bigRuns.forEach(function (r) {
       var row = document.createElement('label');
@@ -577,7 +601,8 @@ function drawBigCurve(rebuildList) {
   g.font = '11px Menlo, Consolas, monospace';
 
   var shown = bigRuns.filter(function (r) { return !hiddenCurves[curveKey(r)] && r.history.length; });
-  var most = run.budget;
+  // the first 2000 renders are where most searches do most of their work
+  var most = 2000;
   if (!$('curveZoom').checked) shown.forEach(function (r) { most = Math.max(most, budgetOf(r)); });
   var lo = 1e9, hi = -1e9;
   shown.forEach(function (r) {
@@ -922,7 +947,7 @@ async function startLive(method, measure) {
   liveSample = {
     id: nextId++, path: 'live', name: 'live', group: '', live: true, tid: a.tid, order: a.tid * 100 + 90,
     sr: run.sr, data: new Float32Array(run.sr), dur: 1, peak: -100, rms: -100,
-    run: { method: method, loss: measure, budget: budget, live: true, params: t.true.map(function () { return 0.5; }),
+    run: { method: method, loss: measure, budget: budget, live: true, params: run.params.map(function () { return 0.5; }),
            history: [], scores: null, param_error: NaN }
   };
   samples.push(liveSample);
@@ -980,9 +1005,11 @@ async function pollLive() {
       var t = run.targets[liveSample.tid];
       r.params = st.params;
       r.history = st.history;
-      var e = 0;
-      st.params.forEach(function (x, i) { e += Math.abs(x - t.true[i]); });
-      r.param_error = e / st.params.length;
+      if (t.true) {
+        var e = 0;
+        st.params.forEach(function (x, i) { e += Math.abs(x - t.true[i]); });
+        r.param_error = e / st.params.length;
+      }
 
       var w = readWav(await (await fetch('/api/best.wav?step=' + st.step)).arrayBuffer());
       var peak = 0, sq = 0;

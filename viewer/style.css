@@ -207,7 +207,7 @@ main.dragover { outline: 2px solid #e4e4e4; outline-offset: -8px; }
 /* list in run mode */
 .group.sub { padding: 6px 14px 2px 30px; }
 .item.sub { padding-left: 24px; }
-.item.trow .name { font-family: Menlo, Consolas, monospace; font-size: 12px; white-space: pre; }
+.item.trow .name { white-space: pre; }
 .item.isA .mark { color: rgb(0,90,170); }
 .item.isB .mark { color: rgb(255,150,40); }
 #filter[hidden] { display: none; }
