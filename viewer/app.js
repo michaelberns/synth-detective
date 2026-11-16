@@ -1284,6 +1284,8 @@ function paintSpec(img, pix) {
   var d = img.data;
   for (var i = 0; i < pix.length; i++) {
     var x = Math.round((clampDb(pix[i]) + opts.range) / opts.range * 255);
+    if (!(x > 0)) x = 0;          // also catches a value that is not a number
+    else if (x > 255) x = 255;
     d[i * 4] = LUT[x * 3];
     d[i * 4 + 1] = LUT[x * 3 + 1];
     d[i * 4 + 2] = LUT[x * 3 + 2];
@@ -1312,7 +1314,28 @@ function paintOverlay(img, pa, pb) {
   }
 }
 
-var tmpCanvas = document.createElement('canvas');
+// The picture is written into the canvas pixel by pixel with putImageData.
+// It used to be painted on a second canvas and then scaled over with
+// drawImage. In Brave that left white stripes at the right and bottom edge.
+// If the picture has fewer points than the canvas has pixels (the caps on
+// cols and rows), every pixel takes the nearest point.
+function putPicture(g, small, cols, rows, x0, y0, W, H) {
+  var img = g.createImageData(W, H);
+  var d = img.data;
+  if (W === cols && H === rows) {
+    d.set(small);
+  } else {
+    var src = new Uint32Array(small.buffer);
+    var dst = new Uint32Array(d.buffer);
+    var cx = new Int32Array(W);
+    for (var x = 0; x < W; x++) cx[x] = Math.min(cols - 1, Math.floor((x + 0.5) * cols / W));
+    for (var y = 0; y < H; y++) {
+      var row = Math.min(rows - 1, Math.floor((y + 0.5) * rows / H)) * cols;
+      for (x = 0; x < W; x++) dst[y * W + x] = src[row + cx[x]];
+    }
+  }
+  g.putImageData(img, x0, y0);
+}
 
 function drawPanel(p) {
   var s = samples[p.key === 'a' ? selA : selB];
@@ -1340,10 +1363,7 @@ function drawPanel(p) {
   // spectrogram or overlay
   var pix = spectroPixels(s, cols, rows);
   p.isOver = p.key === 'b' && opts.bMode === 'over';
-  tmpCanvas.width = cols;
-  tmpCanvas.height = rows;
-  var tg = tmpCanvas.getContext('2d');
-  var img = tg.createImageData(cols, rows);
+  var img = { data: new Uint8ClampedArray(cols * rows * 4) };
   if (p.isOver) {
     var pa = spectroPixels(samples[selA], cols, rows);
     var diff = new Float32Array(pix.length);
@@ -1354,9 +1374,10 @@ function drawPanel(p) {
     paintSpec(img, pix);
     p.pix = pix;
   }
-  tg.putImageData(img, 0, 0);
-  g.imageSmoothingEnabled = false;
-  g.drawImage(tmpCanvas, ML, sy, pw, sh);
+  // putImageData counts in canvas pixels and ignores the scale set above
+  var px0 = Math.round(ML * dpr), py0 = Math.round(sy * dpr);
+  putPicture(g, img.data, cols, rows, px0, py0,
+             Math.round((ML + pw) * dpr) - px0, Math.round((sy + sh) * dpr) - py0);
 
   // waveform, min and max per pixel column
   g.fillStyle = '#1e1e1e';
