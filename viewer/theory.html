@@ -474,7 +474,9 @@ C ← (1 − c) · C + c · (spread of the steps that worked)
 <ul>
   <li>With 2000 renders it is no better than the genetic algorithm. It needs time before the cloud has the right shape.</li>
   <li>With 10000 renders, genetic then CMA-ES has a median loss of 0.60 on 12 targets, against 2.02 for the genetic algorithm and 1.50 for genetic then gradient.</li>
-  <li>On t00 it recovers all 10 settings to within 0.001 and the loss is 0.04. That was seed 0 on one CPU thread. With 9 other seeds it ends between 0.53 and 0.94. With seed 0 on two threads it ends at 0.92. The runs differ only in the FM ratio, which hardly matters for this target because its FM depth is close to 0.</li>
+  <li>Since 16 November 2026 everything is computed in 64 bit floats. On 8 targets with five seeds each (10000 renders) the median loss is 0.24, taken over the 8 target medians. 15 of 40 runs end below 0.1 and 11 end above 1. The pitch is right in 39 of 40.</li>
+  <li>The seed decides a lot. On t04 the five seeds end at 0.011, 0.099, 0.17, 2.36 and 3.71. On every target at least one seed gets close to the true settings, with a loss below 0.02.</li>
+  <li>In 32 bit, losses under about 0.5 were partly rounding noise, and the same seed ended at 0.04 on one CPU thread and at 0.92 on two. In 64 bit the same seed gives the same result on one and on two threads.</li>
   <li>Alone it locks on to a wrong pitch in some runs (pitch right in 8 of 12). After the genetic start it is right in 11 of 12.</li>
   <li>It still fails on some targets. t09 ends an octave too low with every search we tried.</li>
 </ul>

@@ -36,7 +36,7 @@ This repo is the working prototype, not the final repo.
 ## How to run
 
     pip install torch numpy cma
-    python run.py        # about three hours on a laptop cpu, only needed to redo the runs
+    python run.py        # several hours on a laptop cpu, only needed to redo the runs
     python server.py     # then open http://localhost:8000/viewer
 
 Without the server the viewer still shows the saved runs: open
@@ -83,22 +83,69 @@ plain one fails there. See the fourth experiment.
 
 ## Results on our own synth targets (10000 renders)
 
+All of this is computed in 64 bit floats since 16 November 2026. Before that
+the synth ran in 32 bit, and losses under about 0.5 were partly rounding noise
+(see "32 bit against 64 bit" below). The 8 targets are the same as before.
+
 One run per search and target. The numbers move a lot from run to run (see the
-third experiment), so read them as a first look.
+table after this one), so read them as a first look.
 
 | search | measure used | median loss | mean setting error (0..1) | pitch within half a semitone |
 | --- | --- | --- | --- | --- |
-| genetic | multi scale | 1.83 | 0.045 | 8 of 8 |
-| gradient | multi scale | 5.58 | 0.206 | 5 of 8 |
-| genetic then gradient | multi scale | 1.37 | 0.051 | 8 of 8 |
-| gradient, pitch start | multi scale | 4.82 | 0.171 | 7 of 8 |
-| genetic then CMA-ES | multi scale | 0.27 | 0.040 | 8 of 8 |
-| genetic | log mel | 3.71 | 0.088 | 6 of 8 |
-| genetic | MFCC | 6.26 | 0.130 | 4 of 8 |
-| genetic | waveform | 11.13 | 0.253 | 4 of 8 |
+| genetic | multi scale | 2.16 | 0.070 | 7 of 8 |
+| gradient | multi scale | 5.63 | 0.168 | 5 of 8 |
+| genetic then gradient | multi scale | 1.40 | 0.092 | 7 of 8 |
+| gradient, pitch start | multi scale | 5.03 | 0.151 | 6 of 8 |
+| genetic then CMA-ES | multi scale | 0.19 | 0.055 | 8 of 8 |
+| genetic | log mel | 3.78 | 0.084 | 6 of 8 |
+| genetic | MFCC | 6.13 | 0.122 | 2 of 8 |
+| genetic | waveform | 12.92 | 0.244 | 4 of 8 |
 
 The loss column is always the multi scale loss of the final match, also for
 the searches that were guided by another measure.
+
+### Genetic then CMA-ES with five seeds per target
+
+The 0.19 above is one seed per target. Four more seeds for each target, same
+search, same 10000 renders, all in 64 bit. The first loss in each row is the
+run from the table above. The numbers are in `runs/seed_spread.json`.
+
+| target | loss of the five seeds | median | best | worst |
+| --- | --- | --- | --- | --- |
+| t00 soft low saw | 0.47, 0.053, 0.47, 0.47, 0.013 | 0.47 | 0.013 | 0.47 |
+| t01 muffled high tone | 0.027, 2.28, 0.002, 0.042, 2.29 | 0.04 | 0.002 | 2.29 |
+| t02 low FM growl | 0.33, 0.010, 0.001, 0.43, 0.29 | 0.29 | 0.001 | 0.43 |
+| t03 hollow square lead | 0.22, 0.36, 0.18, 0.000, 0.15 | 0.18 | 0.000 | 0.36 |
+| t04 bright FM pluck | 0.011, 0.17, 3.71, 0.099, 2.36 | 0.17 | 0.011 | 3.71 |
+| t05 metallic mid tone | 3.91, 0.000, 5.12, 5.11, 5.18 | 5.11 | 0.000 | 5.18 |
+| t06 dark low swell | 0.075, 0.003, 3.62, 3.00, 1.87 | 1.87 | 0.003 | 3.62 |
+| t07 low FM drone | 0.17, 0.13, 0.19, 0.019, 0.021 | 0.13 | 0.019 | 0.19 |
+
+- The median of all 40 runs is 0.18. The median of the 8 target medians is
+  0.24. That is the number to quote for this search, not the best seed.
+- The seed still decides a lot. 15 of 40 runs end below 0.1, 29 below 0.5 and
+  11 above 1. On every target at least one seed gets close to the true
+  settings, and on t05 only one of five does.
+- The pitch is within half a semitone in 39 of 40 runs.
+
+### 32 bit against 64 bit
+
+- In 32 bit the sum of 40 harmonics and the fft leave rounding noise near
+  -120 dB. The log part of the multi scale loss compares down to that level.
+  So a match close to the true settings could not score below about 0.04, and
+  some scored much higher. The saved match for t04 was stored as 0.57. The
+  same settings score 0.04 in 64 bit.
+- The 8 saved 32 bit matches of genetic then CMA-ES, scored again in 64 bit:
+  median 0.11, against the 0.27 that was stored.
+- In 32 bit the same seed ended at 0.04 on one cpu thread and at 0.92 on two.
+  In 64 bit the target is the same on one and two threads, and t00 and t04
+  searched with the same seed on one and on two threads end at the same loss
+  to 10 digits.
+- 64 bit does not make the search more reliable. It makes the numbers
+  repeatable and removes the floor under the low losses (the best runs now
+  end below 0.001). The spread over seeds is as large as before.
+- One search with 10000 renders in 64 bit takes about 90 s for genetic then
+  CMA-ES and about 300 s for the gradient method on one cpu core.
 
 ## Results on recorded single notes (10000 renders)
 
@@ -142,8 +189,17 @@ it is in tune and its harmonics are less than 10 dB off.
 | electric bass, G2 | 5.0 | 3.8 | 5.2 | 3.4 | 4.7 | 15.6 |
 | good matches | 7 of 8 | 8 of 8 | 7 of 8 | 8 of 8 | 7 of 8 | 3 of 8 |
 
-- With the floor loss every search finds the pitch of every note. The largest
-  distance in these 40 runs is 5 cents.
+- With the floor loss every match sounds at the pitch of the note. The
+  largest distance in these 40 runs is 5 cents. That is the pitch we measure
+  on the audio, not the pitch setting. In 3 of the 8 notes the three genetic
+  searches did not put the pitch setting on the note: three times the note on
+  the bowed string, two times the note on the bass, and the lower end of the
+  range (80 Hz) on the piano. FM fills in the rest. The two gradient searches
+  have the pitch setting on the note for all 8.
+- The searches on the recordings were run in 32 bit. Their matches were scored
+  again in 64 bit. With the floor loss no loss moves by more than 0.001, so
+  they were not searched again. With the plain loss the largest change is
+  0.28 (reed, 7.46 to 7.74).
 - On 7 of 8 notes the five searches end within 0.26 of each other in loss. So
   there the synth is the limit and not the search. In the best match of each
   note the loudness over time is 0.5 to 2.1 dB off and the harmonics are 1.9
@@ -241,10 +297,13 @@ to big change. None of this is built or tested yet.
   match can be in tune by the estimate and still wrong (the piano). For sounds
   that are not one note we have no number at all.
 - The waveform distance is a bad guide, as expected. With 10000 renders log
-  mel is clearly behind multi scale (3.71 against 1.83).
+  mel is clearly behind multi scale (3.78 against 2.16).
 - Which of the limits above is worth building first?
 
 ## Second experiment: combined search and pitch start
+
+The numbers in the second, third and fourth experiment were made in 32 bit
+and are not redone yet. Their low losses (under about 0.5) carry rounding noise.
 
 `python compare_methods.py` (about 45 minutes on a laptop cpu). 12 targets,
 2 seeds each, 2000 renders, multi scale loss. This was done before run.py went
@@ -313,14 +372,11 @@ package.
 - The result depends a lot on the random seed. Genetic then CMA-ES on t00 with
   10 seeds and 10000 renders: one run ends at 0.04, four end near 0.53 and
   five between 0.87 and 0.94.
-- It even depends on rounding. The saved t00 result (0.04, seed 0) was made
-  with PyTorch on one thread. With the same seed on two threads, which is how
-  the server runs, it ends at 0.92. The target then differs in the last digits
-  and the search ends in another dip. So the saved t00 result can not be
-  repeated from the page, and a single run says little.
-- The 8 saved runs again with their own seeds under the server's conditions:
-  median loss 0.64, against 0.27 for the saved ones. One target got better,
-  five got worse, two stayed the same.
+- In 32 bit it even depended on rounding. The t00 result of 0.04 (seed 0)
+  was made on one cpu thread. With the same seed on two threads it ended at
+  0.92. The 8 runs of the main table repeated on two threads had a median of
+  0.64 against 0.27. That is fixed by 64 bit, see "32 bit against 64 bit"
+  above. The seed spread is not, see the table with five seeds per target.
 - On t00 all these runs agree on 9 of the 10 settings. Only the FM ratio
   differs (true 0.54, found 0.25 or 0.03). The FM depth of this target is
   close to 0, so the ratio hardly changes the sound.

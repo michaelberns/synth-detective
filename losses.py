@@ -3,6 +3,7 @@
 
 import math
 import torch
+import synth      # sets 64 bit floats, has to come before the tensors below are made
 
 SR = 16000
 
@@ -87,7 +88,7 @@ def logmel(x, y):
 
 
 # DCT of the log mel spectrum, first 13 coefficients
-n = torch.arange(64).float()
+n = torch.arange(64.0)
 DCT = torch.stack([torch.cos(math.pi * k * (n + 0.5) / 64) for k in range(13)])
 
 

@@ -1,6 +1,6 @@
 # Synth Detective: where the project stands
 
-14 November 2026. Michael Berns, Janav, Abbay. CSC 475/575.
+16 November 2026. Michael Berns, Janav, Abbay. CSC 475/575.
 
 This is the short version. All tables and experiments are in `README.md`,
 the methods are explained in `viewer/theory.html`, and `CHANGES.md` lists
@@ -19,11 +19,19 @@ every target and every match. It was run on three kinds of targets, with
 
 ## What works
 
-- **Our own targets.** Genetic then CMA-ES is the best search: median loss
-  0.27, pitch right on 8 of 8. The gradient method alone often stops at the
-  wrong pitch (right on 5 of 8).
-- **Recorded single notes.** Every search lands on the right note on all 8
-  notes, within 5 cents. In the best match of each note the loudness over time
+- **Our own targets.** Genetic then CMA-ES is the best search. With five
+  seeds per target its median loss is 0.24 (median of the 8 target medians),
+  and the pitch is right in 39 of 40 runs. One seed can end anywhere from
+  below 0.001 to above 5 on the same target. The gradient method alone often
+  stops at the wrong pitch (right on 5 of 8).
+- **The numbers are now in 64 bit.** In 32 bit, losses under about 0.5 were
+  partly rounding noise and the same seed gave another result on another
+  number of cpu threads. Both are fixed. The spread over seeds is not.
+- **Recorded single notes.** Every match sounds at the pitch of the note on
+  all 8 notes, within 5 cents. On 3 of them (bowed string, bass, piano) the
+  genetic searches reach that with the pitch setting on a multiple of the
+  note or at the lower end of the range, and FM fills in the rest. The
+  gradient searches have the pitch setting on the note for all 8. In the best match of each note the loudness over time
   is 0.5 to 2.1 dB off and the harmonics are 1.9 to 7.6 dB off.
 - **The loss had to change for recordings.** The plain multi scale loss gets
   only 3 of the 8 notes right. It compares levels far below hearing, and in a

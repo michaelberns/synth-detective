@@ -24,7 +24,7 @@ import shutil
 import numpy as np
 import torch
 
-from synth import render, PARAMS, N_PARAMS, SR, N
+from synth import rand, render, PARAMS, N_PARAMS, SR, N
 from losses import LOSSES, match_level
 from search import run_ga, run_grad, run_grad_pitch, run_hybrid, run_ga_cmaes
 from evaluate import report_card
@@ -137,7 +137,7 @@ def score_match(entry, target, best):
 def reference(target, loss_name):
     """Two points to read a loss against: the loss of silence, and of random settings (median of 64)."""
     with torch.no_grad():
-        random = render(torch.rand(64, N_PARAMS, generator=torch.Generator().manual_seed(0)))
+        random = render(rand(64, N_PARAMS, generator=torch.Generator().manual_seed(0)))
         return {'silence': LOSSES[loss_name](torch.zeros(1, N), target).item(),
                 'random': LOSSES[loss_name](random, target).median().item()}
 
@@ -161,7 +161,7 @@ def run_jobs(entry, target, jobs, seed):
 def synth_target(i):
     """Target number i from our own synth, with all its searches."""
     # targets get their own seed so they can not match a start point of the searches
-    true_params = torch.rand(N_TARGETS, N_PARAMS, generator=torch.Generator().manual_seed(475))
+    true_params = rand(N_TARGETS, N_PARAMS, generator=torch.Generator().manual_seed(475))
     tid = 't%02d' % i
     p_true = true_params[i:i + 1]
     with torch.no_grad():

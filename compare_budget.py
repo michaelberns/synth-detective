@@ -10,7 +10,7 @@ import sys
 import numpy as np
 import torch
 
-from synth import render, N_PARAMS
+from synth import rand, render, N_PARAMS
 from losses import multiscale
 from search import run_ga, run_hybrid, run_cmaes, run_cmaes_restarts, run_ga_cmaes
 from compare_methods import to_hz
@@ -22,7 +22,7 @@ METHODS = {'ga': run_ga, 'hybrid': run_hybrid, 'cmaes': run_cmaes, 'cmaes_restar
 
 
 def run_target(i):
-    true_params = torch.rand(N_TARGETS, N_PARAMS, generator=torch.Generator().manual_seed(475))
+    true_params = rand(N_TARGETS, N_PARAMS, generator=torch.Generator().manual_seed(475))
     p_true = true_params[i]
     with torch.no_grad():
         target = render(p_true[None, :])

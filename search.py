@@ -8,7 +8,7 @@
 
 import numpy as np
 import torch
-from synth import render, N_PARAMS, PARAMS, SR
+from synth import render, rand, randn, N_PARAMS, PARAMS, SR
 
 
 def run_ga(target, loss_fn, budget=2000, pop_size=32, mut_rate=0.2, mut_size=0.1, seed=0, on_step=None,
@@ -16,7 +16,7 @@ def run_ga(target, loss_fn, budget=2000, pop_size=32, mut_rate=0.2, mut_size=0.1
     g = torch.Generator().manual_seed(seed)
     history = []
     with torch.no_grad():
-        pop = torch.rand(pop_size, N_PARAMS, generator=g)
+        pop = rand(pop_size, N_PARAMS, generator=g)
         fit = loss_fn(render(pop), target)
         renders = pop_size
         history.append((renders, fit.min().item()))
@@ -33,12 +33,12 @@ def run_ga(target, loss_fn, budget=2000, pop_size=32, mut_rate=0.2, mut_size=0.1
             mom, dad = pop[pick()], pop[pick()]
 
             # crossover: every setting comes from one of the two parents
-            mask = torch.rand(pop_size, N_PARAMS, generator=g) < 0.5
+            mask = rand(pop_size, N_PARAMS, generator=g) < 0.5
             kids = torch.where(mask, mom, dad)
 
             # mutation: nudge some settings a little
-            hit = torch.rand(pop_size, N_PARAMS, generator=g) < mut_rate
-            noise = torch.randn(pop_size, N_PARAMS, generator=g) * mut_size
+            hit = rand(pop_size, N_PARAMS, generator=g) < mut_rate
+            noise = randn(pop_size, N_PARAMS, generator=g) * mut_size
             kids = torch.clamp(kids + hit * noise, 0, 1)
 
             # keep the best one from the last round unchanged
@@ -60,7 +60,7 @@ def run_grad(target, loss_fn, budget=2000, restarts=8, lr=0.05, seed=0, on_step=
     # start: optional (restarts, N_PARAMS) settings to begin from. random if not given.
     g = torch.Generator().manual_seed(seed)
     if start is None:
-        start = torch.rand(restarts, N_PARAMS, generator=g)
+        start = rand(restarts, N_PARAMS, generator=g)
     restarts = start.shape[0]
     start = start.clamp(0.02, 0.98)
     # optimise z, settings = sigmoid(z), so they can never leave 0..1
@@ -118,7 +118,7 @@ def estimate_pitch(target):
 def run_grad_pitch(target, loss_fn, budget=2000, restarts=8, lr=0.05, seed=0, on_step=None):
     """Gradient method, but every restart begins at the estimated pitch of the target."""
     g = torch.Generator().manual_seed(seed)
-    start = torch.rand(restarts, N_PARAMS, generator=g)
+    start = rand(restarts, N_PARAMS, generator=g)
     lo, hi = PARAMS[0][1], PARAMS[0][2]
     hz = min(max(estimate_pitch(target), lo), hi)
     start[:, 0] = np.log(hz / lo) / np.log(hi / lo)
@@ -172,7 +172,7 @@ def run_cmaes(target, loss_fn, budget=2000, pop_size=32, sigma=0.25, seed=0, on_
     with torch.no_grad():
         while renders + pop_size <= budget:
             cand = es.ask()
-            pop = torch.tensor(np.array(cand), dtype=torch.float32)
+            pop = torch.tensor(np.array(cand))
             fit = loss_fn(render(pop), target)
             es.tell(cand, fit.tolist())
             renders += pop_size
@@ -202,7 +202,7 @@ def run_cmaes_restarts(target, loss_fn, budget=2000, pop_size=32, starts=4, seed
         done = 0
         while done + pop_size <= n:
             cand = es.ask()
-            pop = torch.tensor(np.array(cand), dtype=torch.float32)
+            pop = torch.tensor(np.array(cand))
             with torch.no_grad():
                 fit = loss_fn(render(pop), target)
             es.tell(cand, fit.tolist())
@@ -219,7 +219,7 @@ def run_cmaes_restarts(target, loss_fn, budget=2000, pop_size=32, starts=4, seed
 
     runs = []
     for k in range(starts):
-        x0 = torch.rand(N_PARAMS, generator=g).tolist()
+        x0 = rand(N_PARAMS, generator=g).tolist()
         es = cma.CMAEvolutionStrategy(x0, 0.25, {'bounds': [0, 1], 'popsize': pop_size,
                                                  'seed': 1000 * seed + k + 1, 'verbose': -9})
         runs.append((advance(es, short), k, es))
@@ -240,7 +240,7 @@ def run_ga_cmaes(target, loss_fn, budget=2000, pop_size=32, sigma=0.1, seed=0, o
     with torch.no_grad():
         while renders + pop_size <= budget:
             cand = es.ask()
-            pop = torch.tensor(np.array(cand), dtype=torch.float32)
+            pop = torch.tensor(np.array(cand))
             fit = loss_fn(render(pop), target)
             es.tell(cand, fit.tolist())
             renders += pop_size

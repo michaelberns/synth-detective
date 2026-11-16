@@ -1,5 +1,44 @@
 # Changes
 
+## 16 November 2026: 64 bit floats
+
+Why
+
+- In 32 bit, losses under about 0.5 were partly rounding noise. The saved t04
+  match was stored as 0.57 and is 0.04 in 64 bit. The same seed ended at 0.04
+  on one cpu thread and at 0.92 on two.
+
+Code
+
+- `synth.py` sets 64 bit floats for everything. Random numbers are still
+  drawn in 32 bit and then widened (`rand`, `randn` in `synth.py`), so the 8
+  targets and the start populations are the same as before.
+- `search.py`: the CMA-ES candidates are no longer rounded to 32 bit.
+
+Results
+
+- All 64 searches on our own 8 targets were run again in 64 bit. Main table in
+  the README replaced. Genetic then CMA-ES: median loss 0.19 (was 0.27).
+- New: genetic then CMA-ES with five seeds per target, 40 runs,
+  `runs/seed_spread.json`. Median of the target medians 0.24. This replaces
+  the single seed number as the one to quote.
+- The same seed now gives the same result on one and on two cpu threads.
+- The matches for the recordings were scored again in 64 bit and not searched
+  again. With the floor loss no loss moved by more than 0.001.
+- Live searches saved from the page are now also 64 bit. None were stored for
+  our own targets at the time of the change.
+
+Wording
+
+- "Right note on all 8" was too strong. The matches sound at the right pitch
+  on all 8. On bowed string, bass and piano the genetic searches have the
+  pitch setting on a multiple of the note or at the range limit.
+
+Not redone
+
+- The second and third experiment in the README (`compare_methods.py`,
+  `compare_budget.py`, `compare_floor.py`) are still the 32 bit numbers.
+
 ## 14 November 2026: real notes, sounds that do not suit, a loss for recordings
 
 Sounds

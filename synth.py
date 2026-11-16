@@ -8,6 +8,14 @@
 import math
 import torch
 
+# Everything is computed in 64 bit floats. With 32 bit floats the sum of 40
+# harmonics and the fft carry rounding noise near -120 dB, and the log part of
+# the multi scale loss compares down to that level. Losses under about 0.5
+# were then partly rounding noise, and the same seed could end in another dip
+# on another number of cpu threads. This line has to run before any tensor is
+# made, so every file imports synth first.
+torch.set_default_dtype(torch.float64)
+
 SR = 16000
 N = 16000        # one second
 HOLD = 0.7       # the note is held for this long (s), then released
@@ -29,6 +37,18 @@ PARAMS = [
 N_PARAMS = len(PARAMS)
 
 
+def rand(*size, generator):
+    """Random numbers between 0 and 1. They are drawn as 32 bit floats and then
+    widened, so a seed gives the same numbers (and the same targets) as before
+    the change to 64 bit."""
+    return torch.rand(*size, generator=generator, dtype=torch.float32).double()
+
+
+def randn(*size, generator):
+    """The same for normal distributed numbers."""
+    return torch.randn(*size, generator=generator, dtype=torch.float32).double()
+
+
 def to_real(p):
     """0..1 settings -> real values. Returns a dict, every entry has shape (batch, 1)."""
     out = {}
@@ -48,7 +68,7 @@ def render(p):
 
     # oscillator: sum of harmonics. saw has all harmonics at 1/k,
     # square has only the odd ones at 1/k. FM is the same phase wobble on every harmonic.
-    k = torch.arange(1, N_HARM + 1).float()       # (K,)
+    k = torch.arange(1.0, N_HARM + 1)             # (K,)
     saw = 1 / k
     square = (k % 2) / k
     amps = (1 - v['wave_mix']) * saw + v['wave_mix'] * square     # (batch, K)
