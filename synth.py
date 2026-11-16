@@ -16,6 +16,13 @@ import torch
 # made, so every file imports synth first.
 torch.set_default_dtype(torch.float64)
 
+# One cpu thread per process. With more threads PyTorch adds numbers up in
+# another order, which changes a loss in the 12th digit. That is enough to send
+# a search into another dip now and then (seen on a gradient search). With one
+# thread the same seed gives the same result on any number of cpu cores. To use
+# more cores, run several targets at once: every script takes -j N.
+torch.set_num_threads(1)
+
 SR = 16000
 N = 16000        # one second
 HOLD = 0.7       # the note is held for this long (s), then released

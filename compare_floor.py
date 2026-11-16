@@ -8,6 +8,7 @@
 # far off the pitch, the harmonics and the loudness of each match are.
 
 import csv
+import sys
 import os
 import numpy as np
 import torch
@@ -17,6 +18,7 @@ from losses import multiscale, multiscale_floor
 from search import run_ga_cmaes
 from evaluate import report_card
 from run import SOUNDS, load_wav
+from parallel import jobs_from_args, pmap
 
 BUDGET = 2000
 
@@ -65,10 +67,11 @@ def summarise(rows):
 
 
 if __name__ == '__main__':
+    jobs, args = jobs_from_args(sys.argv[1:])      # -j N runs N notes at once
     rows = []
-    for i, (group, fname, label, midi) in enumerate(SOUNDS):
-        if group == 'suited':
-            rows += run_note(i)
+    notes = [i for i, (group, fname, label, midi) in enumerate(SOUNDS) if group == 'suited']
+    for part in pmap(run_note, notes, jobs):
+        rows += part
     with open(os.path.join('runs', 'compare_floor.csv'), 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader()

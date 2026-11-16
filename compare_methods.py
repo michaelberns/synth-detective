@@ -17,6 +17,7 @@ import torch
 
 from synth import rand, render, N_PARAMS, PARAMS
 from losses import multiscale
+from parallel import jobs_from_args, pmap
 from search import run_ga, run_grad, run_grad_pitch, run_hybrid, estimate_pitch
 
 N_TARGETS = 12      # the first 8 are the same targets as in run.py
@@ -78,9 +79,10 @@ def save(rows, path='runs/compare.csv'):
 
 if __name__ == '__main__':
     # optional: target numbers on the command line, to run only some of them
-    which = [int(a) for a in sys.argv[1:]] or range(N_TARGETS)
+    jobs, args = jobs_from_args(sys.argv[1:])      # -j N runs N targets at once
+    which = [int(a) for a in args] or range(N_TARGETS)
     rows = []
-    for i in which:
-        rows += run_target(i)
+    for part in pmap(run_target, which, jobs):
+        rows += part
     save(rows)
     summarise(rows)

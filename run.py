@@ -1,6 +1,7 @@
 # Runs the experiment and writes everything the viewer needs into runs/.
 #
-#   python run.py              everything, about three hours on a laptop cpu with 10000 renders
+#   python run.py              everything, 142 searches with 10000 renders each
+#   python run.py -j 8         the same in 8 processes at once, one target per process
 #   python run.py flute t03    only these targets, the others stay as they are in runs/results.json
 #
 # 1. make random target sounds with our own synth (so we know the true settings)
@@ -28,6 +29,7 @@ from synth import rand, render, PARAMS, N_PARAMS, SR, N
 from losses import LOSSES, match_level
 from search import run_ga, run_grad, run_grad_pitch, run_hybrid, run_ga_cmaes
 from evaluate import report_card
+from parallel import jobs_from_args, pmap
 
 SEARCHES = {'ga': run_ga, 'grad': run_grad, 'grad_pitch': run_grad_pitch, 'hybrid': run_hybrid,
             'ga_cmaes': run_ga_cmaes}
@@ -190,10 +192,16 @@ def sound_target(i):
     return entry
 
 
+def make_target(task):
+    """One target with all its searches. task = ('synth' or 'sound', number)."""
+    kind, i = task
+    return synth_target(i) if kind == 'synth' else sound_target(i)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, 'results.json')
-    only = sys.argv[1:]        # ids of the targets to run. empty = all of them
+    jobs, only = jobs_from_args(sys.argv[1:])     # only = ids of the targets to run. empty = all of them
     old = {}
     if only and os.path.exists(path):
         with open(path) as f:
@@ -205,21 +213,26 @@ def main():
         'params': [{'name': n, 'lo': lo, 'hi': hi, 'log': log, 'unit': u} for (n, lo, hi, log, u) in PARAMS],
         'targets': [],
     }
-    todo = [('t%02d' % i, synth_target, i) for i in range(N_TARGETS)]
-    todo += [(fname[:-4], sound_target, i) for i, (group, fname, label, midi) in enumerate(SOUNDS)]
+    todo = [('t%02d' % i, ('synth', i)) for i in range(N_TARGETS)]
+    todo += [(fname[:-4], ('sound', i)) for i, (group, fname, label, midi) in enumerate(SOUNDS)]
 
-    for tid, make, i in todo:
+    # what has to be searched, and what is kept from the last run
+    tasks = []
+    for tid, task in todo:
         if only and tid not in only:
-            if tid in old:
-                results['targets'].append(old[tid])
             continue
-        if make is sound_target and not os.path.exists(os.path.join('sounds', SOUNDS[i][0], SOUNDS[i][1])):
+        if task[0] == 'sound' and not os.path.exists(os.path.join('sounds', SOUNDS[task[1]][0], SOUNDS[task[1]][1])):
             print('no file for', tid, '(run make_sounds.py first), skipped')
             continue
-        results['targets'].append(make(i))
+        tasks.append((tid, task))
+    done = {}
+    for (tid, task), entry in zip(tasks, pmap(make_target, [task for (tid, task) in tasks], jobs)):
+        done[tid] = entry
         # written after every target so a stopped run still leaves something to look at
+        results['targets'] = [done.get(t, old.get(t)) for (t, task) in todo if t in done or t in old]
         with open(path, 'w') as f:
             json.dump(results, f)
+    results['targets'] = [done.get(t, old.get(t)) for (t, task) in todo if t in done or t in old]
     with open(path, 'w') as f:
         json.dump(results, f)
 

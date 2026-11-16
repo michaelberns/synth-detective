@@ -12,6 +12,7 @@ import torch
 
 from synth import rand, render, N_PARAMS
 from losses import multiscale
+from parallel import jobs_from_args, pmap
 from search import run_ga, run_hybrid, run_cmaes, run_cmaes_restarts, run_ga_cmaes
 from compare_methods import to_hz
 
@@ -63,9 +64,10 @@ def save(rows, path='runs/compare_budget.csv'):
 
 
 if __name__ == '__main__':
-    which = [int(a) for a in sys.argv[1:]] or range(N_TARGETS)
+    jobs, args = jobs_from_args(sys.argv[1:])      # -j N runs N targets at once
+    which = [int(a) for a in args] or range(N_TARGETS)
     rows = []
-    for i in which:
-        rows += run_target(i)
+    for part in pmap(run_target, which, jobs):
+        rows += part
     save(rows)
     summarise(rows)

@@ -23,6 +23,8 @@ This repo is the working prototype, not the final repo.
     compare_methods.py   the four searches on 12 targets with 2 seeds, writes runs/compare.csv
     compare_budget.py    five searches at 2000 and at 10000 renders, writes runs/compare_budget.csv
     compare_floor.py     the plain loss against the loss with a floor on the recorded notes
+    compare_seeds.py     genetic then CMA-ES with five seeds per target, writes runs/seed_spread.json
+    parallel.py  runs the targets of a script in several processes at once
     server.py    local server for the viewer, can also run one search live
     sounds/suited      8 single notes of real instruments, the kind of sound this is made for
     sounds/not_ideal   6 sounds our synth can not make, kept to show the limit
@@ -36,8 +38,13 @@ This repo is the working prototype, not the final repo.
 ## How to run
 
     pip install torch numpy cma
-    python run.py        # several hours on a laptop cpu, only needed to redo the runs
+    python run.py -j 8   # only needed to redo the runs. -j 8 = 8 processes at once
     python server.py     # then open http://localhost:8000/viewer
+
+On a Mac the two `.command` files do the same with a double click:
+`run_everything.command` runs every experiment again from nothing and writes
+a log per step into `runs/`, `start_viewer.command` starts the server and
+opens the viewer. Every script takes `-j N`. The numbers do not depend on N.
 
 Without the server the viewer still shows the saved runs: open
 `viewer/index.html` and drop the `runs` folder on the page. The live search
@@ -138,9 +145,12 @@ run from the table above. The numbers are in `runs/seed_spread.json`.
 - The 8 saved 32 bit matches of genetic then CMA-ES, scored again in 64 bit:
   median 0.11, against the 0.27 that was stored.
 - In 32 bit the same seed ended at 0.04 on one cpu thread and at 0.92 on two.
-  In 64 bit the target is the same on one and two threads, and t00 and t04
-  searched with the same seed on one and on two threads end at the same loss
-  to 10 digits.
+  In 64 bit the number of threads still changes a loss in the 12th digit, and
+  in a test with a small budget one gradient search of 30 ended somewhere
+  else because of it. So every process now uses one thread, and more cores
+  are used by running several targets at once (`-j N`). Then the same seed
+  gives the same result on any number of cores. Between two computers or two
+  PyTorch versions the numbers can still differ.
 - 64 bit does not make the search more reliable. It makes the numbers
   repeatable and removes the floor under the low losses (the best runs now
   end below 0.001). The spread over seeds is as large as before.

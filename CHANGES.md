@@ -1,5 +1,19 @@
 # Changes
 
+## 16 November 2026, later: one click to run everything again
+
+- Every script takes `-j N` and then runs N targets at once (`parallel.py`).
+- `synth.py` sets one cpu thread per process. With two threads a loss
+  changed in the 12th digit and one gradient search of 30 ended elsewhere.
+  Checked after that with a small budget: 1 and 2 processes give identical
+  results.
+- New `compare_seeds.py`. The five seed table was made with a loose script
+  before, now it is part of the repo and prints the table.
+- `run_everything.command` runs all five experiments again from nothing,
+  `start_viewer.command` starts the viewer.
+- Viewer: the spectrogram is written straight into the canvas. The scaled
+  second canvas left white stripes in Brave.
+
 ## 16 November 2026: 64 bit floats
 
 Why
