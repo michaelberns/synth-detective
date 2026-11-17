@@ -1,65 +1,65 @@
 note,loss,pitch_cents,harmonics_db,loudness_db
-"flute, C5",plain,-3082.9,21.9,3.5
-"flute, C5",floor -40 dB,-2.5,3.1,1.8
-"flute, C5",floor -50 dB,-2.5,2.9,1.7
-"flute, C5",floor -60 dB,-1.3,3.1,1.8
-"flute, C5",floor -70 dB,-1.6,5.4,1.7
-"flute, C5",floor -80 dB,-1.5,5.9,1.8
-"flute, C5",floor -100 dB,-1201.2,16.9,3.4
-"flute, C5","floor -60 dB, loudness not matched",-1203.0,19.4,3.5
-"reed instrument, D4",plain,-1197.9,11.9,1.6
-"reed instrument, D4",floor -40 dB,1.7,3.9,0.7
-"reed instrument, D4",floor -50 dB,1.6,3.9,0.7
-"reed instrument, D4",floor -60 dB,1.3,3.9,0.9
-"reed instrument, D4",floor -70 dB,1.6,3.6,0.8
-"reed instrument, D4",floor -80 dB,2.2,3.6,0.8
-"reed instrument, D4",floor -100 dB,2.1,3.9,0.7
-"reed instrument, D4","floor -60 dB, loudness not matched",0.8,4.0,0.7
-"brass instrument, E4",plain,2.3,7.4,2.9
-"brass instrument, E4",floor -40 dB,2.8,23.1,9.4
-"brass instrument, E4",floor -50 dB,-2.3,23.1,9.4
-"brass instrument, E4",floor -60 dB,-1.6,7.8,2.3
-"brass instrument, E4",floor -70 dB,-1.4,8.9,3.4
-"brass instrument, E4",floor -80 dB,-2.3,7.7,2.3
-"brass instrument, E4",floor -100 dB,-1.1,8.7,0.6
-"brass instrument, E4","floor -60 dB, loudness not matched",-8.5,8.8,2.6
-"bowed string, E3",plain,-16.4,10.0,2.1
-"bowed string, E3",floor -40 dB,7.2,9.7,2.2
-"bowed string, E3",floor -50 dB,3.4,6.6,2.3
-"bowed string, E3",floor -60 dB,-3.0,7.2,2.1
-"bowed string, E3",floor -70 dB,0.5,6.2,1.3
-"bowed string, E3",floor -80 dB,0.9,6.6,1.0
-"bowed string, E3",floor -100 dB,-3.5,6.4,1.7
-"bowed string, E3","floor -60 dB, loudness not matched",2.9,5.8,1.9
-"organ, C4",plain,-22.1,18.5,1.6
-"organ, C4",floor -40 dB,0.5,8.7,0.6
-"organ, C4",floor -50 dB,-1.7,7.7,0.7
-"organ, C4",floor -60 dB,-2.0,6.5,0.7
-"organ, C4",floor -70 dB,-2.0,7.2,0.6
-"organ, C4",floor -80 dB,-2.3,7.7,1.5
-"organ, C4",floor -100 dB,0.4,7.7,0.7
-"organ, C4","floor -60 dB, loudness not matched",-1.7,7.0,0.9
-"piano, A#3",plain,54.7,12.5,3.6
-"piano, A#3",floor -40 dB,-1200.4,9.2,0.5
-"piano, A#3",floor -50 dB,-2.2,17.5,0.9
-"piano, A#3",floor -60 dB,1.0,17.6,0.7
-"piano, A#3",floor -70 dB,0.9,17.3,2.1
-"piano, A#3",floor -80 dB,0.2,16.9,1.1
-"piano, A#3",floor -100 dB,3.3,6.6,1.4
-"piano, A#3","floor -60 dB, loudness not matched",0.1,5.5,1.2
-"acoustic guitar, A3",plain,-1.5,6.8,1.2
-"acoustic guitar, A3",floor -40 dB,3.3,6.4,1.3
-"acoustic guitar, A3",floor -50 dB,-1.4,6.4,0.3
-"acoustic guitar, A3",floor -60 dB,-1.5,6.4,0.3
-"acoustic guitar, A3",floor -70 dB,-1.1,6.7,1.1
-"acoustic guitar, A3",floor -80 dB,-0.2,6.5,0.8
-"acoustic guitar, A3",floor -100 dB,0.2,6.6,0.5
-"acoustic guitar, A3","floor -60 dB, loudness not matched",0.6,6.1,1.4
-"electric bass, G2",plain,-23.0,13.5,5.4
-"electric bass, G2",floor -40 dB,-1.1,3.8,1.3
-"electric bass, G2",floor -50 dB,1.8,3.0,2.9
-"electric bass, G2",floor -60 dB,-1.0,3.3,2.3
-"electric bass, G2",floor -70 dB,2.8,7.0,1.7
-"electric bass, G2",floor -80 dB,2.9,6.4,2.8
-"electric bass, G2",floor -100 dB,3.2,10.7,6.8
-"electric bass, G2","floor -60 dB, loudness not matched",2.5,3.8,3.0
+"flute, C5",plain,-1240.4,25.6,4.4
+"flute, C5",floor -40 dB,-2.4,3.2,2.2
+"flute, C5",floor -50 dB,-1.7,3.4,1.8
+"flute, C5",floor -60 dB,-1.9,3.0,1.8
+"flute, C5",floor -70 dB,-2.3,3.6,1.7
+"flute, C5",floor -80 dB,-1.5,5.8,1.7
+"flute, C5",floor -100 dB,-1206.3,14.7,1.8
+"flute, C5","floor -60 dB, loudness not matched",-1213.3,19.4,3.2
+"reed instrument, D4",plain,-3.9,6.4,2.2
+"reed instrument, D4",floor -40 dB,0.9,3.5,0.8
+"reed instrument, D4",floor -50 dB,0.5,3.9,0.9
+"reed instrument, D4",floor -60 dB,1.1,3.7,0.8
+"reed instrument, D4",floor -70 dB,1.1,3.4,0.7
+"reed instrument, D4",floor -80 dB,1.1,3.6,0.7
+"reed instrument, D4",floor -100 dB,2.7,4.0,0.7
+"reed instrument, D4","floor -60 dB, loudness not matched",1.5,3.8,0.9
+"brass instrument, E4",plain,4.6,8.3,2.8
+"brass instrument, E4",floor -40 dB,-4.1,23.1,9.7
+"brass instrument, E4",floor -50 dB,3.6,23.1,9.4
+"brass instrument, E4",floor -60 dB,-0.1,9.2,2.8
+"brass instrument, E4",floor -70 dB,-1.8,8.7,2.0
+"brass instrument, E4",floor -80 dB,-0.2,8.2,1.8
+"brass instrument, E4",floor -100 dB,1.0,7.9,3.2
+"brass instrument, E4","floor -60 dB, loudness not matched",-4.2,9.0,3.5
+"bowed string, E3",plain,-19.7,9.9,2.3
+"bowed string, E3",floor -40 dB,4.2,9.0,3.4
+"bowed string, E3",floor -50 dB,5.1,8.1,1.4
+"bowed string, E3",floor -60 dB,2.1,7.2,2.1
+"bowed string, E3",floor -70 dB,-0.1,5.9,1.5
+"bowed string, E3",floor -80 dB,1.3,6.2,1.0
+"bowed string, E3",floor -100 dB,-3.2,6.6,1.4
+"bowed string, E3","floor -60 dB, loudness not matched",0.7,6.0,1.6
+"organ, C4",plain,-15.8,15.1,1.6
+"organ, C4",floor -40 dB,-2.0,8.3,0.7
+"organ, C4",floor -50 dB,-1.8,6.7,1.2
+"organ, C4",floor -60 dB,-1.5,7.2,0.6
+"organ, C4",floor -70 dB,-1.8,7.2,0.6
+"organ, C4",floor -80 dB,-2.1,8.1,1.5
+"organ, C4",floor -100 dB,0.4,7.8,0.7
+"organ, C4","floor -60 dB, loudness not matched",-1.6,7.2,1.3
+"piano, A#3",plain,-5.5,17.1,1.3
+"piano, A#3",floor -40 dB,-1200.3,9.0,1.3
+"piano, A#3",floor -50 dB,0.7,17.7,0.9
+"piano, A#3",floor -60 dB,0.6,15.4,0.9
+"piano, A#3",floor -70 dB,0.4,17.5,1.1
+"piano, A#3",floor -80 dB,-2.7,16.6,1.0
+"piano, A#3",floor -100 dB,5.9,4.6,1.5
+"piano, A#3","floor -60 dB, loudness not matched",1.6,4.3,1.3
+"acoustic guitar, A3",plain,1.2,10.4,2.2
+"acoustic guitar, A3",floor -40 dB,0.4,6.4,2.2
+"acoustic guitar, A3",floor -50 dB,0.1,7.0,0.2
+"acoustic guitar, A3",floor -60 dB,-0.2,6.5,0.2
+"acoustic guitar, A3",floor -70 dB,-1.2,6.3,0.3
+"acoustic guitar, A3",floor -80 dB,-0.1,6.8,0.3
+"acoustic guitar, A3",floor -100 dB,-0.9,7.2,0.7
+"acoustic guitar, A3","floor -60 dB, loudness not matched",0.8,6.4,1.0
+"electric bass, G2",plain,30.9,16.1,6.3
+"electric bass, G2",floor -40 dB,3.5,2.7,2.4
+"electric bass, G2",floor -50 dB,0.0,3.0,2.7
+"electric bass, G2",floor -60 dB,0.8,4.4,3.2
+"electric bass, G2",floor -70 dB,3.6,2.8,2.5
+"electric bass, G2",floor -80 dB,-0.9,4.5,3.1
+"electric bass, G2",floor -100 dB,-12.6,10.7,5.5
+"electric bass, G2","floor -60 dB, loudness not matched",5.6,4.0,2.7

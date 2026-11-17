@@ -1,5 +1,21 @@
 # Changes
 
+## 16 November 2026, evening: all results from one local run
+
+- `run_everything.command` was run on the Mac (Python 3.9, PyTorch 2.8).
+  Every file in `runs/` and every table in the README, the status page and
+  the theory page now comes from that run.
+- What changed in the picture:
+  - Genetic then CMA-ES, five seeds per target: median of the target medians
+    1.25, not 0.24 as on the other computer. 14 of 40 runs below 0.1 (15
+    there). The README now reports the share of runs and not one median.
+  - Budget experiment: plain CMA-ES has the lowest median at 10000 renders
+    (0.34), genetic then CMA-ES 1.06. The README no longer calls one CMA-ES
+    version the best.
+  - Recorded notes: same picture as before, numbers moved in the last digit.
+- New section "Known limits of the method" in `REPORT.md`, and more points
+  under "Not done yet" in the README.
+
 ## 16 November 2026, later: one click to run everything again
 
 - Every script takes `-j N` and then runs N targets at once (`parallel.py`).
