@@ -1,5 +1,41 @@
 # Changes
 
+## 3 December 2026: warm start, from the feedback on the progress report
+
+Why
+
+- The feedback points to SpiegeLib and Shier's thesis. Their main idea: a
+  network guesses the settings and the search starts there. Our weak point is
+  that the seed decides how a search ends, and a learned start aims at that.
+
+Code
+
+- New `warmstart.py`: features, the network, training on sounds from our own
+  synth, `guess(target)`. Writes `warm/`.
+- `search.py`: `run_cmaes` takes an optional `start` (nothing changes without
+  it). New `run_guess`, `run_warm_cmaes`, `run_warm_grad`.
+- `losses.py`: new `log_spectral_distance`. It is not in `LOSSES`, so no
+  saved result and no search changes.
+- New `compare_warm.py`, the fifth experiment. New `run_warm.command`, and
+  two more steps at the end of `run_everything.command`.
+- README: fifth experiment described. No results yet, the run on the Mac is
+  still to do.
+
+Viewer
+
+- `compare_warm.py` adds the first seed of the new searches to
+  `runs/results.json`: the guess of the network, CMA-ES, guess then CMA-ES and
+  guess then gradient. They show up under every target like the other
+  searches, and they can be started live (`run.py`: four more entries in
+  `SEARCHES`, the experiment of `run.py` itself is unchanged).
+- The guess can be seen and heard on its own. When a warm search is selected,
+  the settings table has the guess as a column next to the result.
+- `viewer/theory.html`: new entry "Warm start (guess, then search)".
+
+Not done
+
+- The results are not in the README and the theory page yet.
+
 ## 16 November 2026, evening: all results from one local run
 
 - `run_everything.command` was run on the Mac (Python 3.9, PyTorch 2.8).

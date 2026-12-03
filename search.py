@@ -157,14 +157,15 @@ def run_hybrid(target, loss_fn, budget=2000, pop_size=32, top=8, lr=0.02, seed=0
     return best, history
 
 
-def run_cmaes(target, loss_fn, budget=2000, pop_size=32, sigma=0.25, seed=0, on_step=None):
+def run_cmaes(target, loss_fn, budget=2000, pop_size=32, sigma=0.25, seed=0, on_step=None, start=None):
     """CMA-ES (Hansen and Ostermeier 2001), using the cma package.
     Like the genetic algorithm it only needs the loss of each candidate. The
     difference: it keeps a mean and a covariance matrix of the good candidates
     and samples the next round from them, so the step size and the search
-    directions adapt while it runs."""
+    directions adapt while it runs.
+    start: optional settings to begin at. The middle of every setting if not given."""
     import cma
-    es = cma.CMAEvolutionStrategy([0.5] * N_PARAMS, sigma,
+    es = cma.CMAEvolutionStrategy([0.5] * N_PARAMS if start is None else start.tolist(), sigma,
                                   {'bounds': [0, 1], 'popsize': pop_size, 'seed': seed + 1, 'verbose': -9})
     best_loss, best_p = float('inf'), None
     history = []
@@ -251,3 +252,62 @@ def run_ga_cmaes(target, loss_fn, budget=2000, pop_size=32, sigma=0.1, seed=0, o
             if on_step and on_step(renders, best_loss, best_p) == 'stop':
                 break
     return best_p, history
+
+
+# ---- warm start: a network guesses the settings, the search begins at the guess.
+# The network is trained once by warmstart.py. kind = 'settings' or 'sound'
+# picks which of the two networks is asked (see warmstart.py).
+
+def run_guess(target, loss_fn, budget=1, seed=0, on_step=None, kind='settings'):
+    """No search at all: the guess of the network is the answer. One render."""
+    from warmstart import guess
+    p = guess(target, kind)
+    with torch.no_grad():
+        loss = loss_fn(render(p[None, :]), target).item()
+    if on_step:
+        on_step(1, loss, p)
+    return p, [(1, loss)]
+
+
+def run_warm_cmaes(target, loss_fn, budget=2000, pop_size=32, sigma=0.1, seed=0, on_step=None, kind='settings'):
+    """The network guesses the settings, then CMA-ES starts at the guess with a
+    small step size. The guess counts as one render."""
+    p0, history = run_guess(target, loss_fn, on_step=on_step, kind=kind)
+    loss0 = history[0][1]
+
+    def shifted(renders, loss, params):
+        # keep counting renders after the guess, and never report worse than the guess
+        if on_step:
+            if loss > loss0:
+                return on_step(1 + renders, loss0, p0)
+            return on_step(1 + renders, loss, params)
+
+    best, h = run_cmaes(target, loss_fn, budget=budget - 1, pop_size=pop_size, sigma=sigma, seed=seed,
+                        on_step=shifted, start=p0)
+    history = history + [(1 + r, min(l, loss0)) for (r, l) in h]
+    if h[-1][1] > loss0:
+        best = p0
+    return best, history
+
+
+def run_warm_grad(target, loss_fn, budget=2000, restarts=8, lr=0.02, spread=0.05, seed=0, on_step=None, kind='settings'):
+    """The network guesses the settings, then the gradient method starts there.
+    The first restart is the guess itself, the others are the guess with a
+    little noise on it. The guess counts as one render."""
+    p0, history = run_guess(target, loss_fn, on_step=on_step, kind=kind)
+    loss0 = history[0][1]
+    g = torch.Generator().manual_seed(seed)
+    start = (p0[None, :] + spread * randn(restarts, N_PARAMS, generator=g)).clamp(0, 1)
+    start[0] = p0
+
+    def shifted(renders, loss, params):
+        if on_step:
+            if loss > loss0:
+                return on_step(1 + renders, loss0, p0)
+            return on_step(1 + renders, loss, params)
+
+    best, h = run_grad(target, loss_fn, budget=budget - 1, lr=lr, seed=seed, on_step=shifted, start=start)
+    history = history + [(1 + r, min(l, loss0)) for (r, l) in h]
+    if h[-1][1] > loss0:
+        best = p0
+    return best, history

@@ -52,6 +52,7 @@
   <a href="#hybrid">Genetic then gradient</a>
   <a href="#gradpitch">Gradient with pitch start</a>
   <a href="#cmaes">CMA-ES</a>
+  <a href="#warm">Warm start (guess, then search)</a>
   <div class="group">similarity measures</div>
   <a href="#multiscale">Multi scale spectral</a>
   <a href="#logmel">Log mel</a>
@@ -482,6 +483,66 @@ C ← (1 − c) · C + c · (spread of the steps that worked)
   <li>It still fails on some targets. t09 ends an octave too low with every search we tried.</li>
 </ul>
 </article>
+
+<!-- ------------------------------------------------------------ -->
+<article id="warm">
+<h1>Warm start (guess, then search)</h1>
+<p class="lead">A small network listens to the target and guesses the settings. The search starts at that guess.</p>
+
+<h2>The idea</h2>
+<p>All searches above start cold. They know nothing about the target and begin at a random place, or in
+the middle of every setting. That is like looking for a house in a city without an address. Sometimes
+the search ends in the wrong part of town and stays there. This is why the random seed decides so much.</p>
+<p>With a warm start a small network listens to the target first and says roughly which settings it
+could be. That is the neighbourhood. The guess itself is not a good match yet. The search then starts
+at the guess and only has to do the last part, the fine work. It is the same search as before, only
+the start is different.</p>
+<p>The network learns this once, before any search. Our synth makes 60000 sounds from random settings.
+For each one the network sees the sound and the settings that made it, and learns to go from the
+sound back to the settings. No data set is needed, the synth makes its own.</p>
+
+<h2>Step by step</h2>
+<ol>
+  <li>Once, before any search: render 60000 random sounds with our synth and train the network on them (<code>warmstart.py</code>).</li>
+  <li>For a target: turn the sound into a log mel picture (64 bands, 32 points in time).</li>
+  <li>The network turns the picture into 10 numbers between 0 and 1. That is the guess. It costs one render to hear it.</li>
+  <li>Guess then CMA-ES: CMA-ES starts with its centre at the guess and a small cloud (σ = 0.1). Cold it starts in the middle with σ = 0.25.</li>
+  <li>Guess then gradient: the gradient method starts at the guess and at 7 copies of it with a little noise.</li>
+  <li>The search runs as usual. If it never beats the guess, the guess is the answer.</li>
+</ol>
+
+<h2>Formula</h2>
+<div class="f">training:   minimise  mean | network(picture of render(p)) − p |    p = random settings
+
+guess:      p<sub>0</sub> = network(picture of the target)
+
+search:     CMA-ES with m = p<sub>0</sub>, σ = 0.1        or        gradient method from p<sub>0</sub></div>
+<p>The network has four small convolution layers and two dense layers, about 590 000 weights. It is
+trained for 30 rounds over the 60000 sounds.</p>
+
+<h2>In our code</h2>
+<p><code>warmstart.py</code> trains the network and has <code>guess(target)</code>. <code>search.py</code>
+has <code>run_guess</code>, <code>run_warm_cmaes</code> and <code>run_warm_grad</code>. Compared with a
+cold start in <code>compare_warm.py</code>. In the viewer the guess is in the list of every target as
+"guess of the network", so it can be seen and heard next to the match the search made from it.</p>
+
+<h2>Where it comes from</h2>
+<ul>
+  <li>J. Shier, G. Tzanetakis, K. McNally, "Spiegelib: An automatic synthesizer programming library", Audio Engineering Society Convention 148, 2020. <a href="https://github.com/spiegelib/spiegelib">github.com/spiegelib/spiegelib</a></li>
+  <li>J. Shier, "The Synthesizer Programming Problem: Improving the Usability of Sound Synthesizers", thesis, University of Victoria, 2021. There a network guesses the settings of a VST synth and a genetic algorithm starts from the guess. The hybrid reaches about the same audio error as the plain genetic algorithm in about 40 % of the time.</li>
+</ul>
+<p>What is different here: their synth is a black box, so only a search that needs no slope can follow
+the guess. Our synth is differentiable, so the gradient method can start at the guess as well.</p>
+
+<h2>What to watch for</h2>
+<ul>
+  <li>The network has only heard our own synth. On a recording its guess is weaker.</li>
+  <li>The 62000 renders for training are spent once. They are not counted in the renders of a search.</li>
+  <li>Our own targets are not among the training sounds, but they come from the same synth with the same random settings. That is the easy case.</li>
+  <li>The results of the comparison are in the README, fifth experiment.</li>
+</ul>
+</article>
+
 
 <!-- ------------------------------------------------------------ -->
 <article id="multiscale">

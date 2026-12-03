@@ -103,5 +103,19 @@ def waveform(x, y):
     return ((x - y) ** 2).mean(dim=1)
 
 
+# Log spectral distance in dB. Shier (2021) scores his matches with it. No
+# search here is guided by it, so it is a check from outside: a match that is
+# only good in the eyes of its own loss would stand out. Levels below floor_db
+# count as silence, and the match is brought to the loudness of the target.
+def log_spectral_distance(x, y, floor_db=-60.0):
+    x = match_level(x, y)
+    n = 1024
+    X = stft_mag(x, n, n // 4)
+    Y = stft_mag(y, n, n // 4)
+    floor = (n / 4) * 10 ** (floor_db / 20)
+    d = 20 * torch.log10((X + floor) / (Y + floor))
+    return d.pow(2).mean(dim=1).sqrt().mean(dim=1)       # rms over frequency, then the mean over time
+
+
 LOSSES = {'multiscale': multiscale, 'multiscale_floor': multiscale_floor, 'logmel': logmel, 'mfcc': mfcc,
           'waveform': waveform}

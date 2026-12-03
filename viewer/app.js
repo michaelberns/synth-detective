@@ -196,10 +196,15 @@ function fmtDur(d) {
   return d.toFixed(d < 10 ? 2 : 1) + ' s';
 }
 
+// the last four are the warm start: a network guesses the settings and the search starts there
+// (compare_warm.py). cmaes is the same search from a cold start, to compare with.
 var METHOD_NAMES = { ga: 'genetic', grad: 'gradient', hybrid: 'genetic then gradient', grad_pitch: 'gradient, pitch start',
-                     ga_cmaes: 'genetic then CMA-ES' };
-var METHOD_SHORT = { ga: 'gen.', grad: 'grad.', hybrid: 'hybrid', grad_pitch: 'g.pitch', ga_cmaes: 'gen+cma' };
-var METHOD_DASH = { ga: [], grad: [4, 3], hybrid: [9, 3], grad_pitch: [1, 3], ga_cmaes: [12, 3, 2, 3] };
+                     ga_cmaes: 'genetic then CMA-ES', cmaes: 'CMA-ES', guess: 'guess of the network',
+                     warm_cmaes: 'guess then CMA-ES', warm_grad: 'guess then gradient' };
+var METHOD_SHORT = { ga: 'gen.', grad: 'grad.', hybrid: 'hybrid', grad_pitch: 'g.pitch', ga_cmaes: 'gen+cma',
+                     cmaes: 'cma', guess: 'guess', warm_cmaes: 'guess+cma', warm_grad: 'guess+grad' };
+var METHOD_DASH = { ga: [], grad: [4, 3], hybrid: [9, 3], grad_pitch: [1, 3], ga_cmaes: [12, 3, 2, 3],
+                    cmaes: [2, 2], guess: [1, 6], warm_cmaes: [16, 2], warm_grad: [6, 2, 1, 2] };
 
 // most searches get run.budget renders, a run can say that it got more
 function budgetOf(r) {
@@ -436,6 +441,10 @@ function renderInfo() {
 
   // columns: genetic and gradient as the reference, plus whatever is selected as B
   var cols = t.runs.filter(function (r) { return r.name === 'ga' || r.name === 'grad'; });
+  // a warm search started at the guess of the network, so the guess stands next to it
+  var guessRun = t.runs.filter(function (r) { return r.name === 'guess'; })[0];
+  var warm = !!(b && /^warm_/.test(b.method) && guessRun);
+  if (warm) cols.push(guessRun);
   if (b && cols.indexOf(b) < 0) cols.push(b);
 
   // second column: the true settings. a recorded note only has its pitch, other recordings have nothing.
@@ -445,6 +454,11 @@ function renderInfo() {
     // what our synth can not do with this recording, and what could be done about it (from run.py)
     h += '<div class="limit"><b>' + (t.group === 'suited' ? 'still off' : 'why it fails') + '</b> ' + t.limit +
          '<br><b>could help</b> ' + t.potential + '</div>';
+  }
+  if (warm) {
+    h += '<p>This search had a warm start. A small network listened to the target and guessed the settings, ' +
+         'and the search began at that guess. The column "guess" is where it began. To see and hear the guess, ' +
+         'click "guess of the network" in the list on the left.</p>';
   }
   h += '<table><tr><th></th>' + (ref ? '<th>' + ref + '</th>' : '');
   cols.forEach(function (r) {
@@ -616,7 +630,8 @@ var bigWhat = '';
 var bigTarget = '';
 var hiddenCurves = {};   // searches that are switched off in the list, by name
 var curveMouse = null;
-var CURVE_COLORS = { ga: '#e4e4e4', grad: '#f87171', hybrid: '#5fd38d', grad_pitch: '#e8d44d', ga_cmaes: '#a78bfa' };
+var CURVE_COLORS = { ga: '#e4e4e4', grad: '#f87171', hybrid: '#5fd38d', grad_pitch: '#e8d44d', ga_cmaes: '#a78bfa',
+                     cmaes: '#60a5fa', guess: '#9ca3af', warm_cmaes: '#fb923c', warm_grad: '#f472b6' };
 
 function curveKey(r) { return r.live ? 'live' : r.name; }
 function curveColor(r) { return r.live ? '#2dd4bf' : (CURVE_COLORS[r.method] || '#e4e4e4'); }
