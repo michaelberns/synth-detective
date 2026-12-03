@@ -52,7 +52,7 @@
   <a href="#hybrid">Genetic then gradient</a>
   <a href="#gradpitch">Gradient with pitch start</a>
   <a href="#cmaes">CMA-ES</a>
-  <a href="#warm">Warm start (guess, then search)</a>
+  <a href="#warm">Warm start</a>
   <div class="group">similarity measures</div>
   <a href="#multiscale">Multi scale spectral</a>
   <a href="#logmel">Log mel</a>
@@ -486,59 +486,64 @@ C ← (1 − c) · C + c · (spread of the steps that worked)
 
 <!-- ------------------------------------------------------------ -->
 <article id="warm">
-<h1>Warm start (guess, then search)</h1>
-<p class="lead">A small network listens to the target and guesses the settings. The search starts at that guess.</p>
+<h1>Warm start (learned initialisation)</h1>
+<p class="lead">A parameter estimation network predicts the settings from the target audio. The search is initialised at that estimate and not at a random point.</p>
 
 <h2>The idea</h2>
-<p>All searches above start cold. They know nothing about the target and begin at a random place, or in
-the middle of every setting. That is like looking for a house in a city without an address. Sometimes
-the search ends in the wrong part of town and stays there. This is why the random seed decides so much.</p>
-<p>With a warm start a small network listens to the target first and says roughly which settings it
-could be. That is the neighbourhood. The guess itself is not a good match yet. The search then starts
-at the guess and only has to do the last part, the fine work. It is the same search as before, only
-the start is different.</p>
-<p>The network learns this once, before any search. Our synth makes 60000 sounds from random settings.
-For each one the network sees the sound and the settings that made it, and learns to go from the
-sound back to the settings. No data set is needed, the synth makes its own.</p>
+<p>Every search above is a cold start. It has no prior knowledge of the target, so it is initialised
+at random settings or in the middle of the range. On our loss surface that often decides the result:
+a run that starts in the basin of a wrong local minimum (a wrong pitch, an FM sound that fits about
+as well) stays there. This is the seed dependence we measured.</p>
+<p>A warm start replaces the random initialisation with an informed one. A neural network is trained
+to invert the synth: audio in, settings out. Its estimate is not precise enough to be the answer, but
+it lies close to the right basin. The iterative search then only has to refine it. This is a hybrid
+of a learned estimator (one forward pass, coarse) and an iterative optimiser (many renders, precise).</p>
+<p>The network is trained once, in a supervised way, on data the synth generates itself: 60000 sounds
+rendered from random settings, each paired with the settings that made it. No external data set is
+needed.</p>
 
 <h2>Step by step</h2>
 <ol>
-  <li>Once, before any search: render 60000 random sounds with our synth and train the network on them (<code>warmstart.py</code>).</li>
-  <li>For a target: turn the sound into a log mel picture (64 bands, 32 points in time).</li>
-  <li>The network turns the picture into 10 numbers between 0 and 1. That is the guess. It costs one render to hear it.</li>
-  <li>Guess then CMA-ES: CMA-ES starts with its centre at the guess and a small cloud (σ = 0.1). Cold it starts in the middle with σ = 0.25.</li>
-  <li>Guess then gradient: the gradient method starts at the guess and at 7 copies of it with a little noise.</li>
-  <li>The search runs as usual. If it never beats the guess, the guess is the answer.</li>
+  <li>Offline, once: render 60000 random sounds with our synth and train the network on the pairs (sound, settings) (<code>warmstart.py</code>).</li>
+  <li>For a target: compute its log mel spectrogram (64 bands, 32 frames).</li>
+  <li>One forward pass of the network gives the initial estimate p<sub>0</sub>, 10 settings in 0..1. Rendering it costs one render.</li>
+  <li>CMA-ES, warm start: the mean is initialised at p<sub>0</sub> with a small step size (σ = 0.1). The cold start uses the middle of the range and σ = 0.25.</li>
+  <li>Gradient, warm start: the restarts are initialised at p<sub>0</sub> and at 7 perturbed copies of it.</li>
+  <li>The search runs as usual. If it never improves on p<sub>0</sub>, p<sub>0</sub> is returned.</li>
 </ol>
 
 <h2>Formula</h2>
-<div class="f">training:   minimise  mean | network(picture of render(p)) − p |    p = random settings
+<div class="f">training:   min<sub>θ</sub>  E<sub>p</sub> ‖ f<sub>θ</sub>( logmel( synth(p) ) ) − p ‖<sub>1</sub>         p uniform in [0, 1]<sup>10</sup>
 
-guess:      p<sub>0</sub> = network(picture of the target)
+estimate:   p<sub>0</sub> = f<sub>θ</sub>( logmel( target ) )
 
-search:     CMA-ES with m = p<sub>0</sub>, σ = 0.1        or        gradient method from p<sub>0</sub></div>
-<p>The network has four small convolution layers and two dense layers, about 590 000 weights. It is
-trained for 30 rounds over the 60000 sounds.</p>
+search:     CMA-ES with m = p<sub>0</sub>, σ = 0.1        or        gradient descent from p<sub>0</sub></div>
+<p>f<sub>θ</sub> is a small convolutional network: four convolution layers, two dense layers, a
+sigmoid output, about 590 000 weights. It is trained with Adam for 30 epochs. The loss is the mean
+absolute error of the settings (a parameter loss).</p>
 
 <h2>In our code</h2>
-<p><code>warmstart.py</code> trains the network and has <code>guess(target)</code>. <code>search.py</code>
-has <code>run_guess</code>, <code>run_warm_cmaes</code> and <code>run_warm_grad</code>. Compared with a
-cold start in <code>compare_warm.py</code>. In the viewer the guess is in the list of every target as
-"guess of the network", so it can be seen and heard next to the match the search made from it.</p>
+<p><code>warmstart.py</code> trains the network and has <code>estimate(target)</code>. <code>search.py</code>
+has <code>run_estimate</code>, <code>run_warm_cmaes</code> and <code>run_warm_grad</code>. Compared with a
+cold start in <code>compare_warm.py</code>. In the viewer the initial estimate is listed under every
+target as "network estimate", so the starting point can be seen and heard next to the final match.</p>
 
 <h2>Where it comes from</h2>
 <ul>
   <li>J. Shier, G. Tzanetakis, K. McNally, "Spiegelib: An automatic synthesizer programming library", Audio Engineering Society Convention 148, 2020. <a href="https://github.com/spiegelib/spiegelib">github.com/spiegelib/spiegelib</a></li>
-  <li>J. Shier, "The Synthesizer Programming Problem: Improving the Usability of Sound Synthesizers", thesis, University of Victoria, 2021. There a network guesses the settings of a VST synth and a genetic algorithm starts from the guess. The hybrid reaches about the same audio error as the plain genetic algorithm in about 40 % of the time.</li>
+  <li>J. Shier, "The Synthesizer Programming Problem: Improving the Usability of Sound Synthesizers", thesis, University of Victoria, 2021. Chapter 5 warm starts a multi objective genetic algorithm (NSGA-III) with the prediction of a recurrent network, on a VST FM synth. The hybrid reaches about the same audio error as the plain genetic algorithm in about 40 % of the time.</li>
 </ul>
-<p>What is different here: their synth is a black box, so only a search that needs no slope can follow
-the guess. Our synth is differentiable, so the gradient method can start at the guess as well.</p>
+<p>What is different here: their synth is a black box, so only a derivative free search can follow
+the estimate. Our synth is differentiable, so gradient descent can be warm started as well, and the
+network could also be trained with a spectral loss through the synth (optional second network in
+<code>warmstart.py</code>).</p>
 
 <h2>What to watch for</h2>
 <ul>
-  <li>The network has only heard our own synth. On a recording its guess is weaker.</li>
-  <li>The 62000 renders for training are spent once. They are not counted in the renders of a search.</li>
-  <li>Our own targets are not among the training sounds, but they come from the same synth with the same random settings. That is the easy case.</li>
+  <li>Domain gap. The network is trained on our own synth only. A recording is out of distribution, so its estimate is weaker there.</li>
+  <li>Cost. The 62000 renders for training are spent once (amortised over all targets). They are not counted in the budget of a search.</li>
+  <li>Our own targets are not in the training set, but they are drawn from the same distribution. That is the easy case.</li>
+  <li>The parameter loss punishes settings that do not change the sound (the FM ratio at FM depth 0). The estimate can be worse in settings than it sounds.</li>
   <li>The results of the comparison are in the README, fifth experiment.</li>
 </ul>
 </article>

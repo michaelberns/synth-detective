@@ -1,7 +1,7 @@
-# Does a learned start help the search?
+# Does a warm start help the search?
 #
-# A network guesses the settings (warmstart.py), then a search starts at the
-# guess. Compared with the same searches started cold, on our 8 own targets
+# A parameter estimation network predicts the settings (warmstart.py), and the
+# search is initialised at that estimate. Compared with a cold start, on our 8 own targets
 # and on the 8 recorded notes, with five seeds each and 10000 renders.
 #
 #   python warmstart.py -j 8         first, once: trains the network
@@ -27,7 +27,7 @@ import torch
 import warmstart
 from synth import render, rand, N_PARAMS, PARAMS
 from losses import multiscale, multiscale_floor, log_spectral_distance
-from search import run_cmaes, run_ga_cmaes, run_guess, run_warm_cmaes, run_warm_grad
+from search import run_cmaes, run_ga_cmaes, run_estimate, run_warm_cmaes, run_warm_grad
 from evaluate import report_card
 from run import SOUNDS, load_wav, save_wav, score_match
 from parallel import jobs_from_args, pmap
@@ -40,15 +40,15 @@ OUT = os.path.join('runs', 'compare_warm.json')
 
 # name, search, which network it starts from (None = cold start), name in the tables
 METHODS = [
-    ('cmaes', run_cmaes, None, 'CMA-ES'),
-    ('ga_cmaes', run_ga_cmaes, None, 'genetic then CMA-ES'),
-    ('warm_cmaes', run_warm_cmaes, 'settings', 'guess then CMA-ES'),
-    ('warm_grad', run_warm_grad, 'settings', 'guess then gradient'),
-    ('warm_cmaes_sound', run_warm_cmaes, 'sound', 'guess (second network) then CMA-ES'),
+    ('cmaes', run_cmaes, None, 'CMA-ES, cold start'),
+    ('ga_cmaes', run_ga_cmaes, None, 'genetic then CMA-ES, cold start'),
+    ('warm_cmaes', run_warm_cmaes, 'settings', 'CMA-ES, warm start'),
+    ('warm_grad', run_warm_grad, 'settings', 'gradient, warm start'),
+    ('warm_cmaes_sound', run_warm_cmaes, 'sound', 'CMA-ES, warm start (spectral loss network)'),
 ]
 NOTES = [s for s in SOUNDS if s[0] == 'suited']
 # these go into the viewer. genetic then CMA-ES is there already, from run.py with the same seed
-IN_VIEWER = ['guess', 'cmaes', 'warm_cmaes', 'warm_grad']
+IN_VIEWER = ['estimate', 'cmaes', 'warm_cmaes', 'warm_grad']
 
 
 def semitones(p_found, p_true):
@@ -93,15 +93,15 @@ def run_target(task):
 
     rows, shown = [], []
     loss_name = 'multiscale' if kind == 'synth' else 'multiscale_floor'
-    nets = [n for n in ('settings', 'sound') if os.path.exists(os.path.join(folder, 'guesser_%s.pt' % n))]
-    # the guess alone, no search. it does not depend on a seed
+    nets = [n for n in ('settings', 'sound') if os.path.exists(os.path.join(folder, 'estimator_%s.pt' % n))]
+    # the network estimate alone, no search. it does not depend on a seed
     for net in nets:
-        best, history = run_guess(target, loss_fn, kind=net)
-        rows.append(score({'kind': kind, 'target': tid, 'method': 'guess_' + net, 'seed': None, 'seconds': 0.0}, best, history))
+        best, history = run_estimate(target, loss_fn, kind=net)
+        rows.append(score({'kind': kind, 'target': tid, 'method': 'estimate_' + net, 'seed': None, 'seconds': 0.0}, best, history))
         rows[-1]['at'] = {}
         if net == 'settings':
-            # in the loss plot the guess is a flat line: this is where every warm search begins
-            shown.append({'target': tid, 'name': 'guess', 'loss': loss_name, 'budget': budget, 'seed': None,
+            # in the loss plot the estimate is a flat line: this is where every warm start begins
+            shown.append({'target': tid, 'name': 'estimate', 'loss': loss_name, 'budget': budget, 'seed': None,
                           'params': best.tolist(), 'history': [[1, history[0][1]], [budget, history[0][1]]]})
     for name, search, net, label in METHODS:
         if net and net not in nets:
@@ -162,8 +162,9 @@ def cell(x, fmt='%.2f'):
 def summarise(rows, budget):
     marks = [m for m in MARKS if m <= budget]
     labels = {name: label for (name, search, net, label) in METHODS}
-    labels.update(guess_settings='guess alone, no search', guess_sound='guess alone (second network)')
-    order = ['guess_settings', 'guess_sound'] + [m[0] for m in METHODS]
+    labels.update(estimate_settings='network estimate alone, no search',
+                  estimate_sound='network estimate alone (spectral loss network)')
+    order = ['estimate_settings', 'estimate_sound'] + [m[0] for m in METHODS]
 
     for kind, title, low in (('synth', 'our own targets (multi scale loss)', 0.1),
                              ('note', 'recorded notes (multi scale loss with a floor)', None)):
@@ -182,7 +183,7 @@ def summarise(rows, budget):
             r = [x for x in part if x['method'] == name]
             if not r:
                 continue
-            if name.startswith('guess_'):
+            if name.startswith('estimate_'):
                 print('| %s | %s after 1 render |' % (labels[name], cell(med([x['loss'] for x in r]))) + ' |' * (len(marks) - 1))
                 continue
             # genetic then CMA-ES plans its two parts by the full budget, so only its end point can be compared
@@ -202,7 +203,7 @@ def summarise(rows, budget):
                     continue
                 losses = [x['loss'] for x in r]
                 spread = '-'
-                if not name.startswith('guess_'):
+                if not name.startswith('estimate_'):
                     per = [[x['loss'] for x in r if x['target'] == t] for t in targets]
                     spread = '%.2f' % statistics.median([max(p) - min(p) for p in per if p])
                 print('| %s | %d | %d | %d | %d | %d | %.3f | %.1f dB | %s |' % (
@@ -234,7 +235,7 @@ def main():
     quick = 'quick' in args
     budget, seed_steps, folder = (2000, SEED_STEPS[:1], 'warm_quick') if quick else (BUDGET, SEED_STEPS, 'warm')
     out = OUT.replace('.json', '_quick.json') if quick else OUT
-    if not os.path.exists(os.path.join(folder, 'guesser_settings.pt')):
+    if not os.path.exists(os.path.join(folder, 'estimator_settings.pt')):
         print('no trained network in %s/. Run "python warmstart.py%s" first.' % (folder, ' quick' if quick else ''))
         return
 

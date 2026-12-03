@@ -254,14 +254,15 @@ def run_ga_cmaes(target, loss_fn, budget=2000, pop_size=32, sigma=0.1, seed=0, o
     return best_p, history
 
 
-# ---- warm start: a network guesses the settings, the search begins at the guess.
+# ---- warm start: a parameter estimation network predicts the settings from the
+# target audio, and the search is initialised at that estimate.
 # The network is trained once by warmstart.py. kind = 'settings' or 'sound'
-# picks which of the two networks is asked (see warmstart.py).
+# picks which of the two networks is used (see warmstart.py).
 
-def run_guess(target, loss_fn, budget=1, seed=0, on_step=None, kind='settings'):
-    """No search at all: the guess of the network is the answer. One render."""
-    from warmstart import guess
-    p = guess(target, kind)
+def run_estimate(target, loss_fn, budget=1, seed=0, on_step=None, kind='settings'):
+    """No search at all: the estimate of the network is the answer. One render."""
+    from warmstart import estimate
+    p = estimate(target, kind)
     with torch.no_grad():
         loss = loss_fn(render(p[None, :]), target).item()
     if on_step:
@@ -270,13 +271,13 @@ def run_guess(target, loss_fn, budget=1, seed=0, on_step=None, kind='settings'):
 
 
 def run_warm_cmaes(target, loss_fn, budget=2000, pop_size=32, sigma=0.1, seed=0, on_step=None, kind='settings'):
-    """The network guesses the settings, then CMA-ES starts at the guess with a
-    small step size. The guess counts as one render."""
-    p0, history = run_guess(target, loss_fn, on_step=on_step, kind=kind)
+    """Warm started CMA-ES: the mean starts at the network estimate, with a
+    small step size. The estimate counts as one render."""
+    p0, history = run_estimate(target, loss_fn, on_step=on_step, kind=kind)
     loss0 = history[0][1]
 
     def shifted(renders, loss, params):
-        # keep counting renders after the guess, and never report worse than the guess
+        # keep counting renders after the estimate, and never report worse than the estimate
         if on_step:
             if loss > loss0:
                 return on_step(1 + renders, loss0, p0)
@@ -291,10 +292,10 @@ def run_warm_cmaes(target, loss_fn, budget=2000, pop_size=32, sigma=0.1, seed=0,
 
 
 def run_warm_grad(target, loss_fn, budget=2000, restarts=8, lr=0.02, spread=0.05, seed=0, on_step=None, kind='settings'):
-    """The network guesses the settings, then the gradient method starts there.
-    The first restart is the guess itself, the others are the guess with a
-    little noise on it. The guess counts as one render."""
-    p0, history = run_guess(target, loss_fn, on_step=on_step, kind=kind)
+    """Warm started gradient method. The first restart is the network estimate
+    itself, the others are the estimate with a little noise on it. The
+    estimate counts as one render."""
+    p0, history = run_estimate(target, loss_fn, on_step=on_step, kind=kind)
     loss0 = history[0][1]
     g = torch.Generator().manual_seed(seed)
     start = (p0[None, :] + spread * randn(restarts, N_PARAMS, generator=g)).clamp(0, 1)

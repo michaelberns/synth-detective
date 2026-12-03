@@ -5,15 +5,16 @@
 Why
 
 - The feedback points to SpiegeLib and Shier's thesis. Their main idea: a
-  network guesses the settings and the search starts there. Our weak point is
-  that the seed decides how a search ends, and a learned start aims at that.
+  network predicts the settings and the search is warm started with the
+  prediction. Our weak point is that the seed decides how a search ends, and
+  an informed initialisation aims at that.
 
 Code
 
-- New `warmstart.py`: features, the network, training on sounds from our own
-  synth, `guess(target)`. Writes `warm/`.
+- New `warmstart.py`: features, the parameter estimation network, training
+  on sounds from our own synth, `estimate(target)`. Writes `warm/`.
 - `search.py`: `run_cmaes` takes an optional `start` (nothing changes without
-  it). New `run_guess`, `run_warm_cmaes`, `run_warm_grad`.
+  it). New `run_estimate`, `run_warm_cmaes`, `run_warm_grad`.
 - `losses.py`: new `log_spectral_distance`. It is not in `LOSSES`, so no
   saved result and no search changes.
 - New `compare_warm.py`, the fifth experiment. New `run_warm.command`, and
@@ -24,13 +25,14 @@ Code
 Viewer
 
 - `compare_warm.py` adds the first seed of the new searches to
-  `runs/results.json`: the guess of the network, CMA-ES, guess then CMA-ES and
-  guess then gradient. They show up under every target like the other
-  searches, and they can be started live (`run.py`: four more entries in
-  `SEARCHES`, the experiment of `run.py` itself is unchanged).
-- The guess can be seen and heard on its own. When a warm search is selected,
-  the settings table has the guess as a column next to the result.
-- `viewer/theory.html`: new entry "Warm start (guess, then search)".
+  `runs/results.json`: the network estimate, CMA-ES, CMA-ES with warm start
+  and gradient with warm start. They show up under every target like the
+  other searches, and they can be started live (`run.py`: four more entries
+  in `SEARCHES`, the experiment of `run.py` itself is unchanged).
+- The network estimate can be seen and heard on its own. When a warm started
+  search is selected, the settings table has the estimate as a column next
+  to the result.
+- `viewer/theory.html`: new entry "Warm start".
 
 Not done
 

@@ -1,13 +1,14 @@
-# The warm start: a small network that hears a sound and guesses the settings.
-# A search can then begin at that guess and not at a random place.
+# Warm start: a parameter estimation network. It gets the target audio and
+# predicts the synth settings. A search is then initialised at that estimate
+# and not at a random point.
 #
 # The idea is from Shier, Tzanetakis and McNally (SpiegeLib, 2020) and Shier's
-# thesis (2021). There a network guesses the settings of a VST synth and a
-# genetic algorithm starts from the guess. Their synth is a black box, so the
-# network could only be trained on how far its guessed settings are off.
-# The network here is trained the same way. After its guess a search of ours
-# (CMA-ES or the gradient method) starts there: run_warm_cmaes and
-# run_warm_grad in search.py.
+# thesis (2021). There a network predicts the settings of a VST synth and a
+# genetic algorithm is initialised with the prediction. Their synth is a black
+# box, so the network could only be trained with a parameter loss (how far
+# the predicted settings are off). The network here is trained the same way.
+# A search of ours (CMA-ES or the gradient method) then starts at its
+# estimate: run_warm_cmaes and run_warm_grad in search.py.
 #
 #   python warmstart.py           trains the network, writes warm/
 #   python warmstart.py -j 8      the same, the training sounds are rendered in 8 processes
@@ -18,12 +19,12 @@
 # random settings, the same way the 8 synth targets are made.
 #
 # The second network (optional, an experiment of our own). Our synth is
-# differentiable, theirs was not. So a network can also be trained on the
-# sound: its guess is rendered by the synth and compared with the target (the
-# multi scale loss with a floor). The hope: two different settings can sound
+# differentiable, theirs was not. So a network can also be trained with a
+# spectral loss: its estimate is rendered by the synth and compared with the
+# target (the multi scale loss with a floor). The hope: two different settings can sound
 # the same (FM depth 0 makes the FM ratio meaningless), the first network is
 # punished for those, this one is not. It starts as a copy of the first
-# network. compare_warm.py tests it when warm/guesser_sound.pt exists.
+# network. compare_warm.py tests it when warm/estimator_sound.pt exists.
 
 import json
 import os
@@ -62,9 +63,9 @@ def features(x):
     return torch.log(MEL @ power + FLOOR).float()[:, None]
 
 
-class Guesser(nn.Module):
+class Estimator(nn.Module):
     """Four small convolution layers, then two dense layers. About 590 000 weights.
-    The output goes through a sigmoid, so every guess is a valid setting (0..1)."""
+    The output goes through a sigmoid, so every estimate is a valid setting (0..1)."""
 
     def __init__(self):
         super().__init__()
@@ -91,18 +92,18 @@ def load(kind='settings', folder=None):
     folder = folder or OUT
     key = (kind, folder)
     if key not in _loaded:
-        path = os.path.join(folder, 'guesser_%s.pt' % kind)
+        path = os.path.join(folder, 'estimator_%s.pt' % kind)
         if not os.path.exists(path):
             raise FileNotFoundError(path + ' is missing. Run warmstart.py first, it trains the network.')
-        net = Guesser().float()
+        net = Estimator().float()
         net.load_state_dict(torch.load(path))
         net.eval()
         _loaded[key] = net
     return _loaded[key]
 
 
-def guess(target, kind='settings', folder=None):
-    """Target audio (1, N) -> the settings the network guesses, shape (N_PARAMS,).
+def estimate(target, kind='settings', folder=None):
+    """Target audio (1, N) -> the settings the network predicts, shape (N_PARAMS,).
     Kept a little away from 0 and 1 so a search can still move in both directions."""
     with torch.no_grad():
         p = load(kind, folder)(features(target))[0].double()
@@ -133,29 +134,29 @@ def make_data(n, first_seed, jobs):
     return torch.tensor(np.concatenate(ps)), torch.tensor(np.concatenate(fs))
 
 
-def semitones(p_guess, p_true):
+def semitones(p_est, p_true):
     """How far two pitch settings are apart, in semitones."""
     lo, hi = PARAMS[0][1], PARAMS[0][2]
-    return 12 * np.log2(hi / lo) * (p_guess - p_true)
+    return 12 * np.log2(hi / lo) * (p_est - p_true)
 
 
 def check(net, val_p, val_f, n_sound=256):
-    """How good are the guesses on sounds the network has never seen?"""
+    """How good are the estimates on sounds the network has never seen?"""
     net.eval()
     with torch.no_grad():
-        guess_p = torch.cat([net(val_f[i:i + 500].float()) for i in range(0, len(val_f), 500)])
-        off = semitones(guess_p[:, 0], val_p[:, 0]).abs()
-        # the sound of the guess against the sound of the true settings, on a part of the sounds
-        a = render(guess_p[:n_sound].double().clamp(0.02, 0.98))
+        est_p = torch.cat([net(val_f[i:i + 500].float()) for i in range(0, len(val_f), 500)])
+        off = semitones(est_p[:, 0], val_p[:, 0]).abs()
+        # the sound of the estimate against the sound of the true settings, on a part of the sounds
+        a = render(est_p[:n_sound].double().clamp(0.02, 0.98))
         b = render(val_p[:n_sound].double())
         sound = multiscale(a, b)       # one loss per pair
         # the same with the true pitch put in: how good are the other nine settings on their own?
-        forced = torch.cat([val_p[:n_sound, :1], guess_p[:n_sound, 1:]], dim=1).double().clamp(0.02, 0.98)
+        forced = torch.cat([val_p[:n_sound, :1], est_p[:n_sound, 1:]], dim=1).double().clamp(0.02, 0.98)
         sound_forced = multiscale(render(forced), b)
     net.train()
     return {
-        'setting_error': (guess_p - val_p).abs().mean().item(),
-        'setting_error_each': (guess_p - val_p).abs().mean(dim=0).tolist(),
+        'setting_error': (est_p - val_p).abs().mean().item(),
+        'setting_error_each': (est_p - val_p).abs().mean(dim=0).tolist(),
         'pitch_median_semitones': off.median().item(),
         'pitch_within_half_semitone': (off < 0.5).float().mean().item(),
         'pitch_within_two_semitones': (off < 2).float().mean().item(),
@@ -173,7 +174,7 @@ def show(tag, c):
 
 
 def train_settings(net, train_p, train_f, val_p, val_f, rounds, log):
-    """Network 1: the error is how far the guessed settings are off (0..1 scale)."""
+    """Network 1, parameter loss: the error is how far the predicted settings are off (0..1 scale)."""
     opt = torch.optim.Adam(net.parameters(), lr=1e-3)
     g = torch.Generator().manual_seed(1)
     t0 = time.time()
@@ -197,13 +198,13 @@ def train_settings(net, train_p, train_f, val_p, val_f, rounds, log):
 
 
 def train_sound(net, train_p, val_p, val_f, steps, log):
-    """Network 2: the guess is rendered by the synth and compared with the target.
+    """Network 2, spectral loss: the estimate is rendered by the synth and compared with the target.
     The error is the multi scale loss with a floor, and its slope goes back
     through the synth into the network.
-    The pitch is left out of that: the guess is rendered with the true pitch.
+    The pitch is left out of that: the estimate is rendered with the true pitch.
     The multi scale loss says little about which way a wrong pitch has to move
     (that is why the gradient search alone ends at a wrong pitch so often), and
-    in a first test it pulled the guessed pitch away. So the pitch keeps
+    in a first test it pulled the predicted pitch away. So the pitch keeps
     learning from the settings error, which stays in with a weight."""
     opt = torch.optim.Adam(net.parameters(), lr=1e-4)
     g = torch.Generator().manual_seed(2)
@@ -215,11 +216,11 @@ def train_sound(net, train_p, val_p, val_f, steps, log):
         with torch.no_grad():
             target = render(true_p.double())
             f = features(target)
-        guess_p = net(f)
-        heard = torch.cat([true_p[:, :1], guess_p[:, 1:]], dim=1)      # true pitch, guessed rest
+        est_p = net(f)
+        heard = torch.cat([true_p[:, :1], est_p[:, 1:]], dim=1)      # true pitch, predicted rest
         audio = render(heard.double().clamp(0.02, 0.98))
         sound = multiscale_floor(audio, target, level=False)       # one loss per sound
-        loss = sound.mean() + SETTINGS_WEIGHT * (guess_p - true_p).abs().mean()
+        loss = sound.mean() + SETTINGS_WEIGHT * (est_p - true_p).abs().mean()
         opt.zero_grad()
         loss.backward()
         nn.utils.clip_grad_norm_(net.parameters(), 1.0)
@@ -252,17 +253,17 @@ def main():
     log['renders_for_training'] = n_train + n_val
 
     torch.manual_seed(0)
-    net = Guesser().float()
-    print('the network, trained on the settings')
+    net = Estimator().float()
+    print('the network, trained with the parameter loss')
     train_settings(net, train_p, train_f, val_p, val_f, rounds, log['settings'])
-    torch.save(net.state_dict(), os.path.join(out, 'guesser_settings.pt'))
+    torch.save(net.state_dict(), os.path.join(out, 'estimator_settings.pt'))
     log['settings_final'] = check(net, val_p, val_f)
 
     if second:
-        print('second network, trained on with the sound')
+        print('second network, trained on with the spectral loss')
         log.update(sound_steps=steps, sound=[])
         train_sound(net, train_p, val_p, val_f, steps, log['sound'])
-        torch.save(net.state_dict(), os.path.join(out, 'guesser_sound.pt'))
+        torch.save(net.state_dict(), os.path.join(out, 'estimator_sound.pt'))
         log['sound_final'] = check(net, val_p, val_f)
         log['renders_for_training_sound'] = 2 * 32 * steps
 

@@ -24,8 +24,8 @@ This repo is the working prototype, not the final repo.
     compare_budget.py    five searches at 2000 and at 10000 renders, writes runs/compare_budget.csv
     compare_floor.py     the plain loss against the loss with a floor on the recorded notes
     compare_seeds.py     genetic then CMA-ES with five seeds per target, writes runs/seed_spread.json
-    warmstart.py         the warm start: trains a small network that guesses the settings, writes warm/
-    compare_warm.py      searches started at that guess against a cold start, writes runs/compare_warm.json
+    warmstart.py         warm start: trains the parameter estimation network, writes warm/
+    compare_warm.py      warm started searches against a cold start, writes runs/compare_warm.json
     parallel.py  runs the targets of a script in several processes at once
     server.py    local server for the viewer, can also run one search live
     sounds/suited      8 single notes of real instruments, the kind of sound this is made for
@@ -47,7 +47,7 @@ On a Mac the `.command` files do the same with a double click:
 `run_everything.command` runs every experiment again from nothing and writes
 a log per step into `runs/`, `start_viewer.command` starts the server and
 opens the viewer. `run_warm.command` runs only the fifth experiment (trains
-the warm start network, then compares). Every script takes `-j N`. The
+the estimator, then compares). Every script takes `-j N`. The
 numbers do not depend on N.
 
 Without the server the viewer still shows the saved runs: open
@@ -453,74 +453,71 @@ of the note names. On 300 clean notes of our own synth the largest error is
 3.5 cents and the median is 0.06. The gradient method with pitch start was
 run again with it for all tables in this file.
 
-## Fifth experiment: a learned start (warm start)
+## Fifth experiment: warm start (learned initialisation)
 
 `python warmstart.py`, then `python compare_warm.py`. `run_warm.command` does
 both.
 
-In plain words:
+A parameter estimation network predicts the synth settings from the target
+audio. The search is initialised at that estimate and not at a random point.
 
-- Until now every search starts cold. It knows nothing about the target and
-  begins at a random place, or in the middle of every setting. That is like
-  looking for a house in a city without an address. Sometimes it ends in the
-  wrong part of town and stays there. This is why the seed decides so much.
-- With a warm start a small network listens to the target first and says
-  roughly which settings it could be. That is the neighbourhood. The guess
-  itself is not a good match yet.
-- The search then starts at the guess and only has to do the last part, the
-  fine work. It is the same search as before (CMA-ES or the gradient
-  method), only the start is different.
-- The network learns this once, before any search. Our synth makes 60000
-  random sounds, and for each one the network sees the sound and the
-  settings that made it. After that a guess costs one render.
+Why: every search so far is a cold start. It has no prior knowledge of the
+target, and where it starts often decides where it ends. A run that starts
+in the basin of a wrong local minimum stays there. That is the seed
+dependence in the five seed table above. A warm start replaces the random
+initialisation with an informed one. The network gives a coarse estimate in
+one forward pass, the iterative search refines it.
 
 Based on: SpiegeLib (Shier, Tzanetakis and McNally 2020) and Shier's thesis
 (2021), which the feedback on our progress report pointed us to. There a
-network guesses the settings of a VST synth, and a genetic algorithm starts
-from that guess and not from random settings. In the thesis this hybrid
-reaches about the same audio error as the plain genetic algorithm in about
-40 % of the time. We took the idea and put it in front of our own best
+network predicts the settings of a VST FM synth and a multi objective
+genetic algorithm (NSGA-III) is warm started with the prediction. In the
+thesis this hybrid reaches about the same audio error as the plain genetic
+algorithm in about 40 % of the time. We apply the idea to our own best
 search.
 
-In detail:
+Method:
 
-- The network (`warmstart.py`). A log mel picture of the sound goes in (64
-  bands, 32 points in time), the 10 settings come out. Four small convolution
-  layers and two dense layers, about 590 000 weights. It is trained on 60000
-  sounds that our own synth renders from random settings, 30 rounds. The
-  error is how far the guessed settings are off. No data set is needed.
-- Guess then CMA-ES. CMA-ES starts at the guess with a step size of 0.1. Cold
-  it starts in the middle of every setting with 0.25.
-- Guess then gradient. The gradient method starts at the guess and at 7
-  copies of it with a little noise. In the thesis the synth is a black box,
-  so this one is only possible with a differentiable synth.
-- The guess counts as one render. The 62000 renders for training are spent
-  once and are not counted per target, as in the thesis.
-- Both are compared with CMA-ES and with genetic then CMA-ES from a cold
-  start: 8 own targets and 8 recorded notes, five seeds each, 10000 renders.
-  The best loss so far is also noted after 500, 1000, 2000 and 5000 renders.
-- One new score for a finished match: the log spectral distance in dB, with
-  the same floor at -60 dB. The thesis reports it. No search of ours is
-  guided by it, so it is a check from outside.
-- Our own targets are not among the training sounds (other seeds), but they
-  come from the same synth. The recorded notes are the harder test, the
-  network has never heard a recording.
+- Estimator (`warmstart.py`). Input: log mel spectrogram of the sound (64
+  bands, 32 frames). Output: the 10 settings in 0..1. A small convolutional
+  network, four convolution layers and two dense layers, about 590 000
+  weights. Trained supervised on 60000 sounds that our own synth renders
+  from random settings, 30 epochs, with a parameter loss (mean absolute
+  error of the settings). No external data set is needed.
+- CMA-ES, warm start. The mean is initialised at the estimate with a step
+  size of 0.1. The cold start uses the middle of the range and 0.25.
+- Gradient, warm start. The restarts are initialised at the estimate and at
+  7 perturbed copies of it. In the thesis the synth is a black box, so this
+  one is only possible with a differentiable synth.
+- Budget. The estimate counts as one render. The 62000 renders for training
+  are spent once and amortised over all targets, they are not counted per
+  search, as in the thesis.
+- Baselines: CMA-ES and genetic then CMA-ES from a cold start. 8 own targets
+  and 8 recorded notes, five seeds each, 10000 renders. The best loss so far
+  is also noted after 500, 1000, 2000 and 5000 renders.
+- One more score for a finished match: the log spectral distance in dB, with
+  the same floor at -60 dB. The thesis reports it. No search of ours
+  optimises it, so it is an independent check.
+- Domain. Our own targets are not in the training set (other seeds), but
+  they are drawn from the same distribution. The recorded notes are out of
+  distribution for the network, it was never trained on a recording.
 
-In the viewer every target has four more rows after the run: the guess of
-the network (to see and hear where a warm search began), CMA-ES, guess then
-CMA-ES and guess then gradient. `viewer/theory.html` explains the method.
+In the viewer every target has four more rows after the run: the network
+estimate (to see and hear where a warm start began), CMA-ES, CMA-ES with
+warm start and gradient with warm start. `viewer/theory.html` has the method
+with its formula.
 
 Results: not run on the Mac yet. `python compare_warm.py table` prints the
 tables that belong here.
 
 A second network is in the code as an option (`python warmstart.py sound`).
-It is trained on with the sound itself: its guess is rendered by the synth
-and compared with the target. In a small test on another computer (20000
-training sounds) it did not beat the first network. Trained on the sound
-alone the guessed pitch moved away (median 1.4 semitones off before, 3.7 to
-5.3 after 200 steps). With the true pitch put in for the render the pitch
-held better (1.7), but the sound of the guess did not improve. It is not part
-of the standard run.
+It is fine tuned with a spectral loss: its estimate is rendered by the synth
+and compared with the target, and the gradient goes back through the synth.
+In a small test on another computer (20000 training sounds) it did not beat
+the first network. With the spectral loss on all settings the predicted
+pitch drifted (median 1.4 semitones off before, 3.7 to 5.3 after 200 steps).
+With the true pitch used for the render the pitch held better (1.7), but the
+sound of the estimate did not improve. It is not part of the standard run.
 
 ## Not done yet
 
