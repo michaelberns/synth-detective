@@ -200,11 +200,18 @@ function fmtDur(d) {
 // the search is initialised there (compare_warm.py). cmaes is the same search from a cold start.
 var METHOD_NAMES = { ga: 'genetic', grad: 'gradient', hybrid: 'genetic then gradient', grad_pitch: 'gradient, pitch start',
                      ga_cmaes: 'genetic then CMA-ES', cmaes: 'CMA-ES', estimate: 'network estimate',
-                     warm_cmaes: 'CMA-ES, warm start', warm_grad: 'gradient, warm start' };
+                     warm_cmaes: 'CMA-ES, warm start', warm_grad: 'gradient, warm start',
+                     // the matches of the six methods of the SpiegeLib paper, as audio from their data
+                     paper_mlp: 'paper: MLP', paper_lstm: 'paper: LSTM', paper_bi_lstm: 'paper: LSTM++',
+                     paper_cnn: 'paper: CNN', paper_ga: 'paper: genetic algorithm', paper_nsga: 'paper: NSGA-III' };
 var METHOD_SHORT = { ga: 'gen.', grad: 'grad.', hybrid: 'hybrid', grad_pitch: 'g.pitch', ga_cmaes: 'gen+cma',
-                     cmaes: 'cma', estimate: 'estimate', warm_cmaes: 'cma, warm', warm_grad: 'grad, warm' };
+                     cmaes: 'cma', estimate: 'estimate', warm_cmaes: 'cma, warm', warm_grad: 'grad, warm',
+                     paper_mlp: 'p:mlp', paper_lstm: 'p:lstm', paper_bi_lstm: 'p:lstm++', paper_cnn: 'p:cnn',
+                     paper_ga: 'p:ga', paper_nsga: 'p:nsga' };
 var METHOD_DASH = { ga: [], grad: [4, 3], hybrid: [9, 3], grad_pitch: [1, 3], ga_cmaes: [12, 3, 2, 3],
-                    cmaes: [2, 2], estimate: [1, 6], warm_cmaes: [16, 2], warm_grad: [6, 2, 1, 2] };
+                    cmaes: [2, 2], estimate: [1, 6], warm_cmaes: [16, 2], warm_grad: [6, 2, 1, 2],
+                    paper_mlp: [1, 4], paper_lstm: [1, 4], paper_bi_lstm: [1, 4], paper_cnn: [1, 4],
+                    paper_ga: [1, 4], paper_nsga: [1, 4] };
 
 // most searches get run.budget renders, a run can say that it got more
 function budgetOf(r) {
@@ -317,14 +324,15 @@ function renderList() {
       var k = -1;
       samples.forEach(function (s, j) { if (s.tid === ti && !s.run) k = j; });
       if (k < 0) return;
-      // three groups: sounds from our own synth, recorded single notes, and
-      // recorded sounds that our synth is not made for
+      // four groups: sounds from our own synth, recorded single notes, recorded
+      // sounds that our synth is not made for, and the targets of the SpiegeLib paper (compare_paper.py)
       var kind = t.true ? 'synth' : (t.group || 'not_ideal');
       if (kind !== lastKind) {
         addCaption(list, {
           synth: 'targets from our own synth (true settings known)',
           suited: 'recorded single notes (the kind of sound this is made for)',
-          not_ideal: 'recorded sounds that do not suit our synth (to show the limit)'
+          not_ideal: 'recorded sounds that do not suit our synth (to show the limit)',
+          paper: 'target sounds of the SpiegeLib paper (their FM synth, not ours)'
         }[kind]);
         lastKind = kind;
       }
@@ -470,8 +478,9 @@ function renderInfo() {
     if (t.true) h += '<td>' + fmtParam(i, t.true[i]) + '</td>';
     else if (ref) h += '<td>' + (i === 0 ? t.note_hz.toFixed(0) + ' Hz' : '') + '</td>';
     cols.forEach(function (r) {
-      var off = t.true && Math.abs(r.params[i] - t.true[i]) > 0.15;
-      h += '<td' + (off ? ' class="off"' : '') + '>' + fmtParam(i, r.params[i]) + '</td>';
+      var off = t.true && r.params && Math.abs(r.params[i] - t.true[i]) > 0.15;
+      // a match from the paper was made by another synth, it has no settings of ours
+      h += '<td' + (off ? ' class="off"' : '') + '>' + (r.params ? fmtParam(i, r.params[i]) : '') + '</td>';
     });
     h += '</tr>';
   });
@@ -631,7 +640,9 @@ var bigTarget = '';
 var hiddenCurves = {};   // searches that are switched off in the list, by name
 var curveMouse = null;
 var CURVE_COLORS = { ga: '#e4e4e4', grad: '#f87171', hybrid: '#5fd38d', grad_pitch: '#e8d44d', ga_cmaes: '#a78bfa',
-                     cmaes: '#60a5fa', estimate: '#9ca3af', warm_cmaes: '#fb923c', warm_grad: '#f472b6' };
+                     cmaes: '#60a5fa', estimate: '#9ca3af', warm_cmaes: '#fb923c', warm_grad: '#f472b6',
+                     paper_mlp: '#6b7280', paper_lstm: '#6b7280', paper_bi_lstm: '#6b7280', paper_cnn: '#6b7280',
+                     paper_ga: '#34d399', paper_nsga: '#22d3ee' };
 
 function curveKey(r) { return r.live ? 'live' : r.name; }
 function curveColor(r) { return r.live ? '#2dd4bf' : (CURVE_COLORS[r.method] || '#e4e4e4'); }
@@ -1016,7 +1027,8 @@ fetch('/api/status').then(function (r) { return r.ok ? r.json() : null; }).then(
 function liveChoices() {
   var a = samples[selA];
   var t = run.targets[a && a.tid >= 0 ? a.tid : 0];
-  return t.runs.filter(function (r) { return !r.rerun; });
+  // external = a match from the paper, it can not be run again here
+  return t.runs.filter(function (r) { return !r.rerun && !r.external; });
 }
 
 function renderLiveButtons() {

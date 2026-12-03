@@ -21,4 +21,5 @@ step budget compare_budget.py         # third experiment
 step floor compare_floor.py           # fourth experiment
 step warm_train warmstart.py          # trains the estimator for the warm start
 step warm compare_warm.py             # fifth experiment
+step paper compare_paper.py           # sixth experiment: the sounds of the SpiegeLib paper
 echo; echo "=== all done $(date +%H:%M). start_viewer.command shows the results ==="

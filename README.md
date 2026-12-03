@@ -26,6 +26,8 @@ This repo is the working prototype, not the final repo.
     compare_seeds.py     genetic then CMA-ES with five seeds per target, writes runs/seed_spread.json
     warmstart.py         warm start: trains the parameter estimation network, writes warm/
     compare_warm.py      warm started searches against a cold start, writes runs/compare_warm.json
+    compare_paper.py     our searches on the 25 target sounds of the SpiegeLib paper, scored with
+                         their measure next to their six methods, writes runs/compare_paper.json
     parallel.py  runs the targets of a script in several processes at once
     server.py    local server for the viewer, can also run one search live
     sounds/suited      8 single notes of real instruments, the kind of sound this is made for
@@ -46,8 +48,9 @@ This repo is the working prototype, not the final repo.
 On a Mac the `.command` files do the same with a double click:
 `run_everything.command` runs every experiment again from nothing and writes
 a log per step into `runs/`, `start_viewer.command` starts the server and
-opens the viewer. `run_warm.command` runs only the fifth experiment (trains
-the estimator, then compares). Every script takes `-j N`. The
+opens the viewer. `run_warm.command` runs only the fifth and sixth
+experiment (trains the estimator, compares warm with cold, then the sounds
+of the SpiegeLib paper). Every script takes `-j N`. The
 numbers do not depend on N.
 
 Without the server the viewer still shows the saved runs: open
@@ -518,6 +521,50 @@ the first network. With the spectral loss on all settings the predicted
 pitch drifted (median 1.4 semitones off before, 3.7 to 5.3 after 200 steps).
 With the true pitch used for the render the pitch held better (1.7), but the
 sound of the estimate did not improve. It is not part of the standard run.
+
+## Sixth experiment: the target sounds of the SpiegeLib paper
+
+`python compare_paper.py`. It is the last step of `run_warm.command`.
+
+How do our searches do on sounds that other people have matched before?
+Shier, Tzanetakis and McNally (2020) put the data of their FM sound match
+experiment online (https://doi.org/10.5281/zenodo.3722784, CC BY 4.0): 25
+target sounds from the Dexed synth, the matches of their six methods as
+audio (MLP, LSTM, LSTM++, CNN, a genetic algorithm, NSGA-III), and their
+scores. The script downloads it once (33 MB) into `sounds/paper/`.
+
+- Their measure. They score a match with the mean absolute error of 20
+  MFCCs (librosa, 44.1 kHz). `mfcc()` in `compare_paper.py` is that measure
+  written out. As a check the script first recomputes their 150 published
+  scores from their audio. They come out the same (difference 0.0000).
+- Our searches run on their 25 targets: CMA-ES, genetic then CMA-ES, CMA-ES
+  with warm start, and the network estimate alone. 10000 renders, floor
+  loss, one seed. The targets are resampled to 16 kHz and brought to the
+  peak level of our synth for the search. The match is scaled back and
+  resampled to 44.1 kHz for the score.
+- Every match, theirs and ours, gets their measure and our measures (floor
+  loss, log spectral distance, pitch, harmonics).
+
+What is not equal, so the table needs care:
+
+- Their sounds come from Dexed, and their methods search Dexed. A perfect
+  match exists for them. For our synth these sounds are like recordings.
+- Dexed builds its sound from sine waves (FM). Our oscillator is a saw and
+  square mix. A plain sine tone, which several of the 25 targets are close
+  to, is outside of what our synth can make.
+- Their audio is 44.1 kHz, ours is 16 kHz, so our matches have nothing above
+  8 kHz. Their measure is therefore given twice: as published, and with
+  everything above 8 kHz removed from all sounds, theirs too.
+- Their note is held for the whole second. Ours is released after 0.7 s.
+
+So this table compares synth plus search, not the search alone. A fair test
+of the searches needs the same synth on both sides. That is not built.
+
+In the viewer the 25 targets are a fourth group. Under each target are the
+six matches of the paper and ours, to see and hear side by side.
+
+Results: not run on the Mac yet. `python compare_paper.py table` prints the
+table that belongs here.
 
 ## Not done yet
 

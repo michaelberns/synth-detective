@@ -34,9 +34,22 @@ Viewer
   to the result.
 - `viewer/theory.html`: new entry "Warm start".
 
+Sounds of the SpiegeLib paper
+
+- New `compare_paper.py`, the sixth experiment. It downloads the 25 target
+  sounds of the paper and the matches of its six methods, runs our searches
+  on the targets and scores everything with their measure (MFCC error) and
+  with ours. Their 150 published scores are recomputed first as a check.
+- Viewer: fourth group "target sounds of the SpiegeLib paper". The matches
+  of the paper are listed next to ours. They have no settings of our synth
+  and can not be run live.
+- `.gitignore`: `sounds/paper/` (the downloaded data, 61 MB unpacked).
+
 Not done
 
 - The results are not in the README and the theory page yet.
+- The comparison with the paper is synth plus search. The same synth on both
+  sides (a differentiable FM synth like their Dexed set up) is not built.
 
 ## 16 November 2026, evening: all results from one local run
 

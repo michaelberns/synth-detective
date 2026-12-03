@@ -1,7 +1,8 @@
 #!/bin/bash
 # The warm start on this computer: trains the parameter estimation network,
 # then runs the fifth experiment (warm started searches against a cold
-# start). Double click it, or run it in a terminal.
+# start) and the sixth (our searches on the target sounds of the SpiegeLib
+# paper, 33 MB download). Double click it, or run it in a terminal.
 # It takes about two hours. The output is also written to runs/log_*.txt.
 cd "$(dirname "$0")" || exit 1
 PY=../.venv/bin/python
@@ -17,4 +18,5 @@ step() {
 }
 step warm_train warmstart.py          # trains the estimator, writes warm/
 step warm compare_warm.py             # fifth experiment, writes runs/compare_warm.json
-echo; echo "=== all done $(date +%H:%M). the tables are at the end of runs/log_warm.txt ==="
+step paper compare_paper.py           # sixth experiment: the sounds of the SpiegeLib paper
+echo; echo "=== all done $(date +%H:%M). the tables are at the end of runs/log_warm.txt and runs/log_paper.txt ==="
