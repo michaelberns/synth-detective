@@ -14,6 +14,7 @@
 #   python warmstart.py -j 8      the same, the training sounds are rendered in 8 processes
 #   python warmstart.py quick     a small test (few sounds, few rounds), writes warm_quick/
 #   python warmstart.py sound     also trains a second network, see below
+#   SYNTH=fm python warmstart.py  the same for the FM synth (synth_fm.py), writes warm_fm/
 #
 # Training needs no data set. The sounds are rendered by our own synth from
 # random settings, the same way the 8 synth targets are made.
@@ -39,7 +40,7 @@ from synth import render, rand, N_PARAMS, PARAMS
 from losses import stft_mag, MEL, multiscale, multiscale_floor
 from parallel import jobs_from_args, pmap
 
-OUT = 'warm'
+OUT = 'warm' if synth.NAME == 'own' else 'warm_' + synth.NAME      # one folder per synth
 N_TRAIN = 60000       # sounds to train on
 N_VAL = 2000          # sounds kept aside to check the network, never trained on
 CHUNK = 500           # sounds rendered per piece of work
@@ -135,7 +136,7 @@ def make_data(n, first_seed, jobs):
 
 
 def semitones(p_est, p_true):
-    """How far two pitch settings are apart, in semitones."""
+    """How far two values of the first setting are apart, in semitones (pitch, or the ratio on the FM synth)."""
     lo, hi = PARAMS[0][1], PARAMS[0][2]
     return 12 * np.log2(hi / lo) * (p_est - p_true)
 
@@ -166,10 +167,11 @@ def check(net, val_p, val_f, n_sound=256):
 
 
 def show(tag, c):
-    print('  %-12s setting error %.3f   pitch off %.2f st (median), %2.0f %% within half a semitone, %2.0f %% within two'
-          '   sound loss %.2f, with the true pitch %.2f' % (
-              tag, c['setting_error'], c['pitch_median_semitones'], 100 * c['pitch_within_half_semitone'],
-              100 * c['pitch_within_two_semitones'], c['sound_loss_median'], c['sound_loss_true_pitch_median']),
+    first = PARAMS[0][0]      # the pitch on our own synth, the ratio on the FM synth. both are on a log scale
+    print('  %-12s setting error %.3f   %s off %.2f st (median), %2.0f %% within half a semitone, %2.0f %% within two'
+          '   sound loss %.2f, with the true %s %.2f' % (
+              tag, c['setting_error'], first, c['pitch_median_semitones'], 100 * c['pitch_within_half_semitone'],
+              100 * c['pitch_within_two_semitones'], c['sound_loss_median'], first, c['sound_loss_true_pitch_median']),
           flush=True)
 
 
@@ -239,7 +241,7 @@ def main():
     jobs, args = jobs_from_args(sys.argv[1:])
     quick = 'quick' in args
     second = 'sound' in args
-    out = 'warm_quick' if quick else OUT
+    out = OUT + '_quick' if quick else OUT
     n_train, n_val, rounds, steps = (4000, 500, 4, 100) if quick else (N_TRAIN, N_VAL, ROUNDS, SOUND_STEPS)
     os.makedirs(out, exist_ok=True)
 

@@ -8,7 +8,7 @@
 
 import numpy as np
 import torch
-from synth import render, rand, randn, N_PARAMS, PARAMS, SR
+from synth import render, rand, randn, N_PARAMS, PARAMS, PITCH_RANGE, SR
 
 
 def run_ga(target, loss_fn, budget=2000, pop_size=32, mut_rate=0.2, mut_size=0.1, seed=0, on_step=None,
@@ -101,7 +101,7 @@ def estimate_pitch(target):
     # two samples loses its first peak and comes out an octave too low.
     fine = 8
     ac = np.fft.irfft(spec, fine * 2 * len(x))[:fine * len(x)]
-    lo_hz, hi_hz = PARAMS[0][1], PARAMS[0][2]
+    lo_hz, hi_hz = PITCH_RANGE
     lag_min, lag_max = int(fine * SR / hi_hz), int(fine * SR / lo_hz)
     part = ac[lag_min:lag_max + 1]
     # multiples of the period score just as high, so take the shortest lag that is close to the best

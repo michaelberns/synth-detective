@@ -6,6 +6,7 @@
 # signal path:  oscillator (saw/square mix, with FM)  ->  lowpass filter  ->  ADSR envelope
 
 import math
+import os
 import torch
 
 # Everything is computed in 64 bit floats. With 32 bit floats the sum of 40
@@ -28,9 +29,12 @@ N = 16000        # one second
 HOLD = 0.7       # the note is held for this long (s), then released
 N_HARM = 40      # the oscillator is built from this many harmonics
 
+# Hz. Also where estimate_pitch in search.py looks for the pitch of a sound, whichever synth is in use
+PITCH_RANGE = (80.0, 640.0)
+
 # name, lowest value, highest value, log scale?, unit
 PARAMS = [
-    ('pitch',     80.0,  640.0,  True,  'Hz'),
+    ('pitch',     PITCH_RANGE[0], PITCH_RANGE[1], True, 'Hz'),
     ('wave_mix',  0.0,   1.0,    False, ''),     # 0 = saw, 1 = square
     ('fm_ratio',  0.5,   4.0,    False, ''),     # modulator frequency / pitch
     ('fm_depth',  0.0,   3.0,    False, 'rad'),
@@ -105,3 +109,22 @@ def render(p):
     # same peak level for every sound
     peak = x.abs().max(dim=1, keepdim=True).values
     return 0.9 * x / (peak + 1e-8)
+
+
+# ---- which synth
+#
+# This file is our own synth. A second one, synth_fm.py, can take its place
+# for a whole run:
+#
+#   SYNTH=fm python compare_paper.py
+#
+# Then the settings (PARAMS, N_PARAMS) and render() come from that file, and
+# every search, the estimator and the scripts run on it as they are. Results
+# and trained networks of the second synth carry its name in their file
+# names, so the two never mix. The processes started by -j N get the same
+# synth, they read the same SYNTH.
+NAME = os.environ.get('SYNTH', 'own')
+if NAME == 'fm':
+    from synth_fm import PARAMS, N_PARAMS, render, render_full
+elif NAME != 'own':
+    raise ValueError('SYNTH=%s: there is no such synth. Leave it out for our own synth, or use SYNTH=fm' % NAME)

@@ -147,18 +147,16 @@ async function loadRunsFolder() {
   await addFiles(files);
 }
 
-function realValue(i, x) {
-  var p = run.params[i];
-  return p.log ? p.lo * Math.pow(p.hi / p.lo, x) : p.lo + (p.hi - p.lo) * x;
-}
-
-function fmtParam(i, x) {
-  var v = realValue(i, x);
-  var u = run.params[i].unit;
-  if (u === 's') return (v * 1000).toFixed(0) + ' ms';
-  if (u === 'Hz') return v.toFixed(0) + ' Hz';
+// p describes one setting (name, lo, hi, log, unit), x is its value on the 0..1 scale
+function fmtValue(p, x) {
+  var v = p.log ? p.lo * Math.pow(p.hi / p.lo, x) : p.lo + (p.hi - p.lo) * x;
+  if (p.unit === 's') return (v * 1000).toFixed(0) + ' ms';
+  if (p.unit === 'Hz') return v.toFixed(0) + ' Hz';
+  if (p.unit === 'x') return v.toFixed(3);
   return v.toFixed(2);
 }
+
+function fmtParam(i, x) { return fmtValue(run.params[i], x); }
 
 // a dropped folder has to be walked by hand
 async function filesFromDrop(dt) {
@@ -203,15 +201,23 @@ var METHOD_NAMES = { ga: 'genetic', grad: 'gradient', hybrid: 'genetic then grad
                      warm_cmaes: 'CMA-ES, warm start', warm_grad: 'gradient, warm start',
                      // the matches of the six methods of the SpiegeLib paper, as audio from their data
                      paper_mlp: 'paper: MLP', paper_lstm: 'paper: LSTM', paper_bi_lstm: 'paper: LSTM++',
-                     paper_cnn: 'paper: CNN', paper_ga: 'paper: genetic algorithm', paper_nsga: 'paper: NSGA-III' };
+                     paper_cnn: 'paper: CNN', paper_ga: 'paper: genetic algorithm', paper_nsga: 'paper: NSGA-III',
+                     // our searches on our second synth (SYNTH=fm, synth_fm.py)
+                     fm_estimate: 'FM synth: network estimate', fm_cmaes: 'FM synth: CMA-ES',
+                     fm_ga_cmaes: 'FM synth: genetic then CMA-ES', fm_warm_cmaes: 'FM synth: CMA-ES, warm start',
+                     fm_grad: 'FM synth: gradient', fm_warm_grad: 'FM synth: gradient, warm start' };
 var METHOD_SHORT = { ga: 'gen.', grad: 'grad.', hybrid: 'hybrid', grad_pitch: 'g.pitch', ga_cmaes: 'gen+cma',
                      cmaes: 'cma', estimate: 'estimate', warm_cmaes: 'cma, warm', warm_grad: 'grad, warm',
                      paper_mlp: 'p:mlp', paper_lstm: 'p:lstm', paper_bi_lstm: 'p:lstm++', paper_cnn: 'p:cnn',
-                     paper_ga: 'p:ga', paper_nsga: 'p:nsga' };
+                     paper_ga: 'p:ga', paper_nsga: 'p:nsga',
+                     fm_estimate: 'fm estimate', fm_cmaes: 'fm cma', fm_ga_cmaes: 'fm gen+cma',
+                     fm_warm_cmaes: 'fm cma, warm', fm_grad: 'fm grad.', fm_warm_grad: 'fm grad, warm' };
 var METHOD_DASH = { ga: [], grad: [4, 3], hybrid: [9, 3], grad_pitch: [1, 3], ga_cmaes: [12, 3, 2, 3],
                     cmaes: [2, 2], estimate: [1, 6], warm_cmaes: [16, 2], warm_grad: [6, 2, 1, 2],
                     paper_mlp: [1, 4], paper_lstm: [1, 4], paper_bi_lstm: [1, 4], paper_cnn: [1, 4],
-                    paper_ga: [1, 4], paper_nsga: [1, 4] };
+                    paper_ga: [1, 4], paper_nsga: [1, 4],
+                    fm_estimate: [1, 6], fm_cmaes: [2, 2], fm_ga_cmaes: [12, 3, 2, 3], fm_warm_cmaes: [16, 2],
+                    fm_grad: [4, 3], fm_warm_grad: [6, 2, 1, 2] };
 
 // most searches get run.budget renders, a run can say that it got more
 function budgetOf(r) {
@@ -447,40 +453,51 @@ function renderInfo() {
   var t = run.targets[a.tid];
   var b = selB >= 0 ? samples[selB].run : null;
 
+  // a match made with our second synth (synth_fm.py) has other settings than our own synth.
+  // it gets the rows of its synth, and only matches of that synth stand next to it.
+  var other = b && b.synth && run.synths && run.synths[b.synth] ? b.synth : null;
+  var rows = other ? run.synths[other].params : run.params;
   // columns: genetic and gradient as the reference, plus whatever is selected as B
-  var cols = t.runs.filter(function (r) { return r.name === 'ga' || r.name === 'grad'; });
+  var cols = other ? [] : t.runs.filter(function (r) { return r.name === 'ga' || r.name === 'grad'; });
   // a warm started search began at the network estimate, so the estimate stands next to it
-  var estRun = t.runs.filter(function (r) { return r.name === 'estimate'; })[0];
-  var warm = !!(b && /^warm_/.test(b.method) && estRun);
+  var estName = (other ? other + '_' : '') + 'estimate';
+  var estRun = t.runs.filter(function (r) { return r.name === estName; })[0];
+  var warm = !!(b && /(^|_)warm_/.test(b.method) && estRun);
   if (warm) cols.push(estRun);
   if (b && cols.indexOf(b) < 0) cols.push(b);
 
   // second column: the true settings. a recorded note only has its pitch, other recordings have nothing.
-  var ref = t.true ? 'true' : (t.note_hz ? 'note' : '');
+  var ref = other ? '' : (t.true ? 'true' : (t.note_hz ? 'note' : ''));
   var h = '';
   if (t.limit) {
     // what our synth can not do with this recording, and what could be done about it (from run.py)
     h += '<div class="limit"><b>' + (t.group === 'suited' ? 'still off' : 'why it fails') + '</b> ' + t.limit +
          '<br><b>could help</b> ' + t.potential + '</div>';
   }
+  if (other === 'fm') {
+    h += '<p>This match was made with our second synth, a two operator FM synth built like the Dexed set up of ' +
+         'the paper (synth_fm.py). Its settings are below. The carrier is fixed at the note.</p>';
+  }
   if (warm) {
     h += '<p>Warm start. A parameter estimation network predicted the settings from the target audio, and this ' +
-         'search was initialised at that estimate. The column "estimate" is the starting point. To see and hear ' +
-         'it, click "network estimate" in the list on the left.</p>';
+         'search was initialised at that estimate. The estimate is the column before this one. To see and hear ' +
+         'it, click it in the list on the left.</p>';
   }
   h += '<table><tr><th></th>' + (ref ? '<th>' + ref + '</th>' : '');
   cols.forEach(function (r) {
     h += '<th' + (r === b ? ' class="sel"' : '') + '>' + (r.live ? 'live' : (r.rerun ? 'new ' : '') + shortLabel(r)) + '</th>';
   });
   h += '</tr>';
-  run.params.forEach(function (p, i) {
+  rows.forEach(function (p, i) {
     h += '<tr><td>' + p.name.replace('_', ' ') + '</td>';
-    if (t.true) h += '<td>' + fmtParam(i, t.true[i]) + '</td>';
+    if (ref === 'true') h += '<td>' + fmtParam(i, t.true[i]) + '</td>';
     else if (ref) h += '<td>' + (i === 0 ? t.note_hz.toFixed(0) + ' Hz' : '') + '</td>';
     cols.forEach(function (r) {
-      var off = t.true && r.params && Math.abs(r.params[i] - t.true[i]) > 0.15;
-      // a match from the paper was made by another synth, it has no settings of ours
-      h += '<td' + (off ? ' class="off"' : '') + '>' + (r.params ? fmtParam(i, r.params[i]) : '') + '</td>';
+      // settings only where they belong to these rows: a match from the paper has none of ours,
+      // and a match of the second synth has no place in the rows of our own synth
+      var mine = r.params && (r.synth || null) === other;
+      var off = mine && !other && t.true && Math.abs(r.params[i] - t.true[i]) > 0.15;
+      h += '<td' + (off ? ' class="off"' : '') + '>' + (mine ? fmtValue(p, r.params[i]) : '') + '</td>';
     });
     h += '</tr>';
   });
@@ -642,7 +659,9 @@ var curveMouse = null;
 var CURVE_COLORS = { ga: '#e4e4e4', grad: '#f87171', hybrid: '#5fd38d', grad_pitch: '#e8d44d', ga_cmaes: '#a78bfa',
                      cmaes: '#60a5fa', estimate: '#9ca3af', warm_cmaes: '#fb923c', warm_grad: '#f472b6',
                      paper_mlp: '#6b7280', paper_lstm: '#6b7280', paper_bi_lstm: '#6b7280', paper_cnn: '#6b7280',
-                     paper_ga: '#34d399', paper_nsga: '#22d3ee' };
+                     paper_ga: '#34d399', paper_nsga: '#22d3ee',
+                     fm_estimate: '#9ca3af', fm_cmaes: '#60a5fa', fm_ga_cmaes: '#a78bfa', fm_warm_cmaes: '#fb923c',
+                     fm_grad: '#f87171', fm_warm_grad: '#f472b6' };
 
 function curveKey(r) { return r.live ? 'live' : r.name; }
 function curveColor(r) { return r.live ? '#2dd4bf' : (CURVE_COLORS[r.method] || '#e4e4e4'); }
@@ -1027,8 +1046,9 @@ fetch('/api/status').then(function (r) { return r.ok ? r.json() : null; }).then(
 function liveChoices() {
   var a = samples[selA];
   var t = run.targets[a && a.tid >= 0 ? a.tid : 0];
-  // external = a match from the paper, it can not be run again here
-  return t.runs.filter(function (r) { return !r.rerun && !r.external; });
+  // external = a match from the paper, it can not be run again here.
+  // synth = a match of our second synth. the server runs our own synth, so not that one either
+  return t.runs.filter(function (r) { return !r.rerun && !r.external && !r.synth; });
 }
 
 function renderLiveButtons() {
