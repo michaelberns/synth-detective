@@ -544,7 +544,19 @@ network could also be trained with a spectral loss through the synth (optional s
   <li>Cost. The 62000 renders for training are spent once (amortised over all targets). They are not counted in the budget of a search.</li>
   <li>Our own targets are not in the training set, but they are drawn from the same distribution. That is the easy case.</li>
   <li>The parameter loss punishes settings that do not change the sound (the FM ratio at FM depth 0). The estimate can be worse in settings than it sounds.</li>
-  <li>The results of the comparison are in the README, fifth experiment.</li>
+</ul>
+
+<h2>What we measured</h2>
+<p>Run of 3 to 4 December 2026 (<code>compare_warm.py</code>): five seeds per target, 10000 renders. All tables are in the README, fifth experiment.</p>
+<ul>
+  <li>Our own 8 targets, median loss of 40 runs: CMA-ES cold start 0.21, genetic then CMA-ES 0.25, CMA-ES warm start 0.02.</li>
+  <li>Runs that end below 0.1: 15, 14 and 29 of 40. Runs that end above 1: 15, 14 and 6.</li>
+  <li>Fewer renders: the warm start is at 0.06 after 5000 renders, the cold start at 0.21 after 10000.</li>
+  <li>The seed matters less: best to worst seed is 0.16 with the warm start, 0.39 and 1.40 cold (median over the targets).</li>
+  <li>The estimate alone is not a match: median loss 6.53. Its settings are close (0.040), its pitch is within half a semitone on 3 of 8 targets.</li>
+  <li>Gradient, warm start: median 1.00, no run below 0.1. The warm start does not rescue the gradient method.</li>
+  <li>Recorded notes: no gain. CMA-ES ends at 2.88 cold and 3.07 warm. The estimate is in tune on 0 of 8 notes.</li>
+  <li>The 25 sounds of the SpiegeLib paper: no gain either (README, sixth experiment).</li>
 </ul>
 </article>
 

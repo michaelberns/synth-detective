@@ -1,5 +1,18 @@
 # Changes
 
+## 5 December 2026: results of the warm start and of the paper sounds
+
+- `run_warm.command` was run on the Mac (3 to 4 December, 22 hours). New in
+  the repo: `warm/` (the trained estimator), `runs/compare_warm.json`,
+  `runs/compare_paper.json`, and the wav files of the new searches and of
+  the 25 paper targets with all matches.
+- README: results of the fifth and sixth experiment. `viewer/theory.html`:
+  "What we measured" under Warm start.
+- In short: on our own targets CMA-ES with a warm start is the best search
+  (29 of 40 runs below 0.1, against 15 cold). On recordings and on the paper
+  sounds it gives no gain. On the paper sounds all six methods of the paper
+  are ahead of us by their measure, and the synth is the reason.
+
 ## 3 December 2026: warm start, from the feedback on the progress report
 
 Why

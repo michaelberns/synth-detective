@@ -510,8 +510,86 @@ estimate (to see and hear where a warm start began), CMA-ES, CMA-ES with
 warm start and gradient with warm start. `viewer/theory.html` has the method
 with its formula.
 
-Results: not run on the Mac yet. `python compare_warm.py table` prints the
-tables that belong here.
+### Results
+
+From one run of `run_warm.command` on the Mac, 3 to 4 December 2026. The
+tables are printed by `python compare_warm.py table`.
+
+The estimator on 2000 sounds it was not trained on: mean setting error
+0.051, pitch off by 0.68 semitones (median), within half a semitone for 39 %
+and within two for 85 %. The sound of the estimate scores a multi scale loss
+of 8.29 (median). Random settings score 20.37.
+
+Our own 8 targets, multi scale loss, five seeds each. Median loss after this
+many renders, over all 40 runs:
+
+| search | 500 | 1000 | 2000 | 5000 | 10000 |
+| --- | --- | --- | --- | --- | --- |
+| network estimate alone, no search | 6.53 after 1 render | | | | |
+| CMA-ES, cold start | 7.48 | 6.08 | 3.95 | 0.35 | 0.21 |
+| genetic then CMA-ES, cold start | - | - | - | - | 0.25 |
+| CMA-ES, warm start | 4.44 | 3.11 | 1.11 | 0.06 | 0.02 |
+| gradient, warm start | 3.64 | 3.14 | 1.96 | 1.30 | 1.00 |
+
+Genetic then CMA-ES plans its two parts by the full budget, so only its end
+point can be compared.
+
+The end of the runs (10000 renders):
+
+| search | runs | below 0.1 | below 0.5 | above 1 | pitch within half a semitone | mean setting error | log spectral distance, median | best to worst seed, median over the targets |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| network estimate alone, no search | 8 | 0 | 0 | 8 | 3 | 0.040 | 3.1 dB | - |
+| CMA-ES, cold start | 40 | 15 | 25 | 15 | 35 | 0.072 | 0.1 dB | 0.39 |
+| genetic then CMA-ES, cold start | 40 | 14 | 26 | 14 | 39 | 0.060 | 0.2 dB | 1.40 |
+| CMA-ES, warm start | 40 | 29 | 33 | 6 | 40 | 0.017 | 0.0 dB | 0.16 |
+| gradient, warm start | 40 | 0 | 1 | 18 | 40 | 0.043 | 0.4 dB | 0.63 |
+
+- On our own targets CMA-ES with a warm start is the best search we have. 29
+  of 40 runs end below 0.1, against 15 and 14 for the two cold starts. 6 runs
+  end above 1, against 15 and 14.
+- It needs fewer renders. Its median after 5000 renders (0.06) is lower than
+  that of the cold start after 10000 (0.21).
+- The seed matters less. Best to worst seed is 0.16 (median over the
+  targets), against 0.39 and 1.40.
+- t04 and t05 end above 2 in all five cold CMA-ES runs. With the warm start
+  all ten runs on them end at about 0.01 or below.
+- It does not solve everything. t06 ends at about 2.0 on all five seeds, and
+  one run on t01 ends at 4.11, higher than any cold run on that target.
+- The estimate alone is not a match (median loss 6.53). Its settings are
+  close (0.040) but its pitch is within half a semitone on 3 of 8 only. The
+  search after it is needed.
+- The gradient method does not profit. From the estimate it never ends below
+  0.1. It keeps the pitch (40 of 40) but stays at a median of 1.00.
+- Genetic then CMA-ES repeats the five seed table above run for run (same
+  seeds, same computer).
+
+The 8 recorded notes, floor loss, five seeds each:
+
+| search | 500 | 1000 | 2000 | 5000 | 10000 |
+| --- | --- | --- | --- | --- | --- |
+| network estimate alone, no search | 6.38 after 1 render | | | | |
+| CMA-ES, cold start | 4.64 | 4.10 | 3.05 | 2.88 | 2.88 |
+| genetic then CMA-ES, cold start | - | - | - | - | 3.03 |
+| CMA-ES, warm start | 3.93 | 3.51 | 3.17 | 3.07 | 3.07 |
+| gradient, warm start | 3.69 | 3.58 | 3.14 | 3.06 | 3.03 |
+
+| search | runs | in tune (within 10 cents) | harmonics off, median | loudness off, median | log spectral distance, median |
+| --- | --- | --- | --- | --- | --- |
+| network estimate alone, no search | 8 | 0 | 13.3 dB | 1.8 dB | 5.8 dB |
+| CMA-ES, cold start | 40 | 40 | 6.0 dB | 0.7 dB | 2.4 dB |
+| genetic then CMA-ES, cold start | 40 | 39 | 6.0 dB | 0.8 dB | 3.1 dB |
+| CMA-ES, warm start | 40 | 40 | 6.5 dB | 0.8 dB | 2.8 dB |
+| gradient, warm start | 40 | 35 | 6.1 dB | 0.8 dB | 3.0 dB |
+
+- On recordings the warm start gives no gain. It is ahead for the first 1000
+  renders and behind at the end (3.07 against 2.88).
+- The three CMA-ES searches end within 0.3 of each other on every note. So
+  on recordings the synth is the limit and not the start of the search.
+- The estimator has never heard a recording. Its estimate is in tune on 0 of
+  8 notes.
+- The run took 22 hours on the Mac and not the two hours we planned. For
+  most of the night single runs took hours, so the Mac was most likely
+  asleep. The numbers do not depend on that.
 
 A second network is in the code as an option (`python warmstart.py sound`).
 It is fine tuned with a spectral loss: its estimate is rendered by the synth
@@ -563,8 +641,50 @@ of the searches needs the same synth on both sides. That is not built.
 In the viewer the 25 targets are a fourth group. Under each target are the
 six matches of the paper and ours, to see and hear side by side.
 
-Results: not run on the Mac yet. `python compare_paper.py table` prints the
-table that belongs here.
+### Results
+
+From the same run on the Mac, 4 December 2026 (`python compare_paper.py
+table`). 25 targets, 10000 renders for our searches, one seed.
+
+| method | MFCC error, mean (their measure) | MFCC error, median | MFCC error with everything above 8 kHz removed, mean | floor loss, median (our measure) | log spectral distance, median | in tune (within 10 cents) | harmonics off, median |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| theirs: MLP | 8.93 | 8.55 | 8.59 | 6.76 | 5.6 dB | 9 of 25 | 20.3 dB |
+| theirs: LSTM | 5.61 | 6.12 | 5.17 | 6.68 | 2.9 dB | 11 of 25 | 2.4 dB |
+| theirs: LSTM++ | 6.50 | 4.91 | 6.03 | 8.43 | 6.4 dB | 8 of 25 | 1.7 dB |
+| theirs: CNN | 8.12 | 7.88 | 7.72 | 8.15 | 5.3 dB | 8 of 25 | 3.7 dB |
+| theirs: genetic algorithm | 3.27 | 2.25 | 3.10 | 3.26 | 1.6 dB | 16 of 25 | 0.2 dB |
+| theirs: NSGA-III | 0.89 | 0.82 | 0.83 | 0.44 | 0.3 dB | 25 of 25 | 0.0 dB |
+| ours: network estimate alone, no search | 25.80 | 25.19 | 25.34 | 17.15 | 10.4 dB | 0 of 25 | 23.6 dB |
+| ours: CMA-ES, cold start | 14.73 | 14.12 | 15.04 | 7.19 | 4.5 dB | 14 of 25 | 12.4 dB |
+| ours: genetic then CMA-ES, cold start | 15.36 | 17.08 | 15.40 | 7.06 | 3.7 dB | 14 of 25 | 12.1 dB |
+| ours: CMA-ES, warm start | 14.32 | 16.45 | 14.34 | 7.15 | 5.0 dB | 11 of 25 | 13.3 dB |
+
+- By their measure all six of their methods are ahead of us. Our best search
+  for a target beats their MLP on 1 of 25 targets, their LSTM on 1, their
+  LSTM++ on 2, their CNN on 3, and their two genetic searches on none.
+- By our floor loss we are level with their four networks (7.06 to 7.19
+  against 6.68 to 8.43) and behind their two genetic searches. Our best
+  search for a target beats their networks on 11 to 14 of 25 targets, their
+  genetic algorithm on 5, NSGA-III on none.
+- The band above 8 kHz is not the reason. With it removed from all sounds
+  the numbers hardly move.
+- The synth is the reason. Our matches have the harmonics 12 to 13 dB off,
+  their two genetic searches 0.0 to 0.2 dB. On 11 of the 25 targets our best
+  match (lowest floor loss) is not in tune, and on 5 of those it is more
+  than 600 cents away. On the recorded notes our CMA-ES searches were in
+  tune in 119 of 120 runs.
+- Where the target suits our synth we get close by our measures: on 8 of the
+  25 targets our best match has a floor loss under 4, is in tune and has the
+  harmonics 5 to 8 dB off. Their MFCC error is still 6.6 to 14.1 there.
+- The warm start gives no gain here either (14.32 against 14.73 mean, and a
+  worse median). The estimator has never heard these sounds.
+- NSGA-III against their own genetic algorithm is the comparison that is
+  about the search: same synth, 0.89 against 3.27. NSGA-III judges a
+  candidate by three measures at once.
+- A note on their data: in `evaluation_stats.json` the labels mean and
+  median are the other way round. Its "mean" is the median of the 25 scores
+  in `evaluation_scores.json` and its "median" is their mean. The table
+  above is computed from the 25 scores.
 
 ## Not done yet
 
