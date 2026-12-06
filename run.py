@@ -29,6 +29,9 @@ from synth import rand, render, PARAMS, N_PARAMS, SR, N
 from losses import LOSSES, match_level
 from search import run_ga, run_grad, run_grad_pitch, run_hybrid, run_ga_cmaes
 from search import run_cmaes, run_estimate, run_warm_cmaes, run_warm_grad
+from paper_search import run_their_ga, run_their_nsga
+from paper_search import run_cmaes_mfcc, run_warm_cmaes_mfcc, run_cmaes_two_stage, run_warm_cmaes_two_stage, run_warm_nsga
+from paper_nets import run_their_net, NETS
 from evaluate import report_card
 from parallel import jobs_from_args, pmap
 
@@ -36,7 +39,14 @@ SEARCHES = {'ga': run_ga, 'grad': run_grad, 'grad_pitch': run_grad_pitch, 'hybri
             'ga_cmaes': run_ga_cmaes,
             # not part of JOBS below. compare_warm.py runs these and adds them to runs/results.json,
             # and the server can start them live. the three warm ones need the network from warmstart.py
-            'cmaes': run_cmaes, 'estimate': run_estimate, 'warm_cmaes': run_warm_cmaes, 'warm_grad': run_warm_grad}
+            'cmaes': run_cmaes, 'estimate': run_estimate, 'warm_cmaes': run_warm_cmaes, 'warm_grad': run_warm_grad,
+            # the six methods of the paper, rebuilt (paper_search.py needs the package deap,
+            # paper_nets.py its trained networks). compare_warm.py runs them and adds them to runs/results.json
+            'their_ga': run_their_ga, 'their_nsga': run_their_nsga,
+            # combinations of their parts and ours
+            'cmaes_mfcc': run_cmaes_mfcc, 'warm_cmaes_mfcc': run_warm_cmaes_mfcc, 'cmaes_two_stage': run_cmaes_two_stage,
+            'warm_cmaes_two_stage': run_warm_cmaes_two_stage, 'warm_nsga': run_warm_nsga}
+SEARCHES.update({'their_' + name: run_their_net(name) for name, label in NETS})
 
 N_TARGETS = 8
 BUDGET = 10000         # synth renders per search

@@ -20,6 +20,10 @@ step methods compare_methods.py       # second experiment
 step budget compare_budget.py         # third experiment
 step floor compare_floor.py           # fourth experiment
 step warm_train warmstart.py          # trains the estimator for the warm start
-step warm compare_warm.py             # fifth experiment
+step paper_nets paper_nets.py         # the four networks of the SpiegeLib paper, trained on our synth (hours)
+step warm compare_warm.py             # fifth experiment, with the methods of the paper on the same targets
 step paper compare_paper.py           # sixth experiment: the sounds of the SpiegeLib paper
+SYNTH=fm step fm_train warmstart.py   # seventh experiment: the same on the FM synth
+SYNTH=fm step fm_nets paper_nets.py
+SYNTH=fm step fm_paper compare_paper.py
 echo; echo "=== all done $(date +%H:%M). start_viewer.command shows the results ==="

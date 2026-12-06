@@ -11,6 +11,9 @@ This repo is the working prototype, not the final repo.
 ## What is in here
 
     synth.py     the synth in PyTorch, 10 settings, all scaled to 0..1
+    synth_fm.py  a second synth, built like the Dexed set up of the SpiegeLib paper:
+                 one sine wave that a second one modulates (FM), 5 settings.
+                 SYNTH=fm in front of a command runs it with this synth
     losses.py    5 similarity measures: multi scale spectral, the same with a
                  floor for recordings, log mel, MFCC, waveform
     search.py    genetic algorithm, gradient method (Adam with restarts),
@@ -25,9 +28,14 @@ This repo is the working prototype, not the final repo.
     compare_floor.py     the plain loss against the loss with a floor on the recorded notes
     compare_seeds.py     genetic then CMA-ES with five seeds per target, writes runs/seed_spread.json
     warmstart.py         warm start: trains the parameter estimation network, writes warm/
-    compare_warm.py      warm started searches against a cold start, writes runs/compare_warm.json
-    compare_paper.py     our searches on the 25 target sounds of the SpiegeLib paper, scored with
-                         their measure next to their six methods, writes runs/compare_paper.json
+    paper_search.py      the two searches of the SpiegeLib paper (genetic algorithm, NSGA-III),
+                         rebuilt from their source so they run on our synths
+    paper_nets.py        the four networks of the paper (MLP, LSTM, LSTM++, CNN), rebuilt and
+                         trained on sounds of our synths, writes paper_nets/
+    compare_warm.py      warm started searches against a cold start, and the six methods of the
+                         paper on the same targets, writes runs/compare_warm.json
+    compare_paper.py     our searches and their six methods on the 25 target sounds of the paper,
+                         scored with their measure, writes runs/compare_paper.json
     parallel.py  runs the targets of a script in several processes at once
     server.py    local server for the viewer, can also run one search live
     sounds/suited      8 single notes of real instruments, the kind of sound this is made for
@@ -41,7 +49,7 @@ This repo is the working prototype, not the final repo.
 
 ## How to run
 
-    pip install torch numpy cma
+    pip install torch numpy scipy soundfile cma deap
     python run.py -j 8   # only needed to redo the runs. -j 8 = 8 processes at once
     python server.py     # then open http://localhost:8000/viewer
 
@@ -50,15 +58,17 @@ On a Mac the `.command` files do the same with a double click:
 a log per step into `runs/`, `start_viewer.command` starts the server and
 opens the viewer. `run_warm.command` runs only the fifth and sixth
 experiment (trains the estimator, compares warm with cold, then the sounds
-of the SpiegeLib paper). Every script takes `-j N`. The
-numbers do not depend on N.
+of the SpiegeLib paper). `run_paper.command` adds the seventh: the methods
+of the paper on our synths. Every script takes `-j N`. The numbers do not
+depend on N. The three compare scripts of these experiments save after every
+run. Started again, they only do what is missing.
 
 Without the server the viewer still shows the saved runs: open
 `viewer/index.html` and drop the `runs` folder on the page. The live search
 needs the server.
 
 The recorded sounds are in the repo. `python make_sounds.py` builds them again
-(needs `pip install soundfile scipy` and downloads 350 MB once).
+(downloads 350 MB once).
 
 ## The synth
 
@@ -612,7 +622,7 @@ audio (MLP, LSTM, LSTM++, CNN, a genetic algorithm, NSGA-III), and their
 scores. The script downloads it once (33 MB) into `sounds/paper/`.
 
 - Their measure. They score a match with the mean absolute error of 20
-  MFCCs (librosa, 44.1 kHz). `mfcc()` in `compare_paper.py` is that measure
+  MFCCs (librosa, 44.1 kHz). `mfcc()` in `paper_search.py` is that measure
   written out. As a check the script first recomputes their 150 published
   scores from their audio. They come out the same (difference 0.0000).
 - Our searches run on their 25 targets: CMA-ES, genetic then CMA-ES, CMA-ES
@@ -636,7 +646,8 @@ What is not equal, so the table needs care:
 - Their note is held for the whole second. Ours is released after 0.7 s.
 
 So this table compares synth plus search, not the search alone. A fair test
-of the searches needs the same synth on both sides. That is not built.
+of the searches needs the same synth on both sides. The seventh experiment
+below builds that, in both directions.
 
 In the viewer the 25 targets are a fourth group. Under each target are the
 six matches of the paper and ours, to see and hear side by side.
@@ -685,6 +696,109 @@ table`). 25 targets, 10000 renders for our searches, one seed.
   median are the other way round. Its "mean" is the median of the 25 scores
   in `evaluation_scores.json` and its "median" is their mean. The table
   above is computed from the 25 scores.
+
+## Seventh experiment: the same synth on both sides
+
+`run_paper.command` runs all of it. Results follow after the run on the Mac.
+
+The sixth experiment compares our synth plus our search with their synth
+plus their search. Two things are mixed there. This experiment separates
+them, in both directions:
+
+1. Our searches on a synth like theirs. `synth_fm.py` is a second synth,
+   built like the Dexed set up of the paper. Our searches run on it
+   unchanged, on their 25 targets.
+2. Their methods on our sounds. Their six methods are rebuilt from their
+   source and run on our own synth, on our 8 targets and the 8 recorded
+   notes. They also run on the FM synth, where the published numbers are
+   there to check the rebuild against.
+
+### The second synth (`synth_fm.py`)
+
+In the paper Dexed is set up as a two operator FM synth: one sine wave (the
+carrier) at a fixed note, and a second sine wave (the modulator) that bends
+its phase. 9 settings are left free. 4 of them belong to parts of the
+envelope that never play in a held note of one second, so 5 change the
+sound: the frequency ratio of the modulator, two levels and two rates of its
+envelope. `synth_fm.py` has these 5.
+
+Dexed is open source, so the synth follows its code and not a text book FM
+formula: the same sine and exponent tables of whole numbers, the same
+envelope steps, the same 64 sample blocks, the same filter that removes very
+low frequencies at the end. The sound comes out at 44.1 kHz, like their
+files. Whole number tables have no slope, so the gradient search gets the
+slope of a smooth copy of the same synth (a straight through estimator). The
+sound it is judged on is the exact one.
+
+How close it is: with hand set values it reaches an MFCC error of 0.40 to
+0.64 against three of their target files, where their own NSGA-III reaches
+0.04 to 0.52 on the same three. The very quiet extra tones in their files
+(72 dB under the peak) are there at the same frequencies. Not copied: a
+short wait at the start of some envelope stages, and what is left in the
+filter from the sound Dexed rendered before.
+
+`SYNTH=fm` in front of a command picks this synth: `SYNTH=fm python
+warmstart.py` trains a network for it (`warm_fm/`), `SYNTH=fm python
+compare_paper.py` runs the comparison (`runs/compare_paper_fm.json`).
+
+### Their six methods, rebuilt
+
+Their library pins old versions of scipy and numba and needs TensorFlow, so
+it does not install next to ours. Both files below follow its source
+(spiegelib 0.0.4) and the notebooks of their experiment
+(github.com/spiegelib/vst-fm-sound-match).
+
+- `paper_search.py`: the genetic algorithm and NSGA-III. Like theirs they
+  are built on the package DEAP, with the same operators and numbers: 300
+  candidates, 100 generations. The genetic algorithm follows one measure,
+  the error of 13 MFCCs. NSGA-III follows three at once: that error, the
+  error of 22 spectral numbers (centroid, bandwidth, flatness, rolloff,
+  contrast), and the error of the magnitude spectrum of the whole sound.
+  Their features come from librosa at 44.1 kHz. Here they are written out in
+  numpy and checked against librosa (largest difference 0.0004).
+- `paper_nets.py`: the four networks, in PyTorch, layer for layer, with the
+  start values Keras gives the weights. Trained as in their notebooks: 50000
+  sounds from random settings, 10000 to test, Adam, at most 100 rounds,
+  stopped when the test error has not improved for 10 rounds.
+
+What is different from the paper: the networks predict the settings of our
+synths (10 or 5), not 9 settings of Dexed. And the sounds of our own synth
+are 16 kHz, so they are resampled to 44.1 kHz for their features.
+
+Renders. Their searches run 100 generations, which is 20000 renders for the
+genetic algorithm and 23000 for NSGA-III. Ours get 10000. So every run of
+their searches gives two rows: what it would give back if stopped at 10000
+renders, and the end of its own 100 generations.
+
+The other way round too: our CMA-ES from a cold start, with a warm start,
+and in two stages with a warm start (see below) also run with 25000 renders,
+a little more than their NSGA-III uses.
+
+Both measures. Their searches minimise MFCC errors, ours minimise the multi
+scale loss. A table with only one of the two measures favours one side. So
+every table here has both.
+
+### Mixing the parts
+
+Their searches and ours differ in two things at once: the search, and what
+it minimises. These combinations test which part matters (the last block of
+`paper_search.py`):
+
+- CMA-ES with their objective: our CMA-ES, told to minimise the error of 13
+  MFCCs like their genetic algorithm. From a cold and from a warm start.
+- CMA-ES in two stages: their objective for the first half of the renders,
+  then our loss from where that ended. The thought behind it: the MFCC error
+  is smooth and leads into the right region, our loss is sharp and finds the
+  exact point there. From a cold and from a warm start.
+- NSGA-III with a warm start: their NSGA-III, with the first population
+  placed around the estimate of our network. This is the hybrid of Shier's
+  thesis (2021).
+
+### What every method costs
+
+Both compare scripts end with a cost table. Per target: renders and seconds
+of one run. Once: the renders and minutes for training the network a method
+needs. The training is paid once and then used for every target.
 
 ## Not done yet
 

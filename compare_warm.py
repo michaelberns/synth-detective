@@ -1,13 +1,25 @@
-# Does a warm start help the search?
+# Does a warm start help the search? And how do the methods of the SpiegeLib
+# paper do on our sounds?
 #
 # A parameter estimation network predicts the settings (warmstart.py), and the
 # search is initialised at that estimate. Compared with a cold start, on our 8 own targets
 # and on the 8 recorded notes, with five seeds each and 10000 renders.
 #
-#   python warmstart.py -j 8         first, once: trains the network
+# On the same targets and with the same seeds, the six methods of the paper,
+# rebuilt from their source and run on our synth: the four networks
+# (paper_nets.py) and the two searches (paper_search.py). Their searches run
+# their own 100 generations, 20000 to 23000 renders. What they would give
+# back at 10000 renders is noted on the way, so both can be compared. Our
+# best searches also run with 25000 renders for the same reason.
+#
+#   python warmstart.py -j 8         first, once: trains our network
+#   python paper_nets.py -j 8        once: trains the four networks of the paper
 #   python compare_warm.py -j 8      writes runs/compare_warm.json and prints the tables
 #   python compare_warm.py table     only prints the tables again from the saved file
-#   python compare_warm.py quick     a small test: one seed, 2000 renders, network from warm_quick/
+#   python compare_warm.py quick     a small test: one seed, 2000 renders, networks from the quick folders
+#
+# The result file is written after every run. Started again, the script only
+# does what is not in the file yet.
 #
 # The first seed of every new search is also added to runs/results.json with
 # its wav file, so the viewer shows it next to the searches of run.py.
@@ -17,6 +29,7 @@
 # table again.
 
 import functools
+import importlib.util
 import json
 import os
 import statistics
@@ -25,9 +38,13 @@ import time
 import torch
 
 import warmstart
+import paper_nets
 from synth import render, rand, N_PARAMS, PARAMS
-from losses import multiscale, multiscale_floor, log_spectral_distance
-from search import run_cmaes, run_ga_cmaes, run_estimate, run_warm_cmaes, run_warm_grad
+from losses import multiscale, multiscale_floor, log_spectral_distance, match_level
+from search import run_cmaes, run_ga_cmaes, run_estimate, run_warm_cmaes, run_warm_grad, more_renders
+from paper_nets import run_their_net
+from paper_search import run_their_ga, run_their_nsga, to_44k, mfcc_error
+from paper_search import run_cmaes_mfcc, run_warm_cmaes_mfcc, run_cmaes_two_stage, run_warm_cmaes_two_stage, run_warm_nsga
 from evaluate import report_card
 from run import SOUNDS, load_wav, save_wav, score_match
 from parallel import jobs_from_args, pmap
@@ -38,17 +55,46 @@ SEED_STEPS = [0, 10, 20, 30, 40]
 MARKS = [500, 1000, 2000, 5000, 10000]      # the best loss so far is noted at these numbers of renders
 OUT = os.path.join('runs', 'compare_warm.json')
 
-# name, search, which network it starts from (None = cold start), name in the tables
+# name, search, what it needs, name in the tables. needs: 'settings' and 'sound' are our two
+# networks (warmstart.py), 'deap' is the package the searches of the paper are built on
 METHODS = [
-    ('cmaes', run_cmaes, None, 'CMA-ES, cold start'),
-    ('ga_cmaes', run_ga_cmaes, None, 'genetic then CMA-ES, cold start'),
-    ('warm_cmaes', run_warm_cmaes, 'settings', 'CMA-ES, warm start'),
-    ('warm_grad', run_warm_grad, 'settings', 'gradient, warm start'),
-    ('warm_cmaes_sound', run_warm_cmaes, 'sound', 'CMA-ES, warm start (spectral loss network)'),
+    ('cmaes', run_cmaes, (), 'CMA-ES, cold start'),
+    ('ga_cmaes', run_ga_cmaes, (), 'genetic then CMA-ES, cold start'),
+    ('warm_cmaes', run_warm_cmaes, ('settings',), 'CMA-ES, warm start'),
+    ('warm_grad', run_warm_grad, ('settings',), 'gradient, warm start'),
+    ('warm_cmaes_sound', functools.partial(run_warm_cmaes, kind='sound'), ('sound',),
+     'CMA-ES, warm start (spectral loss network)'),
+    # the two searches of the paper (paper_search.py)
+    ('their_ga', run_their_ga, ('deap',), 'paper: genetic algorithm, stopped at our number of renders'),
+    ('their_nsga', run_their_nsga, ('deap',), 'paper: NSGA-III, stopped at our number of renders'),
+    # combinations of their parts and ours (the last block of paper_search.py)
+    ('cmaes_mfcc', run_cmaes_mfcc, (), 'mix: CMA-ES with their objective, cold start'),
+    ('warm_cmaes_mfcc', run_warm_cmaes_mfcc, ('settings',), 'mix: CMA-ES with their objective, warm start'),
+    ('cmaes_two_stage', run_cmaes_two_stage, (), 'mix: CMA-ES, their objective then our loss, cold start'),
+    ('warm_cmaes_two_stage', run_warm_cmaes_two_stage, ('settings',), 'mix: CMA-ES, their objective then our loss, warm start'),
+    ('warm_nsga', run_warm_nsga, ('settings', 'deap'), 'mix: NSGA-III, warm start, stopped at our number of renders'),
+    # ours with 2.5 times the renders (25000), a little more than NSGA-III of the paper uses
+    ('cmaes_25k', more_renders(run_cmaes), (), 'CMA-ES, cold start, 2.5 times the renders'),
+    ('warm_cmaes_25k', more_renders(run_warm_cmaes), ('settings',), 'CMA-ES, warm start, 2.5 times the renders'),
+    ('warm_cmaes_two_stage_25k', more_renders(run_warm_cmaes_two_stage), ('settings',),
+     'mix: CMA-ES, their objective then our loss, warm start, 2.5 times the renders'),
 ]
+# these run their own 100 generations, 20000 to 23000 renders. the end of that gets _full
+THEIR_SEARCHES = {'their_ga': 'paper: genetic algorithm, their 100 generations',
+                  'their_nsga': 'paper: NSGA-III, their 100 generations',
+                  'warm_nsga': 'mix: NSGA-III, warm start, their 100 generations'}
+# networks alone, no search and no seed: ours, then the four of the paper (paper_nets.py)
+ESTIMATES = [('estimate_settings', functools.partial(run_estimate, kind='settings'), ('settings',),
+              'network estimate alone, no search'),
+             ('estimate_sound', functools.partial(run_estimate, kind='sound'), ('sound',),
+              'network estimate alone (spectral loss network)')]
+ESTIMATES += [('their_' + name, run_their_net(name), ('their_nets',), 'paper: %s, network alone' % label)
+              for name, label in paper_nets.NETS]
 NOTES = [s for s in SOUNDS if s[0] == 'suited']
 # these go into the viewer. genetic then CMA-ES is there already, from run.py with the same seed
-IN_VIEWER = ['estimate', 'cmaes', 'warm_cmaes', 'warm_grad']
+IN_VIEWER = ['estimate_settings', 'cmaes', 'warm_cmaes', 'warm_grad', 'their_ga_full', 'their_nsga_full',
+             'warm_cmaes_two_stage'] + [
+    'their_' + name for name, label in paper_nets.NETS]
 
 
 def semitones(p_found, p_true):
@@ -62,62 +108,87 @@ def best_at(history, renders):
     return seen[-1] if seen else None
 
 
-def run_target(task):
-    """Every search with every seed on one target. task = (kind, number, budget, seed steps, network folder)."""
-    kind, i, budget, seed_steps, folder = task
-    warmstart.OUT = folder
+def target_id(kind, i):
+    return 't%02d' % i if kind == 'synth' else NOTES[i][1][:-4]
+
+
+def get_target(kind, i):
+    """The target, its true settings if it has any, the loss its searches use, and its first seed."""
     if kind == 'synth':
         true_params = rand(N_TARGETS, N_PARAMS, generator=torch.Generator().manual_seed(475))
-        p_true = true_params[i]
         with torch.no_grad():
-            target = render(p_true[None, :])
-        tid, loss_fn, first_seed, midi = 't%02d' % i, multiscale, i, None
+            target = render(true_params[i][None, :])
+        return target, true_params[i], multiscale, i
+    group, fname, label, midi = NOTES[i]
+    return load_wav(os.path.join('sounds', group, fname)), None, multiscale_floor, 100 + i
+
+
+def their_measure(audio, target):
+    """The measure of the paper (MFCC error), on the match brought to the loudness of the target."""
+    return mfcc_error(to_44k(target.numpy()[0]), to_44k(match_level(audio, target).numpy()[0]))
+
+
+def score(row, kind, i, best, history, budget):
+    """All numbers we keep about one run."""
+    target, p_true, loss_fn, first_seed = get_target(kind, i)
+    with torch.no_grad():
+        audio = render(best[None, :])
+        row['loss'] = loss_fn(audio, target).item()
+        row['lsd'] = log_spectral_distance(audio, target).item()
+        row['mfcc'] = their_measure(audio, target)
+    row['at'] = {str(m): best_at(history, m) for m in MARKS if m <= budget} if history[-1][0] > 1 else {}
+    row['renders'] = history[-1][0]
+    row['params'] = best.tolist()
+    if p_true is not None:
+        row['param_error'] = (best - p_true).abs().mean().item()
+        row['pitch_st'] = semitones(best[0].item(), p_true[0].item())
     else:
-        group, fname, label, midi = NOTES[i]
-        target = load_wav(os.path.join('sounds', group, fname))
-        tid, loss_fn, first_seed, p_true = fname[:-4], multiscale_floor, 100 + i, None
+        row['card'] = report_card(target, audio)
+    return row
 
-    def score(row, best, history):
-        with torch.no_grad():
-            audio = render(best[None, :])
-            row['loss'] = loss_fn(audio, target).item()
-            row['lsd'] = log_spectral_distance(audio, target).item()
-        row['at'] = {str(m): best_at(history, m) for m in MARKS if m <= budget}
-        row['params'] = best.tolist()
-        if p_true is not None:
-            row['param_error'] = (best - p_true).abs().mean().item()
-            row['pitch_st'] = semitones(best[0].item(), p_true[0].item())
-        else:
-            row['card'] = report_card(target, audio)
-        return row
 
-    rows, shown = [], []
+def run_one(task):
+    """One search with one seed on one target, or one network alone.
+    task = (kind of target, its number, method, seed step, budget, full, folders of the networks)."""
+    kind, i, name, step, budget, full, folders = task
+    warmstart.OUT, paper_nets.OUT = folders
+    target, p_true, loss_fn, first_seed = get_target(kind, i)
+    tid = target_id(kind, i)
     loss_name = 'multiscale' if kind == 'synth' else 'multiscale_floor'
-    nets = [n for n in ('settings', 'sound') if os.path.exists(os.path.join(folder, 'estimator_%s.pt' % n))]
-    # the network estimate alone, no search. it does not depend on a seed
-    for net in nets:
-        best, history = run_estimate(target, loss_fn, kind=net)
-        rows.append(score({'kind': kind, 'target': tid, 'method': 'estimate_' + net, 'seed': None, 'seconds': 0.0}, best, history))
-        rows[-1]['at'] = {}
-        if net == 'settings':
-            # in the loss plot the estimate is a flat line: this is where every warm start begins
-            shown.append({'target': tid, 'name': 'estimate', 'loss': loss_name, 'budget': budget, 'seed': None,
-                          'params': best.tolist(), 'history': [[1, history[0][1]], [budget, history[0][1]]]})
-    for name, search, net, label in METHODS:
-        if net and net not in nets:
-            continue
-        if net:
-            search = functools.partial(search, kind=net)
-        for step in seed_steps:
-            t0 = time.time()
-            best, history = search(target, loss_fn, budget=budget, seed=first_seed + step)
-            row = {'kind': kind, 'target': tid, 'method': name, 'seed': first_seed + step, 'seconds': time.time() - t0}
-            rows.append(score(row, best, history))
-            print('%-7s %-17s seed %3d   loss %8.4f   %4.0f s' % (tid, name, row['seed'], row['loss'], row['seconds']),
-                  flush=True)
-            if step == 0 and name in IN_VIEWER:
-                shown.append({'target': tid, 'name': name, 'loss': loss_name, 'budget': budget, 'seed': row['seed'],
-                              'params': best.tolist(), 'history': [list(h) for h in history]})
+    rows, shown = [], []
+    t0 = time.time()
+
+    def done(name, seed, best, history, seconds):
+        row = {'kind': kind, 'target': tid, 'method': name, 'seed': seed, 'seconds': seconds}
+        rows.append(score(row, kind, i, best, history, budget))
+        print('%-7s %-17s seed %4s   loss %8.4f   %6d renders   %4.0f s' % (
+            tid, name, '-' if seed is None else seed, row['loss'], row['renders'], seconds), flush=True)
+        if name in IN_VIEWER and step in (None, 0):
+            if history[-1][0] == 1:
+                # in the loss plot an estimate is a flat line: this is where every warm start begins
+                history = [(1, history[0][1]), (budget, history[0][1])]
+            shown.append({'target': tid, 'name': name.replace('estimate_settings', 'estimate').replace('_full', ''),
+                          'loss': loss_name, 'budget': max(budget, history[-1][0]), 'seed': seed,
+                          'params': best.tolist(), 'history': [list(h) for h in history]})
+
+    if step is None:
+        search = {m[0]: m[1] for m in ESTIMATES}[name]
+        best, history = search(target, loss_fn)
+        done(name, None, best, history, time.time() - t0)
+        return rows, shown
+    search = {m[0]: m[1] for m in METHODS}[name]
+    seed = first_seed + step
+    if name in THEIR_SEARCHES:
+        steps = []
+        best, history = search(target, loss_fn, budget=None if full else budget, seed=seed,
+                               on_step=lambda r, loss, p: steps.append((r, loss, p, time.time() - t0)))
+        early = [s for s in steps if s[0] <= budget]
+        done(name, seed, early[-1][2], [(r, loss) for r, loss, p, t in early], early[-1][3])
+        if full:
+            done(name + '_full', seed, best, history, time.time() - t0)
+    else:
+        best, history = search(target, loss_fn, budget=budget, seed=seed)
+        done(name, seed, best, history, time.time() - t0)
     return rows, shown
 
 
@@ -159,12 +230,12 @@ def cell(x, fmt='%.2f'):
     return '-' if x is None else fmt % x
 
 
-def summarise(rows, budget):
+def summarise(rows, budget, folders=None):
     marks = [m for m in MARKS if m <= budget]
-    labels = {name: label for (name, search, net, label) in METHODS}
-    labels.update(estimate_settings='network estimate alone, no search',
-                  estimate_sound='network estimate alone (spectral loss network)')
-    order = ['estimate_settings', 'estimate_sound'] + [m[0] for m in METHODS]
+    labels = {m[0]: m[3] for m in ESTIMATES + METHODS}
+    labels.update({name + '_full': label for name, label in THEIR_SEARCHES.items()})
+    order = [m[0] for m in ESTIMATES + METHODS] + [name + '_full' for name in THEIR_SEARCHES]
+    alone = [m[0] for m in ESTIMATES]
 
     for kind, title, low in (('synth', 'our own targets (multi scale loss)', 0.1),
                              ('note', 'recorded notes (multi scale loss with a floor)', None)):
@@ -181,48 +252,82 @@ def summarise(rows, budget):
         print('| --- |' + ' --- |' * len(marks))
         for name in order:
             r = [x for x in part if x['method'] == name]
-            if not r:
+            if not r or name.endswith(('_full', '_25k')):       # up to our number of renders a longer run is the same run
                 continue
-            if name.startswith('estimate_'):
+            if name in alone:
                 print('| %s | %s after 1 render |' % (labels[name], cell(med([x['loss'] for x in r]))) + ' |' * (len(marks) - 1))
                 continue
             # genetic then CMA-ES plans its two parts by the full budget, so only its end point can be compared
             cells = [cell(med([x['at'].get(str(m)) for x in r])) if (name != 'ga_cmaes' or m == budget) else '-' for m in marks]
             print('| %s | %s |' % (labels[name], ' | '.join(cells)))
 
+        def renders(r):
+            return '%d' % med([x.get('renders', 1 if x['method'] in alone else budget) for x in r])
+
+        def their(r):
+            return cell(med([x.get('mfcc') for x in r]))
+
         print()
         if kind == 'synth':
-            print('the end of the runs (%d renders)' % budget)
+            print('the end of the runs')
             print()
-            print('| search | runs | below 0.1 | below 0.5 | above 1 | pitch within half a semitone | '
-                  'mean setting error | log spectral distance, median | best to worst seed, median over the targets |')
-            print('| --- | --- | --- | --- | --- | --- | --- | --- | --- |')
+            print('| search | runs | renders, median | loss, median | below 0.1 | below 0.5 | above 1 | '
+                  'pitch within half a semitone | mean setting error | log spectral distance, median | '
+                  'MFCC error, median (the measure of the paper) | best to worst seed, median over the targets |')
+            print('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |')
             for name in order:
                 r = [x for x in part if x['method'] == name]
                 if not r:
                     continue
                 losses = [x['loss'] for x in r]
                 spread = '-'
-                if not name.startswith('estimate_'):
+                if name not in alone:
                     per = [[x['loss'] for x in r if x['target'] == t] for t in targets]
                     spread = '%.2f' % statistics.median([max(p) - min(p) for p in per if p])
-                print('| %s | %d | %d | %d | %d | %d | %.3f | %.1f dB | %s |' % (
-                    labels[name], len(r), sum(v < 0.1 for v in losses), sum(v < 0.5 for v in losses),
-                    sum(v > 1 for v in losses), sum(abs(x['pitch_st']) < 0.5 for x in r),
-                    statistics.mean([x['param_error'] for x in r]), med([x['lsd'] for x in r]), spread))
+                print('| %s | %d | %s | %.3f | %d | %d | %d | %d | %.3f | %.1f dB | %s | %s |' % (
+                    labels[name], len(r), renders(r), med(losses), sum(v < 0.1 for v in losses),
+                    sum(v < 0.5 for v in losses), sum(v > 1 for v in losses), sum(abs(x['pitch_st']) < 0.5 for x in r),
+                    statistics.mean([x['param_error'] for x in r]), med([x['lsd'] for x in r]), their(r), spread))
         else:
-            print('the end of the runs (%d renders). in tune = within 10 cents of the note' % budget)
+            print('the end of the runs. in tune = within 10 cents of the note')
             print()
-            print('| search | runs | in tune | harmonics off, median | loudness off, median | log spectral distance, median |')
-            print('| --- | --- | --- | --- | --- | --- |')
+            print('| search | runs | renders, median | loss, median | in tune | harmonics off, median | '
+                  'loudness off, median | log spectral distance, median | MFCC error, median (the measure of the paper) |')
+            print('| --- | --- | --- | --- | --- | --- | --- | --- | --- |')
             for name in order:
                 r = [x for x in part if x['method'] == name]
                 if not r:
                     continue
-                print('| %s | %d | %d | %.1f dB | %.1f dB | %.1f dB |' % (
-                    labels[name], len(r), sum(abs(x['card']['pitch_cents']) < 10 for x in r),
+                print('| %s | %d | %s | %.2f | %d | %.1f dB | %.1f dB | %.1f dB | %s |' % (
+                    labels[name], len(r), renders(r), med([x['loss'] for x in r]),
+                    sum(abs(x['card']['pitch_cents']) < 10 for x in r),
                     med([x['card']['harmonics_db'] for x in r]), med([x['card']['loudness_db'] for x in r]),
-                    med([x['lsd'] for x in r])))
+                    med([x['lsd'] for x in r]), their(r)))
+
+    # what every method costs: per target, and once for training a network
+    folders = folders or (warmstart.OUT, paper_nets.OUT)
+    needs = {m[0]: m[2] for m in ESTIMATES + METHODS}
+    print()
+    print('### what every method costs')
+    print()
+    print('per target: one run. once: training the network the method needs, for all targets together. '
+          'seconds are from this computer, a search uses one cpu core')
+    print()
+    print('| search | renders per target, median | seconds per target, median | once: renders for training | '
+          'once: minutes (rendering + training) |')
+    print('| --- | --- | --- | --- | --- |')
+    for name in order:
+        r = [x for x in rows if x['method'] == name]
+        if not r:
+            continue
+        need = needs[name.replace('_full', '')]
+        cost = None
+        if 'settings' in need or 'sound' in need:
+            cost = warmstart.training_cost(folders[0])
+        elif 'their_nets' in need:
+            cost = paper_nets.training_cost(name.replace('their_', ''), folders[1])
+        print('| %s | %d | %.1f | %s | %s |' % ((labels[name], med([x.get('renders', 1 if name in alone else budget) for x in r]),
+                                                 med([x['seconds'] for x in r])) + warmstart.cost_cells(cost)))
 
 
 def main():
@@ -233,24 +338,60 @@ def main():
         summarise(saved['rows'], saved['budget'])
         return
     quick = 'quick' in args
-    budget, seed_steps, folder = (2000, SEED_STEPS[:1], 'warm_quick') if quick else (BUDGET, SEED_STEPS, 'warm')
+    budget, seed_steps = (2000, SEED_STEPS[:1]) if quick else (BUDGET, SEED_STEPS)
+    folders = tuple(m.OUT + '_quick' if quick else m.OUT for m in (warmstart, paper_nets))
     out = OUT.replace('.json', '_quick.json') if quick else OUT
-    if not os.path.exists(os.path.join(folder, 'estimator_settings.pt')):
-        print('no trained network in %s/. Run "python warmstart.py%s" first.' % (folder, ' quick' if quick else ''))
+    if not os.path.exists(os.path.join(folders[0], 'estimator_settings.pt')):
+        print('no trained network in %s/. Run "python warmstart.py%s" first.' % (folders[0], ' quick' if quick else ''))
         return
 
-    tasks = [('synth', i, budget, seed_steps, folder) for i in range(N_TARGETS)]
-    tasks += [('note', i, budget, seed_steps, folder) for i, s in enumerate(NOTES)
-              if os.path.exists(os.path.join('sounds', s[0], s[1]))]
+    # what can run here
+    have = {'settings': True,
+            'sound': os.path.exists(os.path.join(folders[0], 'estimator_sound.pt')),
+            'their_nets': os.path.exists(os.path.join(folders[1], 'cnn.pt')),
+            'deap': importlib.util.find_spec('deap') is not None}
+    if not have['their_nets']:
+        print('no networks of the paper in %s/, so they are left out. paper_nets.py trains them.' % folders[1])
+    if not have['deap']:
+        print('the package deap is missing, so the two searches of the paper are left out. pip install deap')
+
+    targets = [('synth', i) for i in range(N_TARGETS)]
+    targets += [('note', i) for i, s in enumerate(NOTES) if os.path.exists(os.path.join('sounds', s[0], s[1]))]
+
+    # a run that was stopped goes on where it was: what is in the saved file is not done again
     rows = []
+    if os.path.exists(out):
+        with open(out) as f:
+            old = json.load(f)
+        if old['budget'] == budget:
+            rows = old['rows']
+            print('%d results are in %s already and are kept' % (len(rows), out), flush=True)
+            number = {target_id(kind, i): (kind, i) for kind, i in targets}
+            for r in rows:
+                if 'mfcc' not in r:      # saved before the measure of the paper was added here
+                    with torch.no_grad():
+                        r['mfcc'] = their_measure(render(torch.tensor([r['params']])), get_target(*number[r['target']])[0])
+    done = set((r['target'], r['method'], r['seed']) for r in rows)
+
+    tasks = []
+    for kind, i in targets:
+        tid = target_id(kind, i)
+        tasks += [(kind, i, name, None, budget, not quick, folders) for name, search, needs, label in ESTIMATES
+                  if all(have[n] for n in needs) and (tid, name, None) not in done]
+        first_seed = i if kind == 'synth' else 100 + i
+        for name, search, needs, label in METHODS:
+            last = name + '_full' if name in THEIR_SEARCHES and not quick else name
+            tasks += [(kind, i, name, step, budget, not quick, folders) for step in seed_steps
+                      if all(have[n] for n in needs) and (tid, last, first_seed + step) not in done]
+    print('%d runs to do' % len(tasks), flush=True)
     os.makedirs('runs', exist_ok=True)
-    for part, shown in pmap(run_target, tasks, jobs):
+    for part, shown in pmap(run_one, tasks, jobs, in_order=False):
         rows += part
-        with open(out, 'w') as f:        # written after every target, a stopped run still leaves something
+        with open(out, 'w') as f:        # written after every run
             json.dump({'budget': budget, 'rows': rows}, f)
         if not quick:
             add_to_viewer(shown)
-    summarise(rows, budget)
+    summarise(rows, budget, folders)
 
 
 if __name__ == '__main__':

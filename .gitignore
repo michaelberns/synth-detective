@@ -3,5 +3,7 @@ __pycache__/
 sounds/*.tar.gz
 runs/log_*.txt
 warm*_quick/
+paper_nets*_quick/
+paper_nets*/stft_*.npy
 runs/*_quick.json
 sounds/paper/

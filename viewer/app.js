@@ -663,6 +663,33 @@ var CURVE_COLORS = { ga: '#e4e4e4', grad: '#f87171', hybrid: '#5fd38d', grad_pit
                      fm_estimate: '#9ca3af', fm_cmaes: '#60a5fa', fm_ga_cmaes: '#a78bfa', fm_warm_cmaes: '#fb923c',
                      fm_grad: '#f87171', fm_warm_grad: '#f472b6' };
 
+// the six methods of the paper, rebuilt from their source and run on our synths
+// (paper_nets.py and paper_search.py). not the same as paper_*: those are their own audio from Dexed
+[['mlp', 'MLP'], ['lstm', 'LSTM'], ['bi_lstm', 'LSTM++'], ['cnn', 'CNN'],
+ ['ga', 'genetic algorithm'], ['nsga', 'NSGA-III']].forEach(function (m, k) {
+  ['', 'fm_'].forEach(function (pre) {
+    var key = pre + 'their_' + m[0];
+    METHOD_NAMES[key] = (pre ? 'FM synth: ' : '') + 'paper method rebuilt: ' + m[1];
+    METHOD_SHORT[key] = (pre ? 'fm ' : '') + 'r:' + m[0].replace('bi_lstm', 'lstm++');
+    METHOD_DASH[key] = k < 4 ? [1, 6] : [5, 2, 1, 2];
+    CURVE_COLORS[key] = k < 4 ? '#6b7280' : (k === 4 ? '#34d399' : '#22d3ee');
+  });
+});
+
+// combinations of their parts and ours (the last block of paper_search.py)
+[['cmaes_mfcc', 'CMA-ES with MFCC objective', 'cma mfcc', [2, 2], '#fde047'],
+ ['warm_cmaes_mfcc', 'CMA-ES with MFCC objective, warm start', 'cma mfcc, warm', [16, 2], '#fde047'],
+ ['cmaes_two_stage', 'CMA-ES, MFCC objective then our loss', 'cma 2 stage', [2, 2], '#c084fc'],
+ ['warm_cmaes_two_stage', 'CMA-ES, MFCC objective then our loss, warm start', 'cma 2 stage, warm', [16, 2], '#c084fc'],
+ ['warm_nsga', 'NSGA-III, warm start', 'nsga, warm', [5, 2, 1, 2], '#f0abfc']].forEach(function (m) {
+  ['', 'fm_'].forEach(function (pre) {
+    METHOD_NAMES[pre + m[0]] = (pre ? 'FM synth: ' : '') + m[1];
+    METHOD_SHORT[pre + m[0]] = (pre ? 'fm ' : '') + m[2];
+    METHOD_DASH[pre + m[0]] = m[3];
+    CURVE_COLORS[pre + m[0]] = m[4];
+  });
+});
+
 function curveKey(r) { return r.live ? 'live' : r.name; }
 function curveColor(r) { return r.live ? '#2dd4bf' : (CURVE_COLORS[r.method] || '#e4e4e4'); }
 

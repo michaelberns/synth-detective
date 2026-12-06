@@ -53,6 +53,8 @@
   <a href="#gradpitch">Gradient with pitch start</a>
   <a href="#cmaes">CMA-ES</a>
   <a href="#warm">Warm start</a>
+  <a href="#paper">Methods of the SpiegeLib paper</a>
+  <a href="#fm">Second synth (FM)</a>
   <div class="group">similarity measures</div>
   <a href="#multiscale">Multi scale spectral</a>
   <a href="#logmel">Log mel</a>
@@ -557,6 +559,127 @@ network could also be trained with a spectral loss through the synth (optional s
   <li>Gradient, warm start: median 1.00, no run below 0.1. The warm start does not rescue the gradient method.</li>
   <li>Recorded notes: no gain. CMA-ES ends at 2.88 cold and 3.07 warm. The estimate is in tune on 0 of 8 notes.</li>
   <li>The 25 sounds of the SpiegeLib paper: no gain either (README, sixth experiment).</li>
+</ul>
+</article>
+
+<article id="paper">
+<h1>Methods of the SpiegeLib paper</h1>
+<p class="lead">The six methods of Shier, Tzanetakis and McNally (2020), rebuilt from their source so they run on our synths: four networks that predict the settings in one step, and two genetic searches.</p>
+
+<h2>The idea</h2>
+<p>The paper compares two families. A network (MLP, LSTM, LSTM++, CNN) is trained once on sounds of the
+synth and then predicts the settings of a target in one forward pass, with no search after it. A genetic
+search (a genetic algorithm, NSGA-III) needs no training and renders many candidates per target.</p>
+<p>The plain genetic algorithm follows one measure: the error of the MFCCs. NSGA-III is a multi objective
+search. It follows three measures at once and never adds them up. It keeps the candidates that no other
+candidate beats in all three measures (the non dominated ones, the Pareto front). A candidate that is
+good in one measure and bad in another one therefore stays in the population, where a single sum would
+have thrown it out.</p>
+
+<h2>Step by step</h2>
+<p>The genetic algorithm (DEAP's <code>eaSimple</code>, as in <code>spgl.estimator.BasicGA</code>):</p>
+<ol>
+  <li>300 random candidates. Each is rendered and gets its error: the mean absolute difference of 13 MFCCs per frame to the target.</li>
+  <li>Selection: 300 tournaments of 3, the best of each goes on.</li>
+  <li>Two point crossover on pairs (chance 0.5), mutation (chance 0.3).</li>
+  <li>The new candidates replace the old ones. 100 generations. The answer is the best candidate ever seen.</li>
+</ol>
+<p>NSGA-III (<code>spgl.estimator.NSGA3</code>):</p>
+<ol>
+  <li>300 random candidates. Each gets three errors: 13 MFCCs, 22 spectral numbers (mean and variance over time of centroid, bandwidth, flatness, rolloff and 7 bands of contrast), and the magnitude spectrum of the whole sound.</li>
+  <li>Children: simulated binary crossover (chance 0.5) and polynomial mutation (chance 0.5).</li>
+  <li>Parents and children together are sorted into fronts. Front 1 holds the candidates nobody dominates, front 2 those only front 1 dominates, and so on.</li>
+  <li>The next population is filled front by front. The last front that fits only in part is thinned out with reference points: 91 directions spread evenly over the three measures. Candidates near a direction that has few candidates so far are kept first. This keeps the population spread over all trade offs.</li>
+  <li>100 generations. The answer is the candidate of the last population with the lowest MFCC error.</li>
+</ol>
+
+<h2>Formula</h2>
+<div class="f">error of a feature:   e<sub>k</sub>(p) = mean | F<sub>k</sub>( synth(p) ) − F<sub>k</sub>( target ) |
+
+genetic algorithm:    min<sub>p</sub>  e<sub>MFCC</sub>(p)
+
+NSGA-III:             min<sub>p</sub>  ( e<sub>MFCC</sub>(p),  e<sub>spectral</sub>(p),  e<sub>FFT</sub>(p) )
+
+a dominates b:        e<sub>k</sub>(a) ≤ e<sub>k</sub>(b) for all k,  and  e<sub>k</sub>(a) &lt; e<sub>k</sub>(b) for at least one k
+
+networks:             min<sub>θ</sub>  √ mean ( f<sub>θ</sub>( F( synth(p) ) ) − p )<sup>2</sup>         p uniform in [0, 1]<sup>n</sup></div>
+<p>The four networks: MLP (three dense layers on all MFCC frames in one row), LSTM (three LSTM layers over
+the MFCC frames), LSTM++ (one LSTM layer read in both directions, then six highway layers), CNN (six
+convolution layers on the magnitude spectrogram). Trained on 50000 sounds from random settings with Adam,
+at most 100 rounds, stopped when the error on 10000 test sounds has not improved for 10 rounds.</p>
+
+<h2>In our code</h2>
+<p><code>paper_search.py</code> has <code>run_their_ga</code> and <code>run_their_nsga</code>, built on the
+package DEAP like theirs, with their operators and numbers. Their features (librosa, 44.1 kHz) are written
+out in numpy there and were checked against librosa. <code>paper_nets.py</code> has the four networks in
+PyTorch, layer for layer, and trains them on sounds of the synth in use. Their library itself pins old
+versions of scipy and numba and needs TensorFlow, so it does not install next to ours.</p>
+<p><code>compare_warm.py</code> runs all six on our 8 targets and the 8 recorded notes, <code>compare_paper.py</code>
+on the 25 targets of the paper. In the viewer they are listed as "paper method rebuilt". The rows named
+"paper:" are something else: the audio of their own matches, made with Dexed.</p>
+
+<h2>Where it comes from</h2>
+<ul>
+  <li>J. Shier, G. Tzanetakis, K. McNally, "Spiegelib: An automatic synthesizer programming library", Audio Engineering Society Convention 148, 2020. Source: <a href="https://github.com/spiegelib/spiegelib">github.com/spiegelib/spiegelib</a>, experiment: <a href="https://github.com/spiegelib/vst-fm-sound-match">github.com/spiegelib/vst-fm-sound-match</a>, data: <a href="https://doi.org/10.5281/zenodo.3722784">doi.org/10.5281/zenodo.3722784</a></li>
+  <li>K. Deb, H. Jain, "An evolutionary many-objective optimization algorithm using reference-point-based nondominated sorting approach, part I", IEEE Transactions on Evolutionary Computation 18(4), 2014. NSGA-III.</li>
+  <li>K. Tatar, M. Macret, P. Pasquier, "Automatic synthesizer preset generation with PresetGen", Journal of New Music Research 45(2), 2016. The three measures of the multi objective search follow this work.</li>
+  <li>M. Yee-King, L. Fedden, M. d'Inverno, "Automatic programming of VST sound synthesizers using deep networks and other techniques", IEEE Transactions on Emerging Topics in Computational Intelligence 2(2), 2018. The LSTM++ network and the FM set up.</li>
+  <li>F.-A. Fortin et al., "DEAP: Evolutionary algorithms made easy", Journal of Machine Learning Research 13, 2012.</li>
+</ul>
+
+<h2>What to watch for</h2>
+<ul>
+  <li>Renders. Their searches run 100 generations: about 20000 renders for the genetic algorithm and 23000 for NSGA-III. Ours get 10000. Every run of their searches is therefore noted twice: stopped at 10000 renders, and at its own end.</li>
+  <li>What is minimised. Their searches minimise MFCC errors, ours the multi scale loss. A table with one measure favours one side, so our tables give both.</li>
+  <li>Pitch. In the paper the note is fixed, no method has to find it. On our own synth the pitch is one of the settings. MFCCs say little about pitch.</li>
+  <li>The mutation of their genetic algorithm (<code>mutFlipBit</code>) is made for bits. On a setting between 0 and 1 it sets the setting to 0. That is what their code does, so it is kept.</li>
+  <li>Their networks have no limit on the output. A predicted setting outside 0..1 is cut to the range.</li>
+  <li>Combinations of their parts and ours are in the same file: CMA-ES with their MFCC objective, CMA-ES in two stages (their objective for the first half of the renders, then our loss from where that ended), and NSGA-III with a warm start, which is the hybrid of Shier's thesis (see <a href="#warm">Warm start</a>).</li>
+</ul>
+</article>
+
+
+<article id="fm">
+<h1>Second synth (FM)</h1>
+<p class="lead">A two operator FM synth built like the Dexed set up of the SpiegeLib paper, so their targets can be matched with a synth that is able to make them.</p>
+
+<h2>The idea</h2>
+<p>The 25 targets of the paper come from Dexed, a software copy of the Yamaha DX7. Our own synth has a
+saw and square oscillator and can not make these sounds, so on their targets the synth decided the
+result and not the search. With a synth that works like theirs, the searches can be compared.</p>
+<p>In the paper Dexed is reduced to two sine waves. The carrier plays the note. The modulator bends the
+phase of the carrier, which adds harmonics. How strong the bending is follows the envelope of the
+modulator, so the brightness changes over time.</p>
+
+<h2>Formula</h2>
+<div class="f">y(t) = A · sin( 2π f<sub>c</sub> t  +  I(t) · sin( 2π r f<sub>c</sub> t ) )
+
+f<sub>c</sub> = 130.81 Hz (the note C3, fixed)        r = frequency ratio of the modulator
+I(t) = level of the modulator, from its envelope: two levels and two rates</div>
+<p>5 settings: the ratio r, and level 2, level 3, rate 2 and rate 3 of the modulator envelope. In the
+paper 9 settings are free. The other 4 belong to parts of the envelope that never play in a held note
+of one second.</p>
+
+<h2>In our code</h2>
+<p><code>synth_fm.py</code>. Dexed is open source, so the synth follows its code and not the formula
+above: the same tables of whole numbers for the sine and the exponent, the same envelope steps, 64
+sample blocks, and the filter that removes very low frequencies at the end. It makes its sound at 44.1
+kHz like their files. <code>SYNTH=fm</code> in front of a command picks this synth for every script.</p>
+<p>Tables of whole numbers have no slope. For the gradient method the sound is the exact one, and the
+slope comes from a smooth copy of the same synth (a straight through estimator).</p>
+
+<h2>Where it comes from</h2>
+<ul>
+  <li>J. Chowning, "The synthesis of complex audio spectra by means of frequency modulation", Journal of the Audio Engineering Society 21(7), 1973.</li>
+  <li>Dexed, <a href="https://github.com/asb2m10/dexed">github.com/asb2m10/dexed</a>, with the msfa engine by Raph Levien (Google, Apache 2.0). The set up of the paper is in <code>synth_params/dexed_simple_fm.json</code> of their data.</li>
+  <li>Y. Bengio, N. Léonard, A. Courville, "Estimating or propagating gradients through stochastic neurons for conditional computation", 2013. The straight through estimator.</li>
+</ul>
+
+<h2>What to watch for</h2>
+<ul>
+  <li>It is a copy, not Dexed itself. With hand set values it comes within an MFCC error of 0.40 to 0.64 of three of their target files. Their own NSGA-III reaches 0.04 to 0.52 on the same three.</li>
+  <li>Not copied: a short wait at the start of some envelope stages, and what is left in the filter from the sound Dexed rendered before.</li>
+  <li>The note is fixed, as in the paper. A search on this synth never has to find the pitch.</li>
 </ul>
 </article>
 

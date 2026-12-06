@@ -3,3 +3,4 @@ numpy
 cma
 soundfile
 scipy
+deap

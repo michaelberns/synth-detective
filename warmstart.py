@@ -111,6 +111,26 @@ def estimate(target, kind='settings', folder=None):
     return p.clamp(0.02, 0.98)
 
 
+def training_cost(folder=None):
+    """What the network cost once: renders, and seconds for rendering and for training.
+    None where it is not known (no network, or trained before the time was noted)."""
+    path = os.path.join(folder or OUT, 'training.json')
+    if not os.path.exists(path):
+        return None
+    with open(path) as f:
+        log = json.load(f)
+    return {'renders': log['renders_for_training'], 'rendering': log.get('seconds_rendering'),
+            'training': log['settings'][-1]['seconds']}
+
+
+def cost_cells(cost):
+    """Two table cells for a training cost: renders, and minutes (rendering + training)."""
+    if cost is None:
+        return '-', '-'
+    rendering = '?' if cost['rendering'] is None else '%.0f' % (cost['rendering'] / 60)
+    return '%d' % cost['renders'], '%s + %.0f' % (rendering, cost['training'] / 60)
+
+
 # ---------------------------------------------------------------- training
 
 def make_chunk(task):
@@ -146,6 +166,13 @@ def check(net, val_p, val_f, n_sound=256):
     net.eval()
     with torch.no_grad():
         est_p = torch.cat([net(val_f[i:i + 500].float()) for i in range(0, len(val_f), 500)])
+    net.train()
+    return check_estimates(est_p, val_p, n_sound)
+
+
+def check_estimates(est_p, val_p, n_sound=256):
+    """Estimated settings against the true ones. Also used by paper_nets.py for the networks of the paper."""
+    with torch.no_grad():
         off = semitones(est_p[:, 0], val_p[:, 0]).abs()
         # the sound of the estimate against the sound of the true settings, on a part of the sounds
         a = render(est_p[:n_sound].double().clamp(0.02, 0.98))
@@ -154,7 +181,6 @@ def check(net, val_p, val_f, n_sound=256):
         # the same with the true pitch put in: how good are the other nine settings on their own?
         forced = torch.cat([val_p[:n_sound, :1], est_p[:n_sound, 1:]], dim=1).double().clamp(0.02, 0.98)
         sound_forced = multiscale(render(forced), b)
-    net.train()
     return {
         'setting_error': (est_p - val_p).abs().mean().item(),
         'setting_error_each': (est_p - val_p).abs().mean(dim=0).tolist(),
@@ -245,14 +271,17 @@ def main():
     n_train, n_val, rounds, steps = (4000, 500, 4, 100) if quick else (N_TRAIN, N_VAL, ROUNDS, SOUND_STEPS)
     os.makedirs(out, exist_ok=True)
 
+    t0 = time.time()
     print('rendering the sounds to check with')
     val_p, val_f = make_data(n_val, DATA_SEED - 100, jobs)
     print('rendering the sounds to train on')
     train_p, train_f = make_data(n_train, DATA_SEED, jobs)
 
     log = {'train_sounds': n_train, 'check_sounds': n_val, 'rounds': rounds, 'settings': []}
-    # renders spent on training, to be honest about what the warm start costs
+    # renders and time spent on training, to be honest about what the warm start costs
     log['renders_for_training'] = n_train + n_val
+    log['seconds_rendering'] = time.time() - t0
+    log['processes'] = jobs
 
     torch.manual_seed(0)
     net = Estimator().float()

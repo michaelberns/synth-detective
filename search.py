@@ -312,3 +312,11 @@ def run_warm_grad(target, loss_fn, budget=2000, restarts=8, lr=0.02, spread=0.05
     if h[-1][1] > loss0:
         best = p0
     return best, history
+
+
+def more_renders(search, factor=2.5):
+    """The same search with 2.5 times the renders it is given. Our searches get 10000 renders, the
+    NSGA-III of the SpiegeLib paper uses 23000. This gives ours 25000, to compare at their number too."""
+    def run(target, loss_fn, budget=2000, **more):
+        return search(target, loss_fn, budget=int(factor * budget), **more)
+    return run

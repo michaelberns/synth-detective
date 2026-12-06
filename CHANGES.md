@@ -1,5 +1,55 @@
 # Changes
 
+## 5 December 2026: the methods of the paper on our synths, a second synth, costs
+
+Why
+
+- On the paper sounds all six methods of the paper were ahead of us, and the
+  synth was the reason. The table compared synth plus search. Now both sides
+  can run on the same synth, in both directions.
+
+Code
+
+- New `synth_fm.py`: a two operator FM synth built like the Dexed set up of
+  the paper, 5 settings, 44.1 kHz. It follows the code of Dexed (tables of
+  whole numbers, envelope, filter). `SYNTH=fm` in front of a command picks
+  it. `synth.py` is unchanged in what it renders.
+- New `paper_search.py`: their genetic algorithm and NSGA-III, rebuilt from
+  their source on the package DEAP. Their features and their score written
+  out in numpy. At the end three combinations of their parts and ours:
+  CMA-ES with their objective, the same followed by CMA-ES with our loss,
+  and NSGA-III with a warm start.
+- New `paper_nets.py`: their four networks (MLP, LSTM, LSTM++, CNN) in
+  PyTorch, trained on sounds of the synth in use. Writes `paper_nets/`.
+- `compare_warm.py` and `compare_paper.py` run all of these next to our
+  searches. Both now save after every run and go on where they stopped (the
+  last run on the Mac lost hours to this). Old result files are kept and
+  only filled up.
+- Both end with a cost table: renders and seconds per target, and the
+  renders and minutes for training a network once. `warmstart.py` and
+  `paper_nets.py` note their time for this.
+- `compare_warm.py` has one more column, the MFCC error of the paper. Their
+  searches minimise MFCC errors and ours the multi scale loss, so every
+  table gives both measures.
+- Our searches got 10000 renders, their NSGA-III uses 23000. Both compare
+  scripts now also run three of ours with 25000 (`more_renders` in
+  `search.py`).
+- `parallel.py`: `pmap` can give results as they finish.
+- New `run_paper.command` for all of this. `pip install deap` is new, the
+  launcher does it.
+
+Viewer
+
+- "paper method rebuilt: ..." under every target: their methods run on our
+  synth. "paper: ..." stays what it was, the audio of their own matches.
+- "FM synth: ..." under the paper targets: matches made with the second
+  synth, with the settings of that synth in the table.
+- `viewer/theory.html`: two new pages, "Methods of the SpiegeLib paper" and
+  "Second synth (FM)".
+
+Not run on the Mac yet. README, seventh experiment, describes the method.
+The results follow.
+
 ## 5 December 2026: results of the warm start and of the paper sounds
 
 - `run_warm.command` was run on the Mac (3 to 4 December, 22 hours). New in

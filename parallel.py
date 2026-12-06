@@ -17,8 +17,10 @@ def jobs_from_args(args):
     return jobs, args
 
 
-def pmap(fn, items, jobs):
-    """fn(item) for every item, results in the order of the items, one at a time as they finish."""
+def pmap(fn, items, jobs, in_order=True):
+    """fn(item) for every item, one result at a time as they finish.
+    in_order=True gives the results in the order of the items. With False a result comes as soon
+    as it is done, so a script that saves after every result does not wait for a slow item."""
     items = list(items)
     if jobs <= 1 or len(items) <= 1:
         for item in items:
@@ -26,5 +28,5 @@ def pmap(fn, items, jobs):
         return
     import multiprocessing
     with multiprocessing.get_context('spawn').Pool(min(jobs, len(items))) as pool:
-        for result in pool.imap(fn, items):
+        for result in (pool.imap if in_order else pool.imap_unordered)(fn, items):
             yield result
