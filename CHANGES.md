@@ -1,5 +1,29 @@
 # Changes
 
+## 8 December 2026: restarts, and the measure of the paper with a floor
+
+Why
+
+- On 8 of the 250 sounds of the eighth experiment we were not better than
+  the short NSGA-III of the thesis. Our CMA-ES converges early and then
+  spends the rest of its renders on one point.
+- On the recorded notes the MFCC error of the paper did not separate any
+  method. It counts down to 80 dB under the loudest point, which in a
+  recording is noise.
+
+Code
+
+- `search.py`: `run_warm_cmaes_restarts`. When a run has converged, a new
+  one starts: from the estimate with a small step, then from random places.
+  The best of all runs is the answer.
+- It runs in `compare_warm.py`, `compare_paper.py` and `compare_thesis.py`
+  next to the search without restarts, and is in the viewer.
+- `compare_warm.py`: the MFCC error also counted down to 60 dB and to 40 dB
+  only. Old results are scored again, not searched again.
+- New `run_restarts.command`.
+
+Not run on the Mac yet. README, ninth experiment, describes the method.
+
 ## 7 December 2026: the warm start of the thesis against ours
 
 Why

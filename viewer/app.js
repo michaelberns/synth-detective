@@ -681,7 +681,8 @@ var CURVE_COLORS = { ga: '#e4e4e4', grad: '#f87171', hybrid: '#5fd38d', grad_pit
  ['warm_cmaes_mfcc', 'CMA-ES with MFCC objective, warm start', 'cma mfcc, warm', [16, 2], '#fde047'],
  ['cmaes_two_stage', 'CMA-ES, MFCC objective then our loss', 'cma 2 stage', [2, 2], '#c084fc'],
  ['warm_cmaes_two_stage', 'CMA-ES, MFCC objective then our loss, warm start', 'cma 2 stage, warm', [16, 2], '#c084fc'],
- ['warm_nsga', 'NSGA-III, warm start', 'nsga, warm', [5, 2, 1, 2], '#f0abfc']].forEach(function (m) {
+ ['warm_nsga', 'NSGA-III, warm start', 'nsga, warm', [5, 2, 1, 2], '#f0abfc'],
+ ['warm_cmaes_restarts', 'CMA-ES, warm start, with restarts', 'cma warm, restarts', [], '#4ade80']].forEach(function (m) {
   ['', 'fm_'].forEach(function (pre) {
     METHOD_NAMES[pre + m[0]] = (pre ? 'FM synth: ' : '') + m[1];
     METHOD_SHORT[pre + m[0]] = (pre ? 'fm ' : '') + m[2];

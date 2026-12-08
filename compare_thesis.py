@@ -48,7 +48,7 @@ import warmstart
 import paper_nets
 from synth import render, rand, N_PARAMS
 from losses import multiscale_floor
-from search import run_cmaes, run_estimate, run_warm_cmaes
+from search import run_cmaes, run_estimate, run_warm_cmaes, run_warm_cmaes_restarts
 from paper_nets import run_their_net
 from paper_search import run_their_nsga, run_thesis_nsga, run_thesis_ws_nsga, sound, mfcc_error
 from parallel import jobs_from_args, pmap
@@ -74,8 +74,12 @@ METHODS = [
     ('cmaes_short', run_cmaes, (), SHORT, 'ours: CMA-ES, cold start, %d renders' % SHORT),
     ('warm_cmaes_medium', run_warm_cmaes, ('net',), MEDIUM, 'ours: CMA-ES, warm start, %d renders' % MEDIUM),
     ('cmaes_medium', run_cmaes, (), MEDIUM, 'ours: CMA-ES, cold start, %d renders' % MEDIUM),
+    ('warm_cmaes_restarts_medium', run_warm_cmaes_restarts, ('net',), MEDIUM,
+     'ours: CMA-ES, warm start, with restarts, %d renders' % MEDIUM),
     # for reference, the numbers of renders of our other experiments
     ('warm_cmaes_long', run_warm_cmaes, ('net',), LONG, 'ours: CMA-ES, warm start, %d renders' % LONG),
+    ('warm_cmaes_restarts_long', run_warm_cmaes_restarts, ('net',), LONG,
+     'ours: CMA-ES, warm start, with restarts, %d renders' % LONG),
     ('their_nsga', run_their_nsga, ('deap',), None, 'paper: NSGA-III (300 candidates, 100 generations)'),
 ]
 # these get the target the way the features of the paper are made for, at 44.1 kHz
@@ -199,7 +203,7 @@ def main():
     # method by method, so the short searches of the thesis are done first and the long ones last
     tasks = [(i, n, name, folders) for name, search, needs, budget, label in METHODS for i in range(n)
              if all(have[k] for k in needs) and (i, name) not in done
-             and not (quick and name in ('warm_cmaes_long', 'their_nsga'))]      # the small test leaves the long ones out
+             and not (quick and name in ('warm_cmaes_long', 'warm_cmaes_restarts_long', 'their_nsga'))]      # the small test leaves the long ones out
     print('%d runs to do' % len(tasks), flush=True)
     os.makedirs('runs', exist_ok=True)
     for row in pmap(run_one, tasks, jobs, in_order=False):

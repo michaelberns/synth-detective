@@ -46,6 +46,7 @@ import paper_nets
 from synth import render, rand, N_PARAMS, PARAMS
 from losses import multiscale, multiscale_floor, log_spectral_distance, match_level
 from search import run_cmaes, run_ga_cmaes, run_estimate, run_warm_cmaes, run_warm_grad, more_renders, fixed_renders
+from search import run_warm_cmaes_restarts
 from paper_nets import run_their_net
 from paper_search import run_their_ga, run_their_nsga, to_44k, mfcc_error
 from paper_search import run_cmaes_mfcc, run_warm_cmaes_mfcc, run_cmaes_two_stage, run_warm_cmaes_two_stage, run_warm_nsga
@@ -69,6 +70,7 @@ METHODS = [
     ('warm_grad', run_warm_grad, ('settings',), 'gradient, warm start'),
     ('warm_cmaes_sound', functools.partial(run_warm_cmaes, kind='sound'), ('sound',),
      'CMA-ES, warm start (spectral loss network)'),
+    ('warm_cmaes_restarts', run_warm_cmaes_restarts, ('settings',), 'CMA-ES, warm start, with restarts'),
     # the two searches of the paper (paper_search.py)
     ('their_ga', run_their_ga, ('deap',), 'paper: genetic algorithm, stopped at our number of renders'),
     ('their_nsga', run_their_nsga, ('deap',), 'paper: NSGA-III, stopped at our number of renders'),
@@ -111,7 +113,7 @@ ESTIMATES += [('their_' + name, run_their_net(name), ('their_nets',), 'paper: %s
 NOTES = [s for s in SOUNDS if s[0] == 'suited']
 # these go into the viewer. genetic then CMA-ES is there already, from run.py with the same seed
 IN_VIEWER = ['estimate_settings', 'cmaes', 'warm_cmaes', 'warm_grad', 'their_ga_full', 'their_nsga_full',
-             'warm_cmaes_two_stage'] + [
+             'warm_cmaes_two_stage', 'warm_cmaes_restarts'] + [
     'their_' + name for name, label in paper_nets.NETS]
 
 
@@ -142,8 +144,12 @@ def get_target(kind, i):
 
 
 def their_measure(audio, target):
-    """The measure of the paper (MFCC error), on the match brought to the loudness of the target."""
-    return mfcc_error(to_44k(target.numpy()[0]), to_44k(match_level(audio, target).numpy()[0]))
+    """The measure of the paper (MFCC error), on the match brought to the loudness of the target.
+    Three numbers. The first is the measure as published: it counts everything down to 80 dB under the
+    loudest point of the sound. In a recording that is mostly noise. The other two are the same measure
+    counting down to 60 dB and to 40 dB only, as our loss with a floor does."""
+    t, m = to_44k(target.numpy()[0]), to_44k(match_level(audio, target).numpy()[0])
+    return {'mfcc': mfcc_error(t, m), 'mfcc_60': mfcc_error(t, m, 60.0), 'mfcc_40': mfcc_error(t, m, 40.0)}
 
 
 def score(row, kind, i, best, history, budget):
@@ -153,7 +159,7 @@ def score(row, kind, i, best, history, budget):
         audio = render(best[None, :])
         row['loss'] = loss_fn(audio, target).item()
         row['lsd'] = log_spectral_distance(audio, target).item()
-        row['mfcc'] = their_measure(audio, target)
+        row.update(their_measure(audio, target))
     row['at'] = {str(m): best_at(history, m) for m in MARKS if m <= budget} if history[-1][0] > 1 else {}
     row['renders'] = history[-1][0]
     row['params'] = best.tolist()
@@ -282,8 +288,8 @@ def summarise(rows, budget, folders=None):
         def renders(r):
             return '%d' % med([x.get('renders', 1 if x['method'] in alone else budget) for x in r])
 
-        def their(r):
-            return cell(med([x.get('mfcc') for x in r]))
+        def their(r, key='mfcc'):
+            return cell(med([x.get(key) for x in r]))
 
         print()
         if kind == 'synth':
@@ -310,17 +316,18 @@ def summarise(rows, budget, folders=None):
             print('the end of the runs. in tune = within 10 cents of the note')
             print()
             print('| search | runs | renders, median | loss, median | in tune | harmonics off, median | '
-                  'loudness off, median | log spectral distance, median | MFCC error, median (the measure of the paper) |')
-            print('| --- | --- | --- | --- | --- | --- | --- | --- | --- |')
+                  'loudness off, median | log spectral distance, median | MFCC error, median (the measure of the paper) | '
+                  'the same down to 60 dB only | down to 40 dB only |')
+            print('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |')
             for name in order:
                 r = [x for x in part if x['method'] == name]
                 if not r:
                     continue
-                print('| %s | %d | %s | %.2f | %d | %.1f dB | %.1f dB | %.1f dB | %s |' % (
+                print('| %s | %d | %s | %.2f | %d | %.1f dB | %.1f dB | %.1f dB | %s | %s | %s |' % (
                     labels[name], len(r), renders(r), med([x['loss'] for x in r]),
                     sum(abs(x['card']['pitch_cents']) < 10 for x in r),
                     med([x['card']['harmonics_db'] for x in r]), med([x['card']['loudness_db'] for x in r]),
-                    med([x['lsd'] for x in r]), their(r)))
+                    med([x['lsd'] for x in r]), their(r), their(r, 'mfcc_60'), their(r, 'mfcc_40')))
 
     # what every method costs: per target, and once for training a network
     folders = folders or (warmstart.OUT, paper_nets.OUT)
@@ -386,9 +393,9 @@ def main():
             print('%d results are in %s already and are kept' % (len(rows), out), flush=True)
             number = {target_id(kind, i): (kind, i) for kind, i in targets}
             for r in rows:
-                if 'mfcc' not in r:      # saved before the measure of the paper was added here
+                if 'mfcc_40' not in r:      # saved before the measure of the paper was added here
                     with torch.no_grad():
-                        r['mfcc'] = their_measure(render(torch.tensor([r['params']])), get_target(*number[r['target']])[0])
+                        r.update(their_measure(render(torch.tensor([r['params']])), get_target(*number[r['target']])[0]))
     done = set((r['target'], r['method'], r['seed']) for r in rows)
 
     tasks = []

@@ -63,6 +63,7 @@ import warmstart
 from synth import render, N
 from losses import multiscale_floor, log_spectral_distance, match_level, LOSSES
 from search import run_cmaes, run_ga_cmaes, run_grad, run_estimate, run_warm_cmaes, run_warm_grad, more_renders
+from search import run_warm_cmaes_restarts
 import paper_nets
 from paper_nets import run_their_net
 from paper_search import run_their_ga, run_their_nsga, to_44k, mfcc_error
@@ -88,6 +89,7 @@ OURS = [('estimate', run_estimate, ('net',), 'network estimate alone, no search'
         ('cmaes', run_cmaes, (), 'CMA-ES, cold start'),
         ('ga_cmaes', run_ga_cmaes, (), 'genetic then CMA-ES, cold start'),
         ('warm_cmaes', run_warm_cmaes, ('net',), 'CMA-ES, warm start'),
+        ('warm_cmaes_restarts', run_warm_cmaes_restarts, ('net',), 'CMA-ES, warm start, with restarts'),
         ('grad', run_grad, (), 'gradient, cold start'),
         ('warm_grad', run_warm_grad, ('net',), 'gradient, warm start')]
 # the six methods of the paper, rebuilt from their source and run on the synth in use

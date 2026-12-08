@@ -62,7 +62,8 @@ opens the viewer. `run_warm.command` runs only the fifth and sixth
 experiment (trains the estimator, compares warm with cold, then the sounds
 of the SpiegeLib paper). `run_paper.command` adds the seventh: the methods
 of the paper on our synths. `run_thesis.command` adds the eighth: the warm
-start of Shier's thesis against ours. Every script takes `-j N`. The numbers do not
+start of Shier's thesis against ours. `run_restarts.command` adds the ninth:
+our search with restarts. Every script takes `-j N`. The numbers do not
 depend on N. The three compare scripts of these experiments save after every
 run. Started again, they only do what is missing.
 
@@ -848,6 +849,53 @@ layers and was trained on 80000 sounds, ours is the one of the paper). So
 the numbers of the thesis are printed next to ours for reference, and the
 comparison that counts is the one inside our table, where everything runs
 on the same synth and the same sounds.
+
+## Ninth experiment: restarts, and their measure with a floor
+
+`run_restarts.command` runs it. Results follow after the run on the Mac.
+
+Two things the eighth experiment left open.
+
+### The sounds we still miss
+
+On 8 of the 250 sounds of the eighth experiment our CMA-ES with a warm
+start, with 10000 renders, was not better than the short NSGA-III of the
+thesis with 2000. The saved runs show why. CMA-ES converges early: after a
+few thousand renders all its candidates lie on one point. If that point is a
+wrong dip, the rest of the renders changes nothing. That is also why 25000
+renders gave the same result as 10000. Two kinds of misses:
+
+- The estimate is right next to the true settings, but the dip there is so
+  narrow (mostly in the frequency ratio) that the first step size of 0.1
+  steps over it. The search wanders off, and its best candidate stays the
+  estimate itself.
+- The estimate is wrong, and the search converges in the dip next to it.
+
+`run_warm_cmaes_restarts` in `search.py` ends a run when it has converged
+and starts a new one, until the renders are used up:
+
+1. from the estimate with step size 0.1, which is the search as before
+2. from the estimate with step size 0.02, for the narrow dip
+3. and on: from a random place with step size 0.25, for the wrong estimate
+
+The best candidate of all runs is the answer. Up to the point where the
+first run converges it is the same search as before, so it costs no extra
+renders. Restarts are a standard part of CMA-ES (Auger and Hansen 2005).
+
+It runs in all three compare scripts next to the search without restarts.
+
+### The measure of the paper on recorded notes
+
+On the recorded notes the MFCC error of the paper put all methods between
+8.4 and 11.2, also the ones that are out of tune. The measure counts
+everything down to 80 dB under the loudest point of the sound. In a
+recording that is noise, and a synth has no noise, so every match is far off
+there by the same amount. It is the effect that made us add a floor to our
+own loss in the second experiment.
+
+`compare_warm.py` now gives the measure three times: as published (80 dB),
+and counting down to 60 dB and to 40 dB only. Nothing is searched again for
+this, the saved matches are scored again.
 
 ## Not done yet
 
