@@ -12,6 +12,10 @@
 # back at 10000 renders is noted on the way, so both can be compared. Our
 # best searches also run with 25000 renders for the same reason.
 #
+# And the set up of Shier's thesis (2021), where the warm start comes from:
+# its short NSGA-III (about 2000 renders) and its hybrid, the warm start NSGA
+# (about 850 renders), against our CMA-ES with the same numbers of renders.
+#
 #   python warmstart.py -j 8         first, once: trains our network
 #   python paper_nets.py -j 8        once: trains the four networks of the paper
 #   python compare_warm.py -j 8      writes runs/compare_warm.json and prints the tables
@@ -41,10 +45,11 @@ import warmstart
 import paper_nets
 from synth import render, rand, N_PARAMS, PARAMS
 from losses import multiscale, multiscale_floor, log_spectral_distance, match_level
-from search import run_cmaes, run_ga_cmaes, run_estimate, run_warm_cmaes, run_warm_grad, more_renders
+from search import run_cmaes, run_ga_cmaes, run_estimate, run_warm_cmaes, run_warm_grad, more_renders, fixed_renders
 from paper_nets import run_their_net
 from paper_search import run_their_ga, run_their_nsga, to_44k, mfcc_error
 from paper_search import run_cmaes_mfcc, run_warm_cmaes_mfcc, run_cmaes_two_stage, run_warm_cmaes_two_stage, run_warm_nsga
+from paper_search import run_thesis_nsga, run_thesis_ws_nsga
 from evaluate import report_card
 from run import SOUNDS, load_wav, save_wav, score_match
 from parallel import jobs_from_args, pmap
@@ -78,7 +83,20 @@ METHODS = [
     ('warm_cmaes_25k', more_renders(run_warm_cmaes), ('settings',), 'CMA-ES, warm start, 2.5 times the renders'),
     ('warm_cmaes_two_stage_25k', more_renders(run_warm_cmaes_two_stage), ('settings',),
      'mix: CMA-ES, their objective then our loss, warm start, 2.5 times the renders'),
+    # the set up of Shier's thesis: few renders. its NSGA-III has about 2000, its hybrid (WS-NSGA) about 850.
+    # the WS-NSGA once from the LSTM++ of the paper, as in the thesis, and once from our estimator
+    ('thesis_nsga', run_thesis_nsga, ('deap',), 'thesis: NSGA-III (100 candidates, 25 generations)'),
+    ('thesis_ws_nsga', run_thesis_ws_nsga, ('deap', 'their_nets'), 'thesis: WS-NSGA from the LSTM++ (10 generations)'),
+    ('thesis_ws_nsga_ours', functools.partial(run_thesis_ws_nsga, net='ours'), ('deap', 'settings'),
+     'thesis: WS-NSGA from our estimator (10 generations)'),
+    ('warm_cmaes_850', fixed_renders(run_warm_cmaes, 850), ('settings',), 'CMA-ES, warm start, 850 renders'),
+    ('cmaes_850', fixed_renders(run_cmaes, 850), (), 'CMA-ES, cold start, 850 renders'),
+    ('warm_cmaes_2000', fixed_renders(run_warm_cmaes, 2000), ('settings',), 'CMA-ES, warm start, 2000 renders'),
+    ('cmaes_2000', fixed_renders(run_cmaes, 2000), (), 'CMA-ES, cold start, 2000 renders'),
 ]
+# these end before our number of renders, so they are left out of the table of the loss over the renders
+SHORT_RUNS = ('thesis_nsga', 'thesis_ws_nsga', 'thesis_ws_nsga_ours', 'warm_cmaes_850', 'cmaes_850',
+              'warm_cmaes_2000', 'cmaes_2000')
 # these run their own 100 generations, 20000 to 23000 renders. the end of that gets _full
 THEIR_SEARCHES = {'their_ga': 'paper: genetic algorithm, their 100 generations',
                   'their_nsga': 'paper: NSGA-III, their 100 generations',
@@ -252,7 +270,7 @@ def summarise(rows, budget, folders=None):
         print('| --- |' + ' --- |' * len(marks))
         for name in order:
             r = [x for x in part if x['method'] == name]
-            if not r or name.endswith(('_full', '_25k')):       # up to our number of renders a longer run is the same run
+            if not r or name.endswith(('_full', '_25k')) or name in SHORT_RUNS:     # a longer run is the same run up to there
                 continue
             if name in alone:
                 print('| %s | %s after 1 render |' % (labels[name], cell(med([x['loss'] for x in r]))) + ' |' * (len(marks) - 1))
@@ -325,7 +343,7 @@ def summarise(rows, budget, folders=None):
         if 'settings' in need or 'sound' in need:
             cost = warmstart.training_cost(folders[0])
         elif 'their_nets' in need:
-            cost = paper_nets.training_cost(name.replace('their_', ''), folders[1])
+            cost = paper_nets.training_cost('bi_lstm' if name == 'thesis_ws_nsga' else name.replace('their_', ''), folders[1])
         print('| %s | %d | %.1f | %s | %s |' % ((labels[name], med([x.get('renders', 1 if name in alone else budget) for x in r]),
                                                  med([x['seconds'] for x in r])) + warmstart.cost_cells(cost)))
 

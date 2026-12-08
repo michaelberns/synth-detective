@@ -1,5 +1,30 @@
 # Changes
 
+## 7 December 2026: the warm start of the thesis against ours
+
+Why
+
+- The warm start is the idea of Shier's thesis. The seventh experiment did
+  not compare with it directly: the thesis works with about 850 and 2000
+  renders, we used 10000, and our NSGA-III with a warm start was our own
+  reading of the idea.
+
+Code
+
+- `paper_search.py`: `run_thesis_nsga` (100 candidates, 25 generations) and
+  `run_thesis_ws_nsga` (the warm start NSGA of the thesis: prediction, 49
+  mutated copies, 50 random candidates, 10 generations), rebuilt from the
+  text of the thesis.
+- New `compare_thesis.py`: 250 sounds made by the synth itself, as in the
+  thesis. Its two searches, our CMA-ES with the same numbers of renders,
+  and two long searches for reference. Saves after every run.
+- `compare_warm.py` runs the same on our own synth, on our 8 targets and
+  the 8 recorded notes: the two searches of the thesis, and our CMA-ES with
+  850 and 2000 renders (`fixed_renders` in `search.py`).
+- New `run_thesis.command` for both.
+
+Not run on the Mac yet. README, eighth experiment, describes the method.
+
 ## 5 December 2026: the methods of the paper on our synths, a second synth, costs
 
 Why

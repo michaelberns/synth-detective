@@ -36,6 +36,8 @@ This repo is the working prototype, not the final repo.
                          paper on the same targets, writes runs/compare_warm.json
     compare_paper.py     our searches and their six methods on the 25 target sounds of the paper,
                          scored with their measure, writes runs/compare_paper.json
+    compare_thesis.py    our warm start against the warm start of Shier's thesis, in the set up
+                         of the thesis, writes runs/compare_thesis_fm.json
     parallel.py  runs the targets of a script in several processes at once
     server.py    local server for the viewer, can also run one search live
     sounds/suited      8 single notes of real instruments, the kind of sound this is made for
@@ -59,7 +61,8 @@ a log per step into `runs/`, `start_viewer.command` starts the server and
 opens the viewer. `run_warm.command` runs only the fifth and sixth
 experiment (trains the estimator, compares warm with cold, then the sounds
 of the SpiegeLib paper). `run_paper.command` adds the seventh: the methods
-of the paper on our synths. Every script takes `-j N`. The numbers do not
+of the paper on our synths. `run_thesis.command` adds the eighth: the warm
+start of Shier's thesis against ours. Every script takes `-j N`. The numbers do not
 depend on N. The three compare scripts of these experiments save after every
 run. Started again, they only do what is missing.
 
@@ -799,6 +802,52 @@ it minimises. These combinations test which part matters (the last block of
 Both compare scripts end with a cost table. Per target: renders and seconds
 of one run. Once: the renders and minutes for training the network a method
 needs. The training is paid once and then used for every target.
+
+## Eighth experiment: the warm start of the thesis against ours
+
+`run_thesis.command` runs it. Results follow after the run on the Mac.
+
+The warm start is the idea of Shier's thesis (2021, chapter 5). Its hybrid,
+the warm start NSGA (WS-NSGA), lets a network predict the settings and starts
+a short NSGA-III from there: the first 100 candidates are the prediction, 49
+mutated copies of it and 50 random ones, and the search runs 10 generations.
+In the thesis it reaches the error of the plain NSGA-III (100 candidates, 25
+generations) in 40 % of the time: MFCC error 1.3 against 1.4, on 250 sounds
+of Dexed with 7 free settings.
+
+Our seventh experiment does not answer how our warm start compares with
+that one, for two reasons. The thesis works with far fewer renders (about
+850 for the WS-NSGA and 2000 for its NSGA-III, we used 10000 and their
+searches 23000). And the NSGA-III with a warm start that we ran there was
+our own reading of the idea, not the WS-NSGA as the thesis describes it.
+
+So this experiment follows the thesis:
+
+- `run_thesis_nsga` and `run_thesis_ws_nsga` in `paper_search.py` are its two
+  searches, with its numbers. The code of the WS-NSGA is not public, so it
+  is rebuilt from the text. The thesis does not say how the 49 copies are
+  mutated. Here it is one pass of the mutation of the search itself.
+- The test is the test of the thesis: 250 sounds made by the synth itself
+  from random settings, so an exact match exists. Scored with the MFCC
+  error and the error of the settings.
+- Our CMA-ES gets the same numbers of renders, 850 and 2000, from a cold
+  and from a warm start.
+- The WS-NSGA runs twice: started from the LSTM++ of the paper, which is
+  the kind of network the thesis uses, and started from our estimator. That
+  separates the network from the search.
+- For reference, our CMA-ES with 10000 renders and the NSGA-III of the
+  paper with its 23000 run on the same 250 sounds.
+- On real sounds too. `compare_warm.py` runs the two searches of the thesis
+  and our CMA-ES with 850 and 2000 renders on our own synth: our 8 targets
+  and the 8 recorded notes, five seeds each. The thesis itself has no test
+  on recorded sounds.
+
+What is not the same as in the thesis: the synth (Dexed with 7 settings
+there, our FM synth with 5 here) and the network (its LSTM++ has 7 highway
+layers and was trained on 80000 sounds, ours is the one of the paper). So
+the numbers of the thesis are printed next to ours for reference, and the
+comparison that counts is the one inside our table, where everything runs
+on the same synth and the same sounds.
 
 ## Not done yet
 

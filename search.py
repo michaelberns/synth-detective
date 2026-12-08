@@ -320,3 +320,11 @@ def more_renders(search, factor=2.5):
     def run(target, loss_fn, budget=2000, **more):
         return search(target, loss_fn, budget=int(factor * budget), **more)
     return run
+
+
+def fixed_renders(search, renders):
+    """The same search with a set number of renders, whatever the experiment gives it. For the comparison
+    with Shier's thesis, whose searches use about 850 and about 2000 renders."""
+    def run(target, loss_fn, budget=None, **more):
+        return search(target, loss_fn, budget=renders, **more)
+    return run

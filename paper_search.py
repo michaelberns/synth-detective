@@ -178,9 +178,11 @@ def errors(features, sounds, target_features):
 
 # ---------------------------------------------------------------- the two searches
 
-def _run(target, loss_fn, features, setup, step, answer, budget, seed, on_step, target_full, start=None, spread=0.1):
+def _run(target, loss_fn, features, setup, step, answer, budget, seed, on_step, target_full, start=None, spread=0.1,
+         size=300, generations=100, thesis_start=False):
     """What both searches share: the population, the scoring in batches, the history in our loss.
-    start: not in the paper. Settings to place the first population around (a warm start), see run_warm_nsga."""
+    start: not in the paper. Settings for a warm start of the first population, see run_warm_nsga
+    and run_thesis_ws_nsga. size and generations are 300 and 100 in the paper."""
     from deap import base, creator, tools
     random.seed(seed)
     # their features get the target at 44.1 kHz. for a target from Dexed that is the file itself
@@ -217,16 +219,24 @@ def _run(target, loss_fn, features, setup, step, answer, budget, seed, on_step, 
         history.append((renders, loss))
         return p, (on_step(renders, loss, p) if on_step else None)
 
-    pop = toolbox.population(n=300)
-    if start is not None:
+    pop = toolbox.population(n=size)
+    if start is not None and thesis_start:
+        # the warm start of Shier's thesis: the prediction itself, mutated copies of it for the rest
+        # of the first half, and the second half stays random. the thesis does not say how the copies
+        # are mutated. here it is one pass of the mutation of the search itself
+        for k, ind in enumerate(pop[:size // 2]):
+            ind[:] = start.tolist()
+            if k:
+                toolbox.mutate(ind)
+    elif start is not None:
         # the first candidate is the start itself, the others are spread around it
         for k, ind in enumerate(pop):
             ind[:] = [min(1.0, max(0.0, x + (random.gauss(0, spread) if k else 0.0))) for x in start.tolist()]
     evaluate(pop)
     best, stop = note(pop)
-    for gen in range(100):
-        # a generation renders 200 to 230 new candidates. with a budget the search stops before it is passed
-        if stop == 'stop' or (budget is not None and renders + 300 > budget):
+    for gen in range(generations):
+        # a generation renders about three quarters of a population new. with a budget the search stops before it is passed
+        if stop == 'stop' or (budget is not None and renders + size > budget):
             break
         pop = step(toolbox, pop, evaluate)
         best, stop = note(pop)
@@ -257,7 +267,7 @@ def run_their_ga(target, loss_fn, budget=None, seed=0, on_step=None, target_full
     return _run(target, loss_fn, [mfcc_13], setup, step, answer, budget, seed, on_step, target_full)
 
 
-def run_their_nsga(target, loss_fn, budget=None, seed=0, on_step=None, target_full=None, start=None):
+def run_their_nsga(target, loss_fn, budget=None, seed=0, on_step=None, target_full=None, start=None, **more):
     """NSGA-III of the paper (spgl.estimator.NSGA3)."""
     from deap import algorithms
 
@@ -269,14 +279,42 @@ def run_their_nsga(target, loss_fn, budget=None, seed=0, on_step=None, target_fu
     def step(toolbox, pop, evaluate):
         offspring = algorithms.varAnd(pop, toolbox, 0.5, 0.5)
         evaluate(offspring)
-        return toolbox.select(pop + offspring, 300)
+        return toolbox.select(pop + offspring, len(pop))
 
     def answer(pop):
         # their answer is the best of the population at the end: lowest MFCC error, then the other two
         return min(pop, key=lambda ind: ind.fitness.values)
 
     return _run(target, loss_fn, [mfcc_13, spectral_summarized, fft_magnitude], setup, step, answer,
-                budget, seed, on_step, target_full, start)
+                budget, seed, on_step, target_full, start, **more)
+
+
+# ---------------------------------------------------------------- the searches of Shier's thesis
+#
+# J. Shier, "The synthesizer programming problem: improving the usability of sound synthesizers",
+# M.Sc. thesis, University of Victoria, 2021, chapter 5. The same NSGA-III as in the paper, but
+# short: 100 candidates and 25 generations, about 2000 renders. And the hybrid of the thesis, the
+# warm start NSGA (WS-NSGA): a network predicts the settings, the first population is that
+# prediction, 49 mutated copies of it and 50 random candidates, and the search runs 10 generations,
+# about 850 renders. Its code is not public, so this follows the text of the thesis.
+
+def run_thesis_nsga(target, loss_fn, budget=None, seed=0, on_step=None, target_full=None):
+    """NSGA-III as it is run in the thesis: 100 candidates, 25 generations."""
+    return run_their_nsga(target, loss_fn, budget, seed, on_step, target_full, size=100, generations=25)
+
+
+def run_thesis_ws_nsga(target, loss_fn, budget=None, seed=0, on_step=None, target_full=None, net='bi_lstm'):
+    """The warm start NSGA of the thesis: 100 candidates, half of them from the prediction of a network, 10 generations.
+    net: 'bi_lstm' is the LSTM++ of the paper (paper_nets.py), the network the thesis uses. 'ours' is our estimator."""
+    if net == 'ours':
+        from warmstart import estimate
+        start = estimate(target)
+    else:
+        from paper_nets import estimate
+        start = estimate(np.asarray(target_full if target_full is not None else to_44k(target.numpy())[0],
+                                    dtype=np.float32), net)
+    return run_their_nsga(target, loss_fn, budget, seed, on_step, target_full, start=start, size=100, generations=10,
+                          thesis_start=True)
 
 
 # ---------------------------------------------------------------- combinations of our own
