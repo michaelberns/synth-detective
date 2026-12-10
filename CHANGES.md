@@ -1,5 +1,23 @@
 # Changes
 
+## 9 December 2026: the results of the seventh, eighth and ninth experiment
+
+- All runs on the Mac are done: `run_paper.command`, `run_thesis.command`
+  and `run_restarts.command`.
+- README: a new section "Results in short" at the top, with the three
+  comparisons that count (the paper, the thesis, recorded notes) and what we
+  claim and do not claim.
+- README: results with tables and a short reading in the seventh, eighth and
+  ninth experiment.
+- README: the cost tables are corrected by hand where the printed ones are
+  wrong (a sleeping Mac inside the training of the CNN, and seconds of the
+  first searches that include other searches of the same task).
+- README: the NSGA-III with a warm start of the seventh experiment is named
+  as our own reading of the idea of the thesis, not its hybrid.
+- The result files of the runs are in the repo: `runs/*.json`, the wav files
+  of the matches, and the trained networks in `warm_fm/`, `paper_nets/` and
+  `paper_nets_fm/`.
+
 ## 8 December 2026: restarts, and the measure of the paper with a floor
 
 Why

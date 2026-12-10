@@ -8,6 +8,71 @@ differentiable synth, and we compare similarity measures.
 
 This repo is the working prototype, not the final repo.
 
+## Results in short
+
+All numbers are from runs on one Mac. Every point names the experiment
+further down that has the full tables.
+
+Our best method: a small network estimates the settings from the sound, and
+CMA-ES starts its search there (warm start), on the multi scale spectral
+loss.
+
+**1. Against the SpiegeLib paper (Shier, Tzanetakis, McNally 2020).** Their
+25 target sounds, their measure (MFCC error, lower is better), everything on
+the same FM synth. Seventh experiment.
+
+| method | renders | MFCC error, mean | median |
+| --- | --- | --- | --- |
+| their best, NSGA-III, as published (on Dexed) | about 23000 | 0.89 | 0.82 |
+| their NSGA-III rebuilt on our FM synth | 23000 | 0.58 | 0.44 |
+| their NSGA-III rebuilt, stopped at our renders | 10000 | 1.13 | 1.24 |
+| ours: CMA-ES, cold start | 10000 | 1.04 | 0.30 |
+| ours: CMA-ES, warm start | 10000 | 0.25 | 0.15 |
+| ours: CMA-ES, warm start, with restarts | 10000 | 0.23 | 0.09 |
+
+**2. Against the warm start of Shier's thesis (2021).** The test of the
+thesis: 250 sounds made by the synth from random settings. Eighth and ninth
+experiment.
+
+| method | renders | MFCC error, mean | better than the NSGA-III of the thesis on |
+| --- | --- | --- | --- |
+| thesis: NSGA-III | 2000 | 2.56 | - |
+| thesis: warm start NSGA (WS-NSGA) | 850 | 2.83 | 89 of 250 sounds |
+| ours: CMA-ES, warm start | 850 | 1.60 | 205 of 250 |
+| ours: CMA-ES, warm start | 2000 | 0.32 | 242 of 250 |
+| ours: CMA-ES, warm start, with restarts | 10000 | 0.04 | 249 of 250 |
+| paper: NSGA-III | 23000 | 0.57 | 249 of 250 |
+
+**3. On recorded notes.** 8 notes of real instruments, five seeds each, on
+our own synth. Neither the paper nor the thesis tests on recordings. Seventh
+and eighth experiment.
+
+| method | renders | loss, median | in tune |
+| --- | --- | --- | --- |
+| paper: genetic algorithm | 20000 | 6.93 | 0 of 40 |
+| paper: NSGA-III | 23000 | 5.90 | 10 of 40 |
+| thesis: NSGA-III | 2000 | 6.23 | 4 of 40 |
+| thesis: WS-NSGA | 850 | 6.90 | 1 of 40 |
+| ours: CMA-ES, cold start | 10000 | 2.88 | 40 of 40 |
+| ours: CMA-ES, warm start | 10000 | 3.07 | 40 of 40 |
+| ours: CMA-ES, warm start, with restarts | 10000 | 2.99 | 40 of 40 |
+
+**What we claim.** In a like for like test (same synth, same sounds, their
+measure) our warm started CMA-ES reaches a lower error than the rebuilt
+methods of the paper and of the thesis, with fewer renders.
+
+**What we do not claim.**
+
+- That we beat the published numbers. Those are from Dexed. Ours are from
+  `synth_fm.py`, our copy of their Dexed set up.
+- That the WS-NSGA here is exactly the one of the thesis. Its code is not
+  public, it is rebuilt from the text.
+- That the warm start helps on recordings. There a cold start is as good
+  (2.88 against 3.07). The network has only seen sounds of the synth.
+- That the match on recordings is close. The loss stays near 3. Restarts and
+  more renders do not change that, so the synth is the limit there, not the
+  search.
+
 ## What is in here
 
     synth.py     the synth in PyTorch, 10 settings, all scaled to 0..1
@@ -703,7 +768,7 @@ table`). 25 targets, 10000 renders for our searches, one seed.
 
 ## Seventh experiment: the same synth on both sides
 
-`run_paper.command` runs all of it. Results follow after the run on the Mac.
+`run_paper.command` runs all of it. The results are at the end of this section.
 
 The sixth experiment compares our synth plus our search with their synth
 plus their search. Two things are mixed there. This experiment separates
@@ -795,8 +860,9 @@ it minimises. These combinations test which part matters (the last block of
   is smooth and leads into the right region, our loss is sharp and finds the
   exact point there. From a cold and from a warm start.
 - NSGA-III with a warm start: their NSGA-III, with the first population
-  placed around the estimate of our network. This is the hybrid of Shier's
-  thesis (2021).
+  placed around the estimate of our network. This is our own reading of the
+  hybrid idea of Shier's thesis (2021). The eighth experiment rebuilds the
+  hybrid as the thesis describes it.
 
 ### What every method costs
 
@@ -804,9 +870,124 @@ Both compare scripts end with a cost table. Per target: renders and seconds
 of one run. Once: the renders and minutes for training the network a method
 needs. The training is paid once and then used for every target.
 
+### Results
+
+**Their 25 targets on the FM synth.** MFCC error is the measure of the
+paper. The floor loss is our measure. In tune means within 10 cents.
+
+| method | MFCC error, mean | median | floor loss, median | in tune |
+| --- | --- | --- | --- | --- |
+| theirs, as published: MLP | 8.93 | 8.55 | 6.76 | 9 of 25 |
+| theirs, as published: LSTM | 5.61 | 6.12 | 6.68 | 11 of 25 |
+| theirs, as published: LSTM++ | 6.50 | 4.91 | 8.43 | 8 of 25 |
+| theirs, as published: CNN | 8.12 | 7.88 | 8.15 | 8 of 25 |
+| theirs, as published: genetic algorithm | 3.27 | 2.25 | 3.26 | 16 of 25 |
+| theirs, as published: NSGA-III | 0.89 | 0.82 | 0.44 | 25 of 25 |
+| theirs rebuilt: MLP | 10.39 | 9.02 | 8.58 | 8 of 25 |
+| theirs rebuilt: LSTM | 7.34 | 5.97 | 6.51 | 11 of 25 |
+| theirs rebuilt: LSTM++ | 7.70 | 6.87 | 6.10 | 10 of 25 |
+| theirs rebuilt: CNN | 10.58 | 8.17 | 7.43 | 7 of 25 |
+| theirs rebuilt: genetic algorithm, their 100 generations | 4.97 | 4.63 | 4.48 | 11 of 25 |
+| theirs rebuilt: NSGA-III, stopped at 10000 renders | 1.13 | 1.24 | 0.59 | 24 of 25 |
+| theirs rebuilt: NSGA-III, their 100 generations | 0.58 | 0.44 | 0.26 | 25 of 25 |
+| ours: network estimate alone | 5.19 | 4.32 | 5.11 | 13 of 25 |
+| ours: CMA-ES, cold start | 1.04 | 0.30 | 0.15 | 25 of 25 |
+| ours: CMA-ES, warm start | 0.25 | 0.15 | 0.06 | 25 of 25 |
+| ours: gradient, cold start | 5.81 | 2.86 | 2.58 | 20 of 25 |
+| ours: gradient, warm start | 0.98 | 0.71 | 0.36 | 24 of 25 |
+| mix: CMA-ES with their objective, cold start | 1.48 | 0.33 | 0.18 | 23 of 25 |
+| mix: CMA-ES with their objective, warm start | 0.45 | 0.24 | 0.10 | 24 of 25 |
+| mix: CMA-ES, their objective then our loss, cold start | 1.02 | 0.15 | 0.08 | 25 of 25 |
+| mix: CMA-ES, their objective then our loss, warm start | 0.28 | 0.06 | 0.07 | 25 of 25 |
+| mix: NSGA-III, warm start, their 100 generations | 0.49 | 0.36 | 0.18 | 25 of 25 |
+
+What it shows:
+
+- The rebuild is close to the published numbers but not the same. The
+  methods come out in the same order. The rebuilt networks and the rebuilt
+  genetic algorithm are 1 to 2.5 worse than published, the rebuilt NSGA-III
+  is better (0.58 against 0.89).
+  The synth is a copy, not Dexed.
+- Three steps for their best method against ours: 0.89 as published, 0.58
+  when only the synth changes, 0.25 when only the method changes.
+- CMA-ES with a warm start, with 10000 renders, is ahead of their NSGA-III
+  with 23000. Stopped at 10000 renders their NSGA-III is at 1.13.
+- The warm start is what makes the difference: 1.04 cold, 0.25 warm.
+- 25000 renders give the same result as 10000 for our searches.
+
+**Their 25 targets on our own synth.** Every method ends between 14 and 16
+(ours 14.3 to 15.4, their NSGA-III rebuilt 14.2). No search gets a Dexed
+sound out of our synth. So the gap in the sixth experiment came from the
+synth, not from the search.
+
+**Their methods on our sounds, on our own synth.** 40 runs each (8 sounds,
+five seeds).
+
+| method | renders | own targets: loss, median | pitch right | recorded notes: loss, median | in tune |
+| --- | --- | --- | --- | --- | --- |
+| paper: genetic algorithm, their 100 generations | 20000 | 8.62 | 8 of 40 | 6.93 | 0 of 40 |
+| paper: NSGA-III, stopped at our renders | 10000 | 5.95 | 24 of 40 | 6.54 | 8 of 40 |
+| paper: NSGA-III, their 100 generations | 23000 | 2.39 | 32 of 40 | 5.90 | 10 of 40 |
+| ours: CMA-ES, cold start | 10000 | 0.21 | 35 of 40 | 2.88 | 40 of 40 |
+| ours: CMA-ES, warm start | 10000 | 0.017 | 40 of 40 | 3.07 | 40 of 40 |
+| mix: CMA-ES with their objective, cold start | 10000 | 6.52 | 17 of 40 | 6.40 | 0 of 40 |
+| mix: CMA-ES with their objective, warm start | 10000 | 2.48 | 27 of 40 | 6.82 | 0 of 40 |
+| mix: CMA-ES, their objective then our loss, warm start | 10000 | 0.11 | 39 of 40 | 2.81 | 37 of 40 |
+| mix: NSGA-III, warm start, their 100 generations | 23000 | 0.47 | 40 of 40 | 5.90 | 4 of 40 |
+
+What it shows:
+
+- What a search minimises matters more than which search it is. Our CMA-ES
+  with their MFCC objective is as far off as their searches, and out of
+  tune on every recorded note. The MFCC error does not hold the pitch.
+- Two stages (their objective first, then our loss) give no clear gain over
+  our loss alone.
+- On recorded notes the warm start does not help. All our CMA-ES runs end
+  near 3 and in tune. The network was trained on sounds of the synth only.
+
+**The networks alone**, error of the settings on 2000 sounds they have not
+seen (0 is exact, 0.33 is guessing):
+
+| network | own synth | FM synth |
+| --- | --- | --- |
+| paper: MLP | 0.111 | 0.130 |
+| paper: LSTM | 0.085 | 0.102 |
+| paper: LSTM++ | 0.083 | 0.106 |
+| paper: CNN | 0.075 | 0.129 |
+| ours | 0.051 | 0.099 |
+
+**Costs.** One run on one cpu core. Training is paid once for all targets.
+
+| method | renders per target | seconds per target, own synth | FM synth |
+| --- | --- | --- | --- |
+| ours: CMA-ES, 10000 renders | 10000 | 79 | 72 |
+| ours: CMA-ES, 25000 renders | 25000 | 188 | - |
+| paper: genetic algorithm | 20000 | 123 | 88 |
+| paper: NSGA-III | 23000 | 204 | 174 |
+
+| network | renders for training | minutes of training, own synth | FM synth |
+| --- | --- | --- | --- |
+| ours | 62000 | 28 | 24 |
+| paper: MLP | 60000 | 0.5 | 0.3 |
+| paper: LSTM | 60000 | 24 | 34 |
+| paper: LSTM++ | 60000 | 26 | 28 |
+| paper: CNN | 60000 | 250 | 161 |
+
+Rendering the training sounds takes 1 to 2 minutes on 8 cores. Three
+numbers in the cost tables that the scripts print are wrong, and the tables
+here correct them:
+
+- The CNN on our own synth shows 954 minutes. The Mac slept for 12 hours
+  inside one round. 28 rounds of 9 minutes are 250 minutes.
+- The seconds of the first four searches on our own synth (CMA-ES cold and
+  warm, genetic then CMA-ES, gradient) are from the first runs, where one
+  task ran several searches and the Mac slept in between. The 79 seconds
+  above are from the runs with restarts, which use the same 10000 renders.
+- The rendering time of our first network was not logged.
+
 ## Eighth experiment: the warm start of the thesis against ours
 
-`run_thesis.command` runs it. Results follow after the run on the Mac.
+`run_thesis.command` runs it. The results are at the end of this section.
 
 The warm start is the idea of Shier's thesis (2021, chapter 5). Its hybrid,
 the warm start NSGA (WS-NSGA), lets a network predict the settings and starts
@@ -850,9 +1031,67 @@ the numbers of the thesis are printed next to ours for reference, and the
 comparison that counts is the one inside our table, where everything runs
 on the same synth and the same sounds.
 
+### Results
+
+The thesis, as published (Dexed with 7 settings, 250 sounds, for reference):
+
+| method | MFCC error, mean | spread | setting error, mean | time per sound |
+| --- | --- | --- | --- | --- |
+| MFCC-LSTM++ alone | 4.1 | 3.9 | 0.148 | 0.07 s |
+| genetic algorithm | 4.0 | 3.0 | 0.240 | 41 s |
+| NSGA-III (100 candidates, 25 generations) | 1.4 | 2.5 | 0.212 | 75 s |
+| WS-NSGA (10 generations) | 1.3 | 1.8 | 0.151 | 30 s |
+
+Our FM synth, 250 sounds made by the synth from random settings. Better: on
+how many sounds the MFCC error is lower than that of the NSGA-III of the
+thesis.
+
+| method | renders | seconds | MFCC error, mean | spread | median | setting error, mean | better |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| our estimator alone | 1 | 0.0 | 4.81 | 3.72 | 3.98 | 0.102 | 34 of 250 |
+| LSTM++ of the paper alone | 1 | 0.0 | 6.89 | 4.43 | 6.35 | 0.112 | 9 of 250 |
+| thesis: NSGA-III (100 candidates, 25 generations) | 1975 | 15.2 | 2.56 | 2.02 | 2.15 | 0.159 | - |
+| thesis: WS-NSGA from the LSTM++ (10 generations) | 851 | 6.5 | 2.83 | 1.86 | 2.40 | 0.112 | 89 of 250 |
+| thesis: WS-NSGA from our estimator (10 generations) | 848 | 6.4 | 2.32 | 1.66 | 1.94 | 0.102 | 138 of 250 |
+| ours: CMA-ES, warm start, 850 renders | 833 | 6.0 | 1.60 | 1.63 | 1.27 | 0.105 | 205 of 250 |
+| ours: CMA-ES, cold start, 850 renders | 832 | 6.0 | 4.63 | 4.48 | 3.03 | 0.194 | 68 of 250 |
+| ours: CMA-ES, warm start, 2000 renders | 1985 | 14.6 | 0.32 | 1.09 | 0.01 | 0.100 | 242 of 250 |
+| ours: CMA-ES, cold start, 2000 renders | 1984 | 13.9 | 1.81 | 3.69 | 0.33 | 0.173 | 204 of 250 |
+| ours: CMA-ES, warm start, 10000 renders | 9985 | 91.9 | 0.21 | 0.91 | 0.00 | 0.097 | 242 of 250 |
+| paper: NSGA-III (300 candidates, 100 generations) | 22799 | 182.0 | 0.57 | 0.61 | 0.36 | 0.121 | 249 of 250 |
+
+The same searches on our own synth, 40 runs each:
+
+| method | renders | own targets: loss, median | recorded notes: loss, median | in tune |
+| --- | --- | --- | --- | --- |
+| thesis: NSGA-III | 2000 | 8.89 | 6.23 | 4 of 40 |
+| thesis: WS-NSGA from the LSTM++ | 850 | 7.04 | 6.90 | 1 of 40 |
+| thesis: WS-NSGA from our estimator | 850 | 5.52 | 6.19 | 1 of 40 |
+| ours: CMA-ES, warm start, 850 renders | 850 | 3.53 | 3.60 | 32 of 40 |
+| ours: CMA-ES, cold start, 850 renders | 850 | 7.25 | 4.12 | 21 of 40 |
+| ours: CMA-ES, warm start, 2000 renders | 2000 | 1.11 | 3.17 | 40 of 40 |
+| ours: CMA-ES, cold start, 2000 renders | 2000 | 3.95 | 3.05 | 40 of 40 |
+
+What it shows:
+
+- The claim of the thesis does not show up in our rebuild. There the WS-NSGA
+  reaches the error of the NSGA-III in 40 % of the time (1.3 against 1.4).
+  Here it uses 43 % of the renders and ends a little behind (2.83 against
+  2.56). With our estimator as the start it is ahead (2.32).
+- With the same 850 renders our warm started CMA-ES is at 1.60, and better
+  than the NSGA-III of the thesis on 205 of 250 sounds. With the same 2000
+  renders it is at 0.32.
+- Both parts count. The better network moves the WS-NSGA from 2.83 to 2.32.
+  The other search moves it from 2.32 to 1.60.
+- With few renders the warm start decides: 4.63 cold against 1.60 warm at
+  850 renders.
+- On recorded notes the searches of the thesis are out of tune on almost
+  every note. Ours is in tune on 32 of 40 after 850 renders and on 40 of 40
+  after 2000.
+
 ## Ninth experiment: restarts, and their measure with a floor
 
-`run_restarts.command` runs it. Results follow after the run on the Mac.
+`run_restarts.command` runs it. The results are at the end of this section.
 
 Two things the eighth experiment left open.
 
@@ -897,8 +1136,60 @@ own loss in the second experiment.
 and counting down to 60 dB and to 40 dB only. Nothing is searched again for
 this, the saved matches are scored again.
 
+### Results
+
+**Restarts.** The search with a warm start, without and with restarts.
+
+| test | measure | without | with restarts |
+| --- | --- | --- | --- |
+| 250 sounds of the thesis test, 2000 renders | MFCC error, mean | 0.32 | 0.32 |
+| 250 sounds of the thesis test, 10000 renders | MFCC error, mean | 0.21 | 0.04 |
+| the same | spread | 0.91 | 0.27 |
+| the same | better than the NSGA-III of the thesis | 242 of 250 | 249 of 250 |
+| 25 targets of the paper, FM synth, 10000 renders | MFCC error, mean | 0.25 | 0.23 |
+| the same | median | 0.15 | 0.09 |
+| our own targets, 10000 renders | loss, median | 0.017 | 0.017 |
+| recorded notes, 10000 renders | loss, median | 3.07 | 2.99 |
+
+- Restarts repair the misses. On the 250 sounds the mean error falls to a
+  fifth, and one sound is left where the NSGA-III of the thesis is better.
+- They need a long search. With 2000 renders the first run has not
+  converged, so no restart happens.
+- They cost nothing where the search was right already (our own targets).
+- On recorded notes they change little. All runs converge to about the same
+  loss, so the synth is the limit there, not the search.
+
+**The measure of the paper on recorded notes.** MFCC error, median of 40
+runs, counted down to 80 dB (as published), 60 dB and 40 dB under the
+loudest point.
+
+| method | in tune | 80 dB | 60 dB | 40 dB |
+| --- | --- | --- | --- | --- |
+| ours: CMA-ES, cold start | 40 of 40 | 8.06 | 5.65 | 2.49 |
+| ours: CMA-ES, warm start | 40 of 40 | 9.93 | 6.33 | 2.87 |
+| paper: genetic algorithm | 0 of 40 | 7.79 | 6.56 | 4.51 |
+| paper: NSGA-III | 10 of 40 | 7.76 | 6.54 | 4.88 |
+| thesis: NSGA-III | 4 of 40 | 9.28 | 8.29 | 5.99 |
+| thesis: WS-NSGA from the LSTM++ | 1 of 40 | 10.67 | 9.10 | 6.78 |
+
+As published, the measure does not separate the methods on recordings: the
+searches that are out of tune score as well as ours or better. Counted down
+to 40 dB only, it puts them in the order that the pitch check and our loss
+give. A measure has to be chosen for the kind of sound it is used on.
+
 ## Not done yet
 
+- The comparison with the paper and the thesis runs on `synth_fm.py`, our
+  copy of their Dexed set up, not on Dexed itself.
+- The WS-NSGA of the thesis is rebuilt from the text. How its 49 copies are
+  mutated is our choice.
+- The 25 targets of the paper have one seed per search.
+- On recorded notes the synth is the limit. A first test outside this repo
+  (two equaliser bands, an envelope on the filter, a curved decay and
+  noise, 20 settings) lowered the loss by about a sixth on one seed. It is
+  not part of the results.
+- The seconds of the first searches on our own synth are not usable (see
+  the costs in the seventh experiment).
 - Only 8 notes and one seed per search on the recordings. That the gradient
   method keeps up there needs more notes and more seeds before we can claim it.
 - No search reaches an exact match reliably on our own targets. With 10000
