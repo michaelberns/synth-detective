@@ -1,5 +1,27 @@
 # Changes
 
+## 12 December 2026: the theory page has the full method and the results
+
+- `viewer/theory.html`: nine new pages. "Results in short" (the three
+  comparisons, what we claim and do not claim), "Restarts" (ninth
+  experiment), "Searches of Shier's thesis" (eighth experiment), "Mixing
+  the parts", "What every method costs", "MFCC error of the paper", "Log
+  spectral distance", "Limits" and "Closing point" (the Ugly Duckling
+  theorem for the measure, the No Free Lunch theorem for the search).
+- More detail on the pages that were there. CMA-ES: the full update
+  equations and the numbers the `cma` package uses in our set up. Warm
+  start: the features, the network and its training as in `warmstart.py`.
+  Second synth: the modulation index and the envelope as in `synth_fm.py`.
+  Methods of the paper: the numbers of the two searches, and the tables of
+  the seventh experiment. Synth: the output scaling.
+- Every formula is taken from the code, every number from the README.
+- Corrected: the second synth page said that 4 of the 9 free settings of
+  the paper never play. As `synth_fm.py` has it, 2 act only after the key
+  is let go and 3 give one number, the frequency ratio.
+- The menu has two new groups, "compared with other work" and "in the end".
+  A page that is opened directly (theory.html#warm) no longer starts a few
+  pixels under the header.
+
 ## 9 December 2026: the results of the seventh, eighth and ninth experiment
 
 - All runs on the Mac are done: `run_paper.command`, `run_thesis.command`

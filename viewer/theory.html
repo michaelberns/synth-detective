@@ -16,7 +16,7 @@
   nav a:hover { background: #1e1e1e; }
   nav a.on { background: #e4e4e4; color: #141414; }
   article { display: none; max-width: 780px; padding: 22px 34px 60px; font-size: 14px; line-height: 1.55; }
-  article.on { display: block; }
+  article.on { display: block; scroll-margin-top: 60px; }
   h1 { font-size: 22px; margin: 0 0 4px; }
   .lead { color: #8c8c8c; margin: 0 0 22px; font-size: 15px; }
   h2 { font-size: 12px; font-weight: normal; color: #8c8c8c; margin: 26px 0 6px; padding-bottom: 4px; border-bottom: 1px solid #2e2e2e; }
@@ -26,7 +26,8 @@
   table { border-collapse: collapse; font-size: 13px; margin: 6px 0; }
   td, th { text-align: left; padding: 3px 18px 3px 0; font-weight: normal; }
   th { color: #8c8c8c; border-bottom: 1px solid #2e2e2e; }
-  td.n { font-family: Menlo, Consolas, monospace; font-size: 12px; }
+  td.n { font-family: Menlo, Consolas, monospace; font-size: 12px; white-space: nowrap; }
+  .wide { overflow-x: auto; }
   article a { color: rgb(60,170,255); }
   .ref { color: #8c8c8c; }
 </style>
@@ -43,9 +44,11 @@
 <nav>
   <div class="group">start here</div>
   <a href="#overview">How the methods differ</a>
+  <a href="#results">Results in short</a>
   <a href="#papers">What recent papers do</a>
   <div class="group">the sound source</div>
   <a href="#synth">Synth</a>
+  <a href="#fm">Second synth (FM)</a>
   <div class="group">search methods</div>
   <a href="#ga">Genetic algorithm</a>
   <a href="#grad">Gradient method</a>
@@ -53,17 +56,26 @@
   <a href="#gradpitch">Gradient with pitch start</a>
   <a href="#cmaes">CMA-ES</a>
   <a href="#warm">Warm start</a>
+  <a href="#restarts">Restarts</a>
+  <div class="group">compared with other work</div>
   <a href="#paper">Methods of the SpiegeLib paper</a>
-  <a href="#fm">Second synth (FM)</a>
+  <a href="#thesis">Searches of Shier's thesis</a>
+  <a href="#mixes">Mixing the parts</a>
+  <a href="#costs">What every method costs</a>
   <div class="group">similarity measures</div>
   <a href="#multiscale">Multi scale spectral</a>
   <a href="#logmel">Log mel</a>
   <a href="#mfcc">MFCC</a>
   <a href="#waveform">Waveform</a>
+  <a href="#papermeasure">MFCC error of the paper</a>
+  <a href="#lsd">Log spectral distance</a>
   <div class="group">recorded sounds</div>
   <a href="#sounds">The recorded sounds</a>
   <a href="#floor">Multi scale with a floor</a>
   <a href="#card">How close is a match</a>
+  <div class="group">in the end</div>
+  <a href="#limits">Limits</a>
+  <a href="#closing">Closing point</a>
 </nav>
 
 <main>
@@ -72,6 +84,8 @@
 <article id="overview">
 <h1>How the methods differ</h1>
 <p class="lead">All of them try settings, listen, and try again. They differ in how they pick the next try.</p>
+<p>This page compares the searches of the first experiments. The final results, against the SpiegeLib
+paper and Shier's thesis, are on the page <a href="#results">Results in short</a>.</p>
 
 <h2>The searches side by side</h2>
 <table>
@@ -82,6 +96,11 @@
   <tr><td>Genetic then gradient</td><td>genetic first, slope after</td><td>yes</td><td>fixed</td></tr>
   <tr><td>CMA-ES</td><td>sampling around the mean of the good candidates</td><td>no</td><td>adapts by itself</td></tr>
   <tr><td>Genetic then CMA-ES</td><td>genetic first, CMA-ES from its best candidate</td><td>no</td><td>adapts by itself</td></tr>
+  <tr><td>CMA-ES, warm start</td><td>CMA-ES from the estimate of a network</td><td>no</td><td>adapts by itself</td></tr>
+  <tr><td>CMA-ES, warm start, with restarts</td><td>the same, and it starts again when it has converged</td><td>no</td><td>adapts by itself</td></tr>
+  <tr><td>Genetic algorithm of the paper</td><td>mixing and mutating good candidates, judged by MFCCs</td><td>no</td><td>fixed</td></tr>
+  <tr><td>NSGA-III of the paper</td><td>the same with three measures at once</td><td>no</td><td>fixed</td></tr>
+  <tr><td>WS-NSGA of the thesis</td><td>a short NSGA-III from the prediction of a network</td><td>no</td><td>fixed</td></tr>
 </table>
 
 <h2>What we measured</h2>
@@ -123,6 +142,89 @@
   <li>The order from our own targets does not carry over. The gradient method was the weakest search there. Here it is at least as good as the others.</li>
   <li>The plain loss does not work on recordings. That is why the recordings have their own loss.</li>
 </ul>
+</article>
+
+<!-- ------------------------------------------------------------ -->
+<article id="results">
+<h1>Results in short</h1>
+<p class="lead">Three comparisons with the work this project builds on. All numbers are from runs on one Mac. The full tables are in the README.</p>
+
+<h2>Our best method</h2>
+<p>A parameter estimation network estimates the settings from the sound. CMA-ES starts its search at that
+estimate (<a href="#warm">warm start</a>) and is guided by the <a href="#multiscale">multi scale spectral loss</a>.
+With <a href="#restarts">restarts</a> the search begins again when it has converged.</p>
+
+<h2>1. Against the SpiegeLib paper</h2>
+<p>The 25 target sounds of Shier, Tzanetakis and McNally (2020), scored with their measure, the
+<a href="#papermeasure">MFCC error</a>. Lower is better. Everything runs on the same <a href="#fm">FM synth</a>.
+Their methods are on the page <a href="#paper">Methods of the SpiegeLib paper</a>.</p>
+<table>
+  <tr><th>method</th><th>renders</th><th>MFCC error, mean</th><th>median</th></tr>
+  <tr><td>their best, NSGA-III, as published (on Dexed)</td><td class="n">about 23000</td><td class="n">0.89</td><td class="n">0.82</td></tr>
+  <tr><td>their NSGA-III rebuilt on our FM synth</td><td class="n">23000</td><td class="n">0.58</td><td class="n">0.44</td></tr>
+  <tr><td>their NSGA-III rebuilt, stopped at our renders</td><td class="n">10000</td><td class="n">1.13</td><td class="n">1.24</td></tr>
+  <tr><td>ours: CMA-ES, cold start</td><td class="n">10000</td><td class="n">1.04</td><td class="n">0.30</td></tr>
+  <tr><td>ours: CMA-ES, warm start</td><td class="n">10000</td><td class="n">0.25</td><td class="n">0.15</td></tr>
+  <tr><td>ours: CMA-ES, warm start, with restarts</td><td class="n">10000</td><td class="n">0.23</td><td class="n">0.09</td></tr>
+</table>
+<ul>
+  <li>Three steps for their best method against ours: 0.89 as published, 0.58 when only the synth changes, 0.25 when only the method changes.</li>
+  <li>The warm start is what makes the difference: 1.04 from a cold start, 0.25 from a warm start.</li>
+  <li>25000 renders give the same result as 10000 for our searches.</li>
+</ul>
+
+<h2>2. Against the warm start of Shier's thesis</h2>
+<p>The test of the thesis (2021): 250 sounds made by the synth from random settings, so an exact match
+exists. The last column says on how many sounds a method has a lower MFCC error than the NSGA-III of the
+thesis. Its two searches are on the page <a href="#thesis">Searches of Shier's thesis</a>.</p>
+<table>
+  <tr><th>method</th><th>renders</th><th>MFCC error, mean</th><th>better than the NSGA-III of the thesis on</th></tr>
+  <tr><td>thesis: NSGA-III</td><td class="n">2000</td><td class="n">2.56</td><td class="n"></td></tr>
+  <tr><td>thesis: warm start NSGA (WS-NSGA)</td><td class="n">850</td><td class="n">2.83</td><td class="n">89 of 250 sounds</td></tr>
+  <tr><td>ours: CMA-ES, warm start</td><td class="n">850</td><td class="n">1.60</td><td class="n">205 of 250</td></tr>
+  <tr><td>ours: CMA-ES, warm start</td><td class="n">2000</td><td class="n">0.32</td><td class="n">242 of 250</td></tr>
+  <tr><td>ours: CMA-ES, warm start, with restarts</td><td class="n">10000</td><td class="n">0.04</td><td class="n">249 of 250</td></tr>
+  <tr><td>paper: NSGA-III</td><td class="n">23000</td><td class="n">0.57</td><td class="n">249 of 250</td></tr>
+</table>
+
+<h2>3. On recorded notes</h2>
+<p>8 notes of real instruments (see <a href="#sounds">The recorded sounds</a>), five seeds each, on our own
+synth. The loss is the <a href="#floor">floor loss</a>. In tune means within 10 cents of the note. Neither the
+paper nor the thesis tests on recordings.</p>
+<table>
+  <tr><th>method</th><th>renders</th><th>loss, median</th><th>in tune</th></tr>
+  <tr><td>paper: genetic algorithm</td><td class="n">20000</td><td class="n">6.93</td><td class="n">0 of 40</td></tr>
+  <tr><td>paper: NSGA-III</td><td class="n">23000</td><td class="n">5.90</td><td class="n">10 of 40</td></tr>
+  <tr><td>thesis: NSGA-III</td><td class="n">2000</td><td class="n">6.23</td><td class="n">4 of 40</td></tr>
+  <tr><td>thesis: WS-NSGA</td><td class="n">850</td><td class="n">6.90</td><td class="n">1 of 40</td></tr>
+  <tr><td>ours: CMA-ES, cold start</td><td class="n">10000</td><td class="n">2.88</td><td class="n">40 of 40</td></tr>
+  <tr><td>ours: CMA-ES, warm start</td><td class="n">10000</td><td class="n">3.07</td><td class="n">40 of 40</td></tr>
+  <tr><td>ours: CMA-ES, warm start, with restarts</td><td class="n">10000</td><td class="n">2.99</td><td class="n">40 of 40</td></tr>
+</table>
+
+<h2>On our own targets</h2>
+<p>8 sounds from our own synth, five seeds each, <a href="#multiscale">multi scale loss</a>. Pitch right
+means within half a semitone of the true pitch.</p>
+<table>
+  <tr><th>method</th><th>renders</th><th>loss, median</th><th>pitch right</th></tr>
+  <tr><td>paper: genetic algorithm</td><td class="n">20000</td><td class="n">8.62</td><td class="n">8 of 40</td></tr>
+  <tr><td>paper: NSGA-III</td><td class="n">23000</td><td class="n">2.39</td><td class="n">32 of 40</td></tr>
+  <tr><td>ours: CMA-ES, cold start</td><td class="n">10000</td><td class="n">0.21</td><td class="n">35 of 40</td></tr>
+  <tr><td>ours: CMA-ES, warm start</td><td class="n">10000</td><td class="n">0.017</td><td class="n">40 of 40</td></tr>
+</table>
+
+<h2>What we claim</h2>
+<p>In a like for like test (same synth, same sounds, their measure) our warm started CMA-ES reaches a lower
+error than the rebuilt methods of the paper and of the thesis, with fewer renders.</p>
+
+<h2>What we do not claim</h2>
+<ul>
+  <li>That we beat the published numbers. Those are from Dexed. Ours are from <code>synth_fm.py</code>, our copy of their Dexed set up.</li>
+  <li>That the WS-NSGA here is exactly the one of the thesis. Its code is not public, it is rebuilt from the text.</li>
+  <li>That the warm start helps on recordings. There a cold start is as good (2.88 against 3.07). The network has only seen sounds of the synth.</li>
+  <li>That the match on recordings is close. The loss stays near 3. Restarts and more renders do not change that, so the synth is the limit there, not the search.</li>
+</ul>
+<p>More on this on the pages <a href="#limits">Limits</a> and <a href="#closing">Closing point</a>.</p>
 </article>
 
 <!-- ------------------------------------------------------------ -->
@@ -190,10 +292,18 @@ a<sub>k</sub> = (1 − m) / k  +  m · odd(k) / k</div>
 <p>f<sub>0</sub> is the pitch, m the wave mix, r the FM ratio, d the FM depth. odd(k) is 1 for odd k and 0 for even k.
 Harmonics above 0.45 times the sample rate are left out.</p>
 <div class="f">|H(f)| = 1 / sqrt( (1 − (f / f<sub>c</sub>)²)²  +  (f / (f<sub>c</sub> · Q))² )</div>
-<p>f<sub>c</sub> is the cutoff and Q the resonance. This is the gain of a two pole lowpass.</p>
+<p>f<sub>c</sub> is the cutoff and Q the resonance. This is the gain of a two pole lowpass. The filter
+does not change over time, so it is applied to the spectrum of the whole second: the spectrum of x is
+multiplied with |H(f)| and turned back into a sound.</p>
 <div class="f">env(t) = clamp(t / A, 0, 1)
        · (1 − (1 − S) · clamp((t − A) / D, 0, 1))
-       · clamp(1 − (t − 0.7) / R, 0, 1)</div>
+       · clamp(1 − (t − 0.7) / R, 0, 1)
+
+y(t) = 0.9 · x(t) · env(t) / max<sub>t</sub> | x(t) · env(t) |</div>
+<p>A is the attack, D the decay, S the sustain level and R the release. The note is held for 0.7 s and
+then released. clamp(v, 0, 1) cuts v to the range 0 to 1, which keeps the envelope differentiable. Every
+sound leaves the synth with the same peak of 0.9. Everything is computed in 64 bit floats with one CPU
+thread per process, so the same seed gives the same result on one computer.</p>
 
 <h2>The 10 settings</h2>
 <table>
@@ -448,23 +558,44 @@ settle on an exact match.</p>
 </ol>
 
 <h2>Formula</h2>
-<div class="f">x<sub>k</sub> = m + σ · N(0, C)                        k = 1 .. 32
+<div class="f">sample       x<sub>k</sub> = m + σ · y<sub>k</sub>,     y<sub>k</sub> ~ N(0, C)                    k = 1 .. λ
 
-m ← Σ<sub>i=1..16</sub>  w<sub>i</sub> · x<sub>i:32</sub>                     best 16, better ones weigh more
+rank         x<sub>1:λ</sub>, x<sub>2:λ</sub>, ...                               lowest loss first
 
-C ← (1 − c) · C + c · (spread of the steps that worked)
+mean         m ← m + Σ<sub>i=1..μ</sub>  w<sub>i</sub> · ( x<sub>i:λ</sub> − m )
 
-σ ← σ · exp( (‖path‖ / expected length − 1) · c<sub>σ</sub> / d<sub>σ</sub> )</div>
-<p>x<sub>i:32</sub> is the i-th best candidate of the round. We use the <code>cma</code> package for the updates and do not write them ourselves.</p>
+paths        p<sub>σ</sub> ← (1 − c<sub>σ</sub>) · p<sub>σ</sub> + sqrt( c<sub>σ</sub> (2 − c<sub>σ</sub>) μ<sub>eff</sub> ) · C<sup>−1/2</sup> · Δm / σ
+             p<sub>c</sub> ← (1 − c<sub>c</sub>) · p<sub>c</sub> + sqrt( c<sub>c</sub> (2 − c<sub>c</sub>) μ<sub>eff</sub> ) · Δm / σ
 
-<h2>The three versions in our code</h2>
+shape        C ← (1 − c<sub>1</sub> − c<sub>μ</sub> Σ<sub>i</sub> w<sub>i</sub>) · C  +  c<sub>1</sub> · p<sub>c</sub> p<sub>c</sub><sup>T</sup>  +  c<sub>μ</sub> · Σ<sub>i=1..λ</sub>  w<sub>i</sub> · y<sub>i:λ</sub> y<sub>i:λ</sub><sup>T</sup>
+
+step size    σ ← σ · exp( (c<sub>σ</sub> / d<sub>σ</sub>) · ( ‖p<sub>σ</sub>‖ / E‖N(0, I)‖ − 1 ) )</div>
+<p>x<sub>i:λ</sub> is the i-th best candidate of the generation and Δm the move of the mean in this
+generation. p<sub>σ</sub> and p<sub>c</sub> are the evolution paths: running sums of the last moves of the
+mean. When the moves keep pointing the same way, p<sub>σ</sub> gets longer than a random walk would be and
+σ grows. When they cancel out, σ shrinks.</p>
+<p>The numbers in our searches: λ = 32 candidates per generation and μ = 16. The weights are
+w<sub>i</sub> ∝ ln(16.5) − ln(i), so the best candidate has the weight 0.198 and the sixteenth 0.002, and
+μ<sub>eff</sub> = 1 / Σ w<sub>i</sub>² = 9.18. For the update of C the package also uses the worse half
+of the candidates, with small negative weights (active CMA). For the 10 settings of our synth it sets
+c<sub>σ</sub> = 0.5, d<sub>σ</sub> = 2.28, c<sub>c</sub> = 0.311, c<sub>1</sub> = 0.0146 and c<sub>μ</sub> = 0.098.
+E‖N(0, I)‖ = 3.08 is the expected length of a vector of 10 standard normal numbers. The change of
+log σ in one generation is limited to ±1. The package maps every candidate into the range 0 to 1 before
+it is rendered.</p>
+<p>We use the <code>cma</code> package (version 4.5.0) for these updates and do not write them ourselves.
+The formulas are the ones of Hansen's tutorial, the numbers are read from the package for our set up.</p>
+
+<h2>The versions in our code</h2>
 <table>
   <tr><th>function in search.py</th><th>what it does</th></tr>
-  <tr><td><code>run_cmaes</code></td><td>one run from the middle of the range, σ = 0.25</td></tr>
+  <tr><td><code>run_cmaes</code></td><td>one run from the middle of the range, σ = 0.25. This is the cold start</td></tr>
   <tr><td><code>run_cmaes_restarts</code></td><td>4 short runs from random places with half the budget, the best one continues</td></tr>
   <tr><td><code>run_ga_cmaes</code></td><td>genetic algorithm for a fifth of the budget, then CMA-ES from its best candidate with σ = 0.1</td></tr>
+  <tr><td><code>run_warm_cmaes</code></td><td>one run from the estimate of a network, σ = 0.1. See <a href="#warm">Warm start</a></td></tr>
+  <tr><td><code>run_warm_cmaes_restarts</code></td><td>the same, and a new run starts when one has converged. See <a href="#restarts">Restarts</a></td></tr>
 </table>
-<p>Compared in <code>compare_budget.py</code>.</p>
+<p>The first three are compared in <code>compare_budget.py</code>, the cold start and the last two in
+<code>compare_warm.py</code>.</p>
 
 <h2>Where it comes from</h2>
 <ul>
@@ -515,18 +646,33 @@ needed.</p>
 </ol>
 
 <h2>Formula</h2>
-<div class="f">training:   min<sub>θ</sub>  E<sub>p</sub> ‖ f<sub>θ</sub>( logmel( synth(p) ) ) − p ‖<sub>1</sub>         p uniform in [0, 1]<sup>10</sup>
+<div class="f">features    F(x) = log( M · |STFT( x̃ )|² + 0.05 )           x̃ = 0.9 · x / max|x|
 
-estimate:   p<sub>0</sub> = f<sub>θ</sub>( logmel( target ) )
+network     f<sub>θ</sub>(F) = sigmoid( dense( conv( (F − 3) / 4 ) ) )
 
-search:     CMA-ES with m = p<sub>0</sub>, σ = 0.1        or        gradient descent from p<sub>0</sub></div>
-<p>f<sub>θ</sub> is a small convolutional network: four convolution layers, two dense layers, a
-sigmoid output, about 590 000 weights. It is trained with Adam for 30 epochs. The loss is the mean
-absolute error of the settings (a parameter loss).</p>
+training    min<sub>θ</sub>  E<sub>p</sub>  mean | f<sub>θ</sub>( F( synth(p) ) ) − p |        p uniform in [0, 1]<sup>n</sup>
+
+estimate    p<sub>0</sub> = clamp( f<sub>θ</sub>( F( target ) ), 0.02, 0.98 )
+
+search      CMA-ES with m = p<sub>0</sub>, σ = 0.1, 32 candidates, bounds 0 to 1
+            answer = p<sub>0</sub> if no candidate has a lower loss than p<sub>0</sub></div>
+<p>F is a log mel picture of the sound: STFT with a window of 1024 samples and a hop of 512, 64 mel
+bands (the matrix M, see <a href="#logmel">Log mel</a>), 32 frames. The sound is first scaled to a peak of
+0.9, so a quiet recording looks like a loud one. The 0.05 inside the log is a floor about 60 dB under a
+full scale tone, as in the <a href="#floor">floor loss</a>.</p>
+<p>f<sub>θ</sub> is a small convolutional network. Four convolution layers (3 by 3, with 16, 32, 64 and
+64 channels, ReLU, max pooling by 2 after each of the first three), then two dense layers (2048 to 256
+to n) and a sigmoid, so every estimate is a valid setting. About 590 000 weights. n is the number of
+settings: 10 on our own synth, 5 on the FM synth. Each synth has its own network.</p>
+<p>Training: 60000 sounds from random settings, and 2000 more that are only used to check the network.
+Adam, 64 sounds per step, 30 rounds over all sounds, learning rate 0.001 and 0.0002 for the last ten
+rounds. The loss is the mean absolute error of the settings on the 0 to 1 scale (a parameter loss). The
+estimate is kept a little away from 0 and 1 so that a search can still move in both directions.</p>
 
 <h2>In our code</h2>
 <p><code>warmstart.py</code> trains the network and has <code>estimate(target)</code>. <code>search.py</code>
-has <code>run_estimate</code>, <code>run_warm_cmaes</code> and <code>run_warm_grad</code>. Compared with a
+has <code>run_estimate</code>, <code>run_warm_cmaes</code>, <code>run_warm_grad</code> and
+<code>run_warm_cmaes_restarts</code> (see <a href="#restarts">Restarts</a>). Compared with a
 cold start in <code>compare_warm.py</code>. In the viewer the initial estimate is listed under every
 target as "network estimate", so the starting point can be seen and heard next to the final match.</p>
 
@@ -558,7 +704,95 @@ network could also be trained with a spectral loss through the synth (optional s
   <li>The estimate alone is not a match: median loss 6.53. Its settings are close (0.040), its pitch is within half a semitone on 3 of 8 targets.</li>
   <li>Gradient, warm start: median 1.00, no run below 0.1. The warm start does not rescue the gradient method.</li>
   <li>Recorded notes: no gain. CMA-ES ends at 2.88 cold and 3.07 warm. The estimate is in tune on 0 of 8 notes.</li>
-  <li>The 25 sounds of the SpiegeLib paper: no gain either (README, sixth experiment).</li>
+  <li>The 25 sounds of the SpiegeLib paper on our own synth: no gain either (README, sixth experiment). Our own synth can not make these sounds.</li>
+  <li>The same 25 sounds on the <a href="#fm">FM synth</a>, scored with the measure of the paper: 1.04 from a cold start, 0.25 from a warm start. There the warm start is what makes the difference. See <a href="#results">Results in short</a>.</li>
+</ul>
+</article>
+
+<!-- ------------------------------------------------------------ -->
+<article id="restarts">
+<h1>Restarts</h1>
+<p class="lead">When a CMA-ES run has converged, a new run starts. The best candidate of all runs is the answer.</p>
+
+<h2>The idea</h2>
+<p>CMA-ES converges early. After a few thousand renders all its candidates lie on one point. If that point
+is a wrong dip of the loss, the rest of the renders changes nothing. That is also why 25000 renders gave
+the same result as 10000. The saved runs of the <a href="#warm">warm started</a> search show two kinds of
+misses:</p>
+<ul>
+  <li>The estimate is right next to the true settings, but the dip there is so narrow (mostly in the frequency ratio) that the first step size of 0.1 steps over it. The search wanders off, and its best candidate stays the estimate itself.</li>
+  <li>The estimate is wrong, and the search converges in the dip next to it.</li>
+</ul>
+<p>A restart gives each case its own run: one with a small step size around the estimate, and runs from
+random points that do not depend on the estimate.</p>
+
+<h2>Step by step</h2>
+<ol>
+  <li>The network gives the estimate p<sub>0</sub>. Rendering it costs one render.</li>
+  <li>Run 0: CMA-ES from p<sub>0</sub> with step size 0.1. This is the warm started search with the same seed, so up to the point where it converges both searches are the same.</li>
+  <li>A run ends when CMA-ES has converged, or when the renders are used up.</li>
+  <li>Run 1: CMA-ES from p<sub>0</sub> with step size 0.02. For a good estimate next to a narrow dip.</li>
+  <li>Run 2 and every run after it: CMA-ES from a random point with step size 0.25, like a cold start. For a wrong estimate.</li>
+  <li>The best candidate of all runs is the answer.</li>
+</ol>
+
+<h2>Formula</h2>
+<div class="f">start of run r:      r = 0:   m = p<sub>0</sub>              σ = 0.1
+                     r = 1:   m = p<sub>0</sub>              σ = 0.02
+                     r ≥ 2:   m ~ U[0, 1]<sup>n</sup>        σ = 0.25
+
+a run has converged when one of these holds:
+
+  tolx      σ · sqrt(C<sub>ii</sub>) &lt; 10<sup>−4</sup>  and  σ · |p<sub>c,i</sub>| &lt; 10<sup>−4</sup>     for every setting i
+  tolfun    max L − min L &lt; 10<sup>−4</sup>     in the current generation and in the best
+                                     losses of the last generations
+
+answer = the candidate x with the lowest L( synth(x), target ) over all runs</div>
+<p>m is the mean, σ the step size, C the covariance matrix and p<sub>c</sub> the evolution path of
+<a href="#cmaes">CMA-ES</a>. L is the loss. n is the number of settings, 10 on our own synth and 5 on the FM
+synth. Every run has 32 candidates per generation and the bounds 0 to 1. The other stop tests of the
+<code>cma</code> package stay switched on with their default values (no progress over a long time, a flat
+loss). The default of the package for the two limits above is 10<sup>−11</sup>. We use 10<sup>−4</sup>, so a
+run ends sooner.</p>
+
+<h2>In our code</h2>
+<p><code>search.py</code>, function <code>run_warm_cmaes_restarts</code>. It runs in <code>compare_warm.py</code>,
+<code>compare_paper.py</code> and <code>compare_thesis.py</code> next to the search without restarts, and it is
+in the viewer.</p>
+
+<h2>Where it comes from</h2>
+<ul>
+  <li>A. Auger, N. Hansen, "A restart CMA evolution strategy with increasing population size", IEEE Congress on Evolutionary Computation, 2005.</li>
+  <li>N. Hansen, "Benchmarking a BI-population CMA-ES on the BBOB-2009 function testbed", GECCO workshop, 2009.</li>
+</ul>
+<p>What is different here: those papers make the population larger with every restart. We keep 32
+candidates and change where a run starts and how wide it steps, because our first run already has a
+good start from the network.</p>
+
+<h2>What we measured</h2>
+<p>The search with a warm start, without and with restarts (README, ninth experiment).</p>
+<table>
+  <tr><th>test</th><th>measure</th><th>without</th><th>with restarts</th></tr>
+  <tr><td>250 sounds of the thesis test, 2000 renders</td><td>MFCC error, mean</td><td class="n">0.32</td><td class="n">0.32</td></tr>
+  <tr><td>250 sounds of the thesis test, 10000 renders</td><td>MFCC error, mean</td><td class="n">0.21</td><td class="n">0.04</td></tr>
+  <tr><td>the same</td><td>spread</td><td class="n">0.91</td><td class="n">0.27</td></tr>
+  <tr><td>the same</td><td>better than the NSGA-III of the thesis</td><td class="n">242 of 250</td><td class="n">249 of 250</td></tr>
+  <tr><td>25 targets of the paper, FM synth, 10000 renders</td><td>MFCC error, mean</td><td class="n">0.25</td><td class="n">0.23</td></tr>
+  <tr><td>the same</td><td>median</td><td class="n">0.15</td><td class="n">0.09</td></tr>
+  <tr><td>our own targets, 10000 renders</td><td>loss, median</td><td class="n">0.017</td><td class="n">0.017</td></tr>
+  <tr><td>recorded notes, 10000 renders</td><td>loss, median</td><td class="n">3.07</td><td class="n">2.99</td></tr>
+</table>
+<ul>
+  <li>Restarts repair the misses. On the 250 sounds the mean error falls to a fifth, and one sound is left where the NSGA-III of the thesis is better.</li>
+  <li>They need a long search. With 2000 renders the first run has not converged, so no restart happens.</li>
+  <li>They cost nothing where the search was right already (our own targets).</li>
+  <li>On recorded notes they change little. All runs converge to about the same loss, so the synth is the limit there, not the search.</li>
+</ul>
+
+<h2>What to watch for</h2>
+<ul>
+  <li>A restart does not know why the run before it failed. It tries the small step first and random points after that, in a fixed order.</li>
+  <li>The two limits of 10<sup>−4</sup> are fixed values that were not tuned.</li>
 </ul>
 </article>
 
@@ -602,11 +836,30 @@ NSGA-III:             min<sub>p</sub>  ( e<sub>MFCC</sub>(p),  e<sub>spectral</s
 
 a dominates b:        e<sub>k</sub>(a) ≤ e<sub>k</sub>(b) for all k,  and  e<sub>k</sub>(a) &lt; e<sub>k</sub>(b) for at least one k
 
-networks:             min<sub>θ</sub>  √ mean ( f<sub>θ</sub>( F( synth(p) ) ) − p )<sup>2</sup>         p uniform in [0, 1]<sup>n</sup></div>
+networks:             min<sub>θ</sub>  √ mean ( f<sub>θ</sub>( F( synth(p) ) ) − p )<sup>2</sup>     p uniform in [0, 1]<sup>n</sup></div>
+<p>F<sub>k</sub> is one of the features: 13 MFCCs per frame (frames of 2048 samples, hop 1024, at 44.1 kHz),
+22 spectral numbers, or the magnitude spectrum of the whole sound. The score of a finished match is a
+larger version of the first one, see <a href="#papermeasure">MFCC error of the paper</a>.</p>
 <p>The four networks: MLP (three dense layers on all MFCC frames in one row), LSTM (three LSTM layers over
 the MFCC frames), LSTM++ (one LSTM layer read in both directions, then six highway layers), CNN (six
-convolution layers on the magnitude spectrogram). Trained on 50000 sounds from random settings with Adam,
-at most 100 rounds, stopped when the error on 10000 test sounds has not improved for 10 rounds.</p>
+convolution layers on the magnitude spectrogram). Trained on 50000 sounds from random settings with Adam
+(0.001), 64 sounds per step, at most 100 rounds, stopped when the error on 10000 test sounds has not
+improved for 10 rounds.</p>
+
+<h2>The numbers of the two searches</h2>
+<table>
+  <tr><th></th><th>genetic algorithm</th><th>NSGA-III</th></tr>
+  <tr><td>candidates</td><td class="n">300</td><td class="n">300</td></tr>
+  <tr><td>generations</td><td class="n">100</td><td class="n">100</td></tr>
+  <tr><td>selection</td><td>tournament of 3</td><td>fronts, then 91 reference points</td></tr>
+  <tr><td>crossover</td><td>two point, chance 0.5</td><td>simulated binary, η = 30, chance 0.5</td></tr>
+  <tr><td>mutation</td><td>bit flip, chance 0.3, then 0.05 per setting</td><td>polynomial, η = 20, chance 0.5, then 1 / n per setting</td></tr>
+  <tr><td>measures</td><td>13 MFCCs</td><td>13 MFCCs, 22 spectral numbers, FFT magnitude</td></tr>
+  <tr><td>answer</td><td>the best candidate ever seen</td><td>lowest MFCC error in the last population</td></tr>
+  <tr><td>renders</td><td class="n">about 20000</td><td class="n">about 23000</td></tr>
+</table>
+<p>The 91 reference points are all points with e<sub>1</sub> + e<sub>2</sub> + e<sub>3</sub> = 1 whose
+coordinates are multiples of 1 / 12. n is the number of settings.</p>
 
 <h2>In our code</h2>
 <p><code>paper_search.py</code> has <code>run_their_ga</code> and <code>run_their_nsga</code>, built on the
@@ -634,8 +887,56 @@ on the 25 targets of the paper. In the viewer they are listed as "paper method r
   <li>Pitch. In the paper the note is fixed, no method has to find it. On our own synth the pitch is one of the settings. MFCCs say little about pitch.</li>
   <li>The mutation of their genetic algorithm (<code>mutFlipBit</code>) is made for bits. On a setting between 0 and 1 it sets the setting to 0. That is what their code does, so it is kept.</li>
   <li>Their networks have no limit on the output. A predicted setting outside 0..1 is cut to the range.</li>
-  <li>Combinations of their parts and ours are in the same file: CMA-ES with their MFCC objective, CMA-ES in two stages (their objective for the first half of the renders, then our loss from where that ended), and NSGA-III with a warm start, which is the hybrid of Shier's thesis (see <a href="#warm">Warm start</a>).</li>
+  <li>Combinations of their parts and ours are in the same file, see <a href="#mixes">Mixing the parts</a>. The two searches of Shier's thesis are there too, see <a href="#thesis">Searches of Shier's thesis</a>.</li>
 </ul>
+
+<h2>What we measured</h2>
+<p>Their 25 targets on the <a href="#fm">FM synth</a> (README, seventh experiment). MFCC error is the measure
+of the paper, the floor loss is our measure. In tune means within 10 cents.</p>
+<table>
+  <tr><th>method</th><th>MFCC error, mean</th><th>median</th><th>floor loss, median</th><th>in tune</th></tr>
+  <tr><td>theirs, as published: MLP</td><td class="n">8.93</td><td class="n">8.55</td><td class="n">6.76</td><td class="n">9 of 25</td></tr>
+  <tr><td>theirs, as published: LSTM</td><td class="n">5.61</td><td class="n">6.12</td><td class="n">6.68</td><td class="n">11 of 25</td></tr>
+  <tr><td>theirs, as published: LSTM++</td><td class="n">6.50</td><td class="n">4.91</td><td class="n">8.43</td><td class="n">8 of 25</td></tr>
+  <tr><td>theirs, as published: CNN</td><td class="n">8.12</td><td class="n">7.88</td><td class="n">8.15</td><td class="n">8 of 25</td></tr>
+  <tr><td>theirs, as published: genetic algorithm</td><td class="n">3.27</td><td class="n">2.25</td><td class="n">3.26</td><td class="n">16 of 25</td></tr>
+  <tr><td>theirs, as published: NSGA-III</td><td class="n">0.89</td><td class="n">0.82</td><td class="n">0.44</td><td class="n">25 of 25</td></tr>
+  <tr><td>theirs rebuilt: MLP</td><td class="n">10.39</td><td class="n">9.02</td><td class="n">8.58</td><td class="n">8 of 25</td></tr>
+  <tr><td>theirs rebuilt: LSTM</td><td class="n">7.34</td><td class="n">5.97</td><td class="n">6.51</td><td class="n">11 of 25</td></tr>
+  <tr><td>theirs rebuilt: LSTM++</td><td class="n">7.70</td><td class="n">6.87</td><td class="n">6.10</td><td class="n">10 of 25</td></tr>
+  <tr><td>theirs rebuilt: CNN</td><td class="n">10.58</td><td class="n">8.17</td><td class="n">7.43</td><td class="n">7 of 25</td></tr>
+  <tr><td>theirs rebuilt: genetic algorithm, their 100 generations</td><td class="n">4.97</td><td class="n">4.63</td><td class="n">4.48</td><td class="n">11 of 25</td></tr>
+  <tr><td>theirs rebuilt: NSGA-III, stopped at 10000 renders</td><td class="n">1.13</td><td class="n">1.24</td><td class="n">0.59</td><td class="n">24 of 25</td></tr>
+  <tr><td>theirs rebuilt: NSGA-III, their 100 generations</td><td class="n">0.58</td><td class="n">0.44</td><td class="n">0.26</td><td class="n">25 of 25</td></tr>
+  <tr><td>ours: network estimate alone</td><td class="n">5.19</td><td class="n">4.32</td><td class="n">5.11</td><td class="n">13 of 25</td></tr>
+  <tr><td>ours: CMA-ES, cold start</td><td class="n">1.04</td><td class="n">0.30</td><td class="n">0.15</td><td class="n">25 of 25</td></tr>
+  <tr><td>ours: CMA-ES, warm start</td><td class="n">0.25</td><td class="n">0.15</td><td class="n">0.06</td><td class="n">25 of 25</td></tr>
+  <tr><td>ours: gradient, cold start</td><td class="n">5.81</td><td class="n">2.86</td><td class="n">2.58</td><td class="n">20 of 25</td></tr>
+  <tr><td>ours: gradient, warm start</td><td class="n">0.98</td><td class="n">0.71</td><td class="n">0.36</td><td class="n">24 of 25</td></tr>
+</table>
+<ul>
+  <li>The rebuild is close to the published numbers but not the same. The methods come out in the same order. The rebuilt networks and the rebuilt genetic algorithm are 1 to 2.5 worse than published, the rebuilt NSGA-III is better (0.58 against 0.89). The synth is a copy, not Dexed.</li>
+  <li>CMA-ES with a warm start, with 10000 renders, is ahead of their NSGA-III with 23000. Stopped at 10000 renders their NSGA-III is at 1.13.</li>
+  <li>Their 25 targets on our own synth: every method ends between 14 and 16 (ours 14.3 to 15.4, their NSGA-III rebuilt 14.2). No search gets a Dexed sound out of our synth.</li>
+</ul>
+<p>Their methods on our sounds, on our own synth. 40 runs each (8 sounds, five seeds).</p>
+<table>
+  <tr><th>method</th><th>renders</th><th>own targets: loss, median</th><th>pitch right</th><th>recorded notes: loss, median</th><th>in tune</th></tr>
+  <tr><td>paper: genetic algorithm, their 100 generations</td><td class="n">20000</td><td class="n">8.62</td><td class="n">8 of 40</td><td class="n">6.93</td><td class="n">0 of 40</td></tr>
+  <tr><td>paper: NSGA-III, stopped at our renders</td><td class="n">10000</td><td class="n">5.95</td><td class="n">24 of 40</td><td class="n">6.54</td><td class="n">8 of 40</td></tr>
+  <tr><td>paper: NSGA-III, their 100 generations</td><td class="n">23000</td><td class="n">2.39</td><td class="n">32 of 40</td><td class="n">5.90</td><td class="n">10 of 40</td></tr>
+  <tr><td>ours: CMA-ES, cold start</td><td class="n">10000</td><td class="n">0.21</td><td class="n">35 of 40</td><td class="n">2.88</td><td class="n">40 of 40</td></tr>
+  <tr><td>ours: CMA-ES, warm start</td><td class="n">10000</td><td class="n">0.017</td><td class="n">40 of 40</td><td class="n">3.07</td><td class="n">40 of 40</td></tr>
+</table>
+<p>The networks alone: error of the settings on 2000 sounds they have not seen. 0 is exact, 0.33 is guessing.</p>
+<table>
+  <tr><th>network</th><th>own synth</th><th>FM synth</th></tr>
+  <tr><td>paper: MLP</td><td class="n">0.111</td><td class="n">0.130</td></tr>
+  <tr><td>paper: LSTM</td><td class="n">0.085</td><td class="n">0.102</td></tr>
+  <tr><td>paper: LSTM++</td><td class="n">0.083</td><td class="n">0.106</td></tr>
+  <tr><td>paper: CNN</td><td class="n">0.075</td><td class="n">0.129</td></tr>
+  <tr><td>ours</td><td class="n">0.051</td><td class="n">0.099</td></tr>
+</table>
 </article>
 
 
@@ -652,13 +953,40 @@ phase of the carrier, which adds harmonics. How strong the bending is follows th
 modulator, so the brightness changes over time.</p>
 
 <h2>Formula</h2>
-<div class="f">y(t) = A · sin( 2π f<sub>c</sub> t  +  I(t) · sin( 2π r f<sub>c</sub> t ) )
+<div class="f">y(t) = A(t) · sin( 2π f<sub>c</sub> t  +  I(t) · sin( 2π r f<sub>c</sub> t ) )
+
+I(t) = 4π · 2<sup>L(t) − 15</sup>
 
 f<sub>c</sub> = 130.81 Hz (the note C3, fixed)        r = frequency ratio of the modulator
-I(t) = level of the modulator, from its envelope: two levels and two rates</div>
-<p>5 settings: the ratio r, and level 2, level 3, rate 2 and rate 3 of the modulator envelope. In the
-paper 9 settings are free. The other 4 belong to parts of the envelope that never play in a held note
-of one second.</p>
+L(t) = level of the modulator in octaves, from its envelope. 15 is the top</div>
+<p>I(t) is the modulation index in radians. At the top level the modulator bends the phase of the carrier
+by two full turns. A(t) is constant until the key is let go, about 12 ms before the end of the 1.01 s
+that Dexed renders.</p>
+<p>The envelope of the modulator moves in steps of 64 samples (1.45 ms). A level ℓ of the DX7 (0 to 99)
+is a loudness, a rate ρ (0 to 99) is a speed:</p>
+<div class="f">level in octaves      o(ℓ) = clamp( (28 + ℓ) / 8 − 0.75,  1 / 16,  15 )
+                      for ℓ from 20 to 99. Below 20 the level comes from a table
+
+speed per step        s(ρ) = (4 + q − 4k) · 2<sup>k − 16</sup>
+                      q = clamp(41 ρ / 64, 0, 63),   k = floor(q / 4)
+
+start                 L = 15 after the first step
+stage 1               L moves to o(level 2) with the speed s(rate 2)
+stage 2               L moves to o(level 3) with the speed s(rate 3) and stays there
+
+falling               L ← max( L − s, target )
+rising                L ← min( L' + floor(17 − L') · s, target )
+                      L' = max(L, 6.7)</div>
+<p>One level step is an eighth of an octave, which is 0.75 dB. Falling, the level drops by the same
+amount in every step. Rising, it closes in on the top.</p>
+<p>5 settings: the ratio r (0.03 to 3.86, on a log scale), and level 2, level 3, rate 2 and rate 3 of the
+modulator envelope. In the paper 9 settings of Dexed are free. Two of them (rate 4 and level 4) act only
+after the key is let go, in the last 10 ms. The three for the frequency (coarse, fine, detune) give one
+number, the ratio. That leaves these 5.</p>
+<p>The way out is the one of Dexed: 16 bit, then a filter that takes out very low frequencies,
+y[n] = x[n] − x[n − 1] + (1 − 126 / 44100) · y[n − 1]. For our searches the sound is then brought from
+44.1 kHz to 16 kHz by cutting its spectrum above 8 kHz, and scaled to a peak of 0.9 like the sound of our
+first synth. The measure of the paper gets the sound at 44.1 kHz.</p>
 
 <h2>In our code</h2>
 <p><code>synth_fm.py</code>. Dexed is open source, so the synth follows its code and not the formula
@@ -683,6 +1011,246 @@ slope comes from a smooth copy of the same synth (a straight through estimator).
 </ul>
 </article>
 
+
+<!-- ------------------------------------------------------------ -->
+<article id="thesis">
+<h1>Searches of Shier's thesis</h1>
+<p class="lead">The short NSGA-III and the warm start NSGA (WS-NSGA) of Shier's thesis (2021), rebuilt from its text and run next to our warm start.</p>
+
+<h2>The idea</h2>
+<p>The <a href="#warm">warm start</a> is the idea of this thesis (chapter 5). Its hybrid, the WS-NSGA, lets a
+network predict the settings and starts a short <a href="#paper">NSGA-III</a> from there. In the thesis it
+reaches the error of the plain NSGA-III in 40 % of the time: MFCC error 1.3 against 1.4, on 250 sounds of
+Dexed with 7 free settings.</p>
+<p>The thesis works with far fewer renders than the paper: about 2000 for its NSGA-III and about 850 for
+the WS-NSGA. So this comparison gives our CMA-ES the same two numbers of renders, and it tests the way
+the thesis does, on 250 sounds made by the synth itself from random settings.</p>
+
+<h2>Step by step</h2>
+<p>NSGA-III of the thesis: the NSGA-III of the paper with 100 candidates and 25 generations.</p>
+<p>WS-NSGA:</p>
+<ol>
+  <li>A network predicts the settings from the target. In the thesis and here it is the LSTM++, which reads the MFCC frames of the sound. The prediction is cut to the range 0 to 1.</li>
+  <li>The first population has 100 candidates: the prediction itself, 49 mutated copies of it, and 50 random candidates.</li>
+  <li>NSGA-III runs for 10 generations on the same three measures as in the paper.</li>
+  <li>The answer is the candidate of the last population with the lowest MFCC error.</li>
+</ol>
+
+<h2>Formula</h2>
+<div class="f">p̂ = clamp( f<sub>LSTM++</sub>( MFCC(target) ), 0, 1 )
+
+P<sub>0</sub> = { p̂ }  ∪  { mutate(p̂), 49 times }  ∪  { u<sub>j</sub> ~ U[0, 1]<sup>n</sup>,  j = 1 .. 50 }
+
+mutate:   polynomial mutation with η = 20, every setting with probability 1 / n
+
+renders ≈ 100 + 75 · G          G = 25 generations: about 2000      G = 10: about 850</div>
+<p>n is the number of settings. A generation renders about three quarters of a population new, because a
+child that was neither crossed nor mutated keeps the score of its parent.</p>
+
+<h2>In our code</h2>
+<p><code>paper_search.py</code>, functions <code>run_thesis_nsga</code> and <code>run_thesis_ws_nsga</code>.
+<code>compare_thesis.py</code> runs the test on the 250 sounds. <code>compare_warm.py</code> runs the same
+searches on our own synth, on our 8 targets and the 8 recorded notes. The WS-NSGA runs twice: started
+from the LSTM++ of the paper, and started from our own estimator. That separates the network from the
+search.</p>
+
+<h2>Where it comes from</h2>
+<ul>
+  <li>J. Shier, "The synthesizer programming problem: improving the usability of sound synthesizers", M.Sc. thesis, University of Victoria, 2021, chapter 5.</li>
+  <li>K. Deb, H. Jain, "An evolutionary many-objective optimization algorithm using reference-point-based nondominated sorting approach, part I", IEEE Transactions on Evolutionary Computation 18(4), 2014. NSGA-III.</li>
+</ul>
+
+<h2>What is not the same as in the thesis</h2>
+<ul>
+  <li>The code of the WS-NSGA is not public. It is rebuilt from the text.</li>
+  <li>The thesis does not say how the 49 copies are mutated. Here it is one pass of the mutation of the search itself.</li>
+  <li>The synth. The thesis uses Dexed with 7 free settings, here it is our <a href="#fm">FM synth</a> with 5.</li>
+  <li>The network. The LSTM++ of the thesis has 7 highway layers and was trained on 80000 sounds. Ours is the one of the paper.</li>
+</ul>
+<p>So the numbers of the thesis are given for reference only. The comparison that counts is the one inside
+our own table, where everything runs on the same synth and the same sounds.</p>
+
+<h2>What we measured</h2>
+<p>The thesis, as published (Dexed with 7 settings, 250 sounds, for reference):</p>
+<table>
+  <tr><th>method</th><th>MFCC error, mean</th><th>spread</th><th>setting error, mean</th><th>time per sound</th></tr>
+  <tr><td>MFCC-LSTM++ alone</td><td class="n">4.1</td><td class="n">3.9</td><td class="n">0.148</td><td class="n">0.07 s</td></tr>
+  <tr><td>genetic algorithm</td><td class="n">4.0</td><td class="n">3.0</td><td class="n">0.240</td><td class="n">41 s</td></tr>
+  <tr><td>NSGA-III (100 candidates, 25 generations)</td><td class="n">1.4</td><td class="n">2.5</td><td class="n">0.212</td><td class="n">75 s</td></tr>
+  <tr><td>WS-NSGA (10 generations)</td><td class="n">1.3</td><td class="n">1.8</td><td class="n">0.151</td><td class="n">30 s</td></tr>
+</table>
+<p>Our FM synth, 250 sounds made by the synth from random settings. Better: on how many sounds the MFCC
+error is lower than that of the NSGA-III of the thesis.</p>
+<table>
+  <tr><th>method</th><th>renders</th><th>seconds</th><th>MFCC error, mean</th><th>spread</th><th>median</th><th>setting error</th><th>better</th></tr>
+  <tr><td>our estimator alone</td><td class="n">1</td><td class="n">0.0</td><td class="n">4.81</td><td class="n">3.72</td><td class="n">3.98</td><td class="n">0.102</td><td class="n">34 of 250</td></tr>
+  <tr><td>LSTM++ of the paper alone</td><td class="n">1</td><td class="n">0.0</td><td class="n">6.89</td><td class="n">4.43</td><td class="n">6.35</td><td class="n">0.112</td><td class="n">9 of 250</td></tr>
+  <tr><td>thesis: NSGA-III</td><td class="n">1975</td><td class="n">15.2</td><td class="n">2.56</td><td class="n">2.02</td><td class="n">2.15</td><td class="n">0.159</td><td class="n"></td></tr>
+  <tr><td>thesis: WS-NSGA from the LSTM++</td><td class="n">851</td><td class="n">6.5</td><td class="n">2.83</td><td class="n">1.86</td><td class="n">2.40</td><td class="n">0.112</td><td class="n">89 of 250</td></tr>
+  <tr><td>thesis: WS-NSGA from our estimator</td><td class="n">848</td><td class="n">6.4</td><td class="n">2.32</td><td class="n">1.66</td><td class="n">1.94</td><td class="n">0.102</td><td class="n">138 of 250</td></tr>
+  <tr><td>ours: CMA-ES, warm start, 850 renders</td><td class="n">833</td><td class="n">6.0</td><td class="n">1.60</td><td class="n">1.63</td><td class="n">1.27</td><td class="n">0.105</td><td class="n">205 of 250</td></tr>
+  <tr><td>ours: CMA-ES, cold start, 850 renders</td><td class="n">832</td><td class="n">6.0</td><td class="n">4.63</td><td class="n">4.48</td><td class="n">3.03</td><td class="n">0.194</td><td class="n">68 of 250</td></tr>
+  <tr><td>ours: CMA-ES, warm start, 2000 renders</td><td class="n">1985</td><td class="n">14.6</td><td class="n">0.32</td><td class="n">1.09</td><td class="n">0.01</td><td class="n">0.100</td><td class="n">242 of 250</td></tr>
+  <tr><td>ours: CMA-ES, cold start, 2000 renders</td><td class="n">1984</td><td class="n">13.9</td><td class="n">1.81</td><td class="n">3.69</td><td class="n">0.33</td><td class="n">0.173</td><td class="n">204 of 250</td></tr>
+  <tr><td>ours: CMA-ES, warm start, 10000 renders</td><td class="n">9985</td><td class="n">91.9</td><td class="n">0.21</td><td class="n">0.91</td><td class="n">0.00</td><td class="n">0.097</td><td class="n">242 of 250</td></tr>
+  <tr><td>paper: NSGA-III (300 candidates, 100 generations)</td><td class="n">22799</td><td class="n">182.0</td><td class="n">0.57</td><td class="n">0.61</td><td class="n">0.36</td><td class="n">0.121</td><td class="n">249 of 250</td></tr>
+</table>
+<p>The same searches on our own synth, 40 runs each (8 sounds, five seeds):</p>
+<table>
+  <tr><th>method</th><th>renders</th><th>own targets: loss, median</th><th>recorded notes: loss, median</th><th>in tune</th></tr>
+  <tr><td>thesis: NSGA-III</td><td class="n">2000</td><td class="n">8.89</td><td class="n">6.23</td><td class="n">4 of 40</td></tr>
+  <tr><td>thesis: WS-NSGA from the LSTM++</td><td class="n">850</td><td class="n">7.04</td><td class="n">6.90</td><td class="n">1 of 40</td></tr>
+  <tr><td>thesis: WS-NSGA from our estimator</td><td class="n">850</td><td class="n">5.52</td><td class="n">6.19</td><td class="n">1 of 40</td></tr>
+  <tr><td>ours: CMA-ES, warm start, 850 renders</td><td class="n">850</td><td class="n">3.53</td><td class="n">3.60</td><td class="n">32 of 40</td></tr>
+  <tr><td>ours: CMA-ES, cold start, 850 renders</td><td class="n">850</td><td class="n">7.25</td><td class="n">4.12</td><td class="n">21 of 40</td></tr>
+  <tr><td>ours: CMA-ES, warm start, 2000 renders</td><td class="n">2000</td><td class="n">1.11</td><td class="n">3.17</td><td class="n">40 of 40</td></tr>
+  <tr><td>ours: CMA-ES, cold start, 2000 renders</td><td class="n">2000</td><td class="n">3.95</td><td class="n">3.05</td><td class="n">40 of 40</td></tr>
+</table>
+<ul>
+  <li>The claim of the thesis does not show up in our rebuild. There the WS-NSGA reaches the error of the NSGA-III in 40 % of the time (1.3 against 1.4). Here it uses 43 % of the renders and ends a little behind (2.83 against 2.56). With our estimator as the start it is ahead (2.32).</li>
+  <li>With the same 850 renders our warm started CMA-ES is at 1.60, and better than the NSGA-III of the thesis on 205 of 250 sounds. With the same 2000 renders it is at 0.32.</li>
+  <li>Both parts count. The better network moves the WS-NSGA from 2.83 to 2.32. The other search moves it from 2.32 to 1.60.</li>
+  <li>With few renders the warm start decides: 4.63 cold against 1.60 warm at 850 renders.</li>
+  <li>On recorded notes the searches of the thesis are out of tune on almost every note. Ours is in tune on 32 of 40 after 850 renders and on 40 of 40 after 2000.</li>
+  <li>With 10000 renders and <a href="#restarts">restarts</a> our search reaches 0.04 and is better than the NSGA-III of the thesis on 249 of 250 sounds.</li>
+</ul>
+</article>
+
+<!-- ------------------------------------------------------------ -->
+<article id="mixes">
+<h1>Mixing the parts</h1>
+<p class="lead">Their searches and ours differ in two things at once: the search, and what it minimises. Three combinations test which part matters.</p>
+
+<h2>The idea</h2>
+<p>The searches of the paper minimise MFCC errors of the sound at 44.1 kHz. Ours minimise the
+<a href="#multiscale">multi scale loss</a>. When our search does better, it is not clear whether the search
+or the objective is the reason. So we swap the parts: our search with their objective, their search with
+our warm start, and our search with both objectives one after the other.</p>
+
+<h2>The three combinations</h2>
+<ol>
+  <li><b>CMA-ES with their objective.</b> Our <a href="#cmaes">CMA-ES</a> with the same settings, told to minimise the error of 13 MFCCs like their genetic algorithm. From a cold start and from a warm start.</li>
+  <li><b>CMA-ES in two stages.</b> Their objective for the first half of the renders, then our loss from where that ended, with a small step size. The thought behind it: the MFCC error is smooth and leads into the right region, our loss is sharp and finds the exact point there. The answer is the better of the two ends, judged by our loss. From a cold start and from a warm start.</li>
+  <li><b>NSGA-III with a warm start.</b> Their NSGA-III with the first population placed around the estimate of our network. This is our own reading of the hybrid idea of the thesis. The hybrid as the thesis describes it is on the page <a href="#thesis">Searches of Shier's thesis</a>.</li>
+</ol>
+
+<h2>Formula</h2>
+<div class="f">e<sub>MFCC</sub>(p) = mean | MFCC<sub>13</sub>( synth(p) ) − MFCC<sub>13</sub>( target ) |        at 44.1 kHz
+
+1.  CMA-ES on e<sub>MFCC</sub>
+       cold start:   m = 0.5,  σ = 0.25
+       warm start:   m = p<sub>0</sub>,   σ = 0.1
+
+2.  stage 1:   x<sub>1</sub> = CMA-ES on e<sub>MFCC</sub>,  B / 2 renders
+    stage 2:   x<sub>2</sub> = CMA-ES on L,  the other B / 2 renders,
+               m = clamp(x<sub>1</sub>, 0.02, 0.98),  σ = 0.1
+    answer = x<sub>2</sub> if L(x<sub>2</sub>) is lower than L(x<sub>1</sub>), else x<sub>1</sub>
+
+3.  NSGA-III with  P<sub>0</sub> = { p<sub>0</sub> }  ∪  { clamp( p<sub>0</sub> + ε<sub>j</sub>, 0, 1 ),  j = 1 .. 299 }
+               ε<sub>j</sub> ~ N(0, 0.1²)</div>
+<p>L is our loss, B the number of renders, p<sub>0</sub> the estimate of our network, m and σ the start
+mean and step size of CMA-ES. MFCC<sub>13</sub> is the search feature of the paper, see
+<a href="#papermeasure">MFCC error of the paper</a>.</p>
+
+<h2>In our code</h2>
+<p>The last block of <code>paper_search.py</code>: <code>run_cmaes_mfcc</code>, <code>run_cmaes_two_stage</code>,
+<code>run_warm_nsga</code> and their warm started versions. <code>compare_warm.py</code> and
+<code>compare_paper.py</code> run them next to the other searches.</p>
+
+<h2>What we measured</h2>
+<p>The 25 targets of the paper on the FM synth. MFCC error is the measure of the paper, the floor loss is
+our measure. In tune means within 10 cents.</p>
+<table>
+  <tr><th>method</th><th>MFCC error, mean</th><th>median</th><th>floor loss, median</th><th>in tune</th></tr>
+  <tr><td>theirs rebuilt: NSGA-III, their 100 generations</td><td class="n">0.58</td><td class="n">0.44</td><td class="n">0.26</td><td class="n">25 of 25</td></tr>
+  <tr><td>ours: CMA-ES, cold start</td><td class="n">1.04</td><td class="n">0.30</td><td class="n">0.15</td><td class="n">25 of 25</td></tr>
+  <tr><td>ours: CMA-ES, warm start</td><td class="n">0.25</td><td class="n">0.15</td><td class="n">0.06</td><td class="n">25 of 25</td></tr>
+  <tr><td>mix: CMA-ES with their objective, cold start</td><td class="n">1.48</td><td class="n">0.33</td><td class="n">0.18</td><td class="n">23 of 25</td></tr>
+  <tr><td>mix: CMA-ES with their objective, warm start</td><td class="n">0.45</td><td class="n">0.24</td><td class="n">0.10</td><td class="n">24 of 25</td></tr>
+  <tr><td>mix: CMA-ES, their objective then our loss, cold start</td><td class="n">1.02</td><td class="n">0.15</td><td class="n">0.08</td><td class="n">25 of 25</td></tr>
+  <tr><td>mix: CMA-ES, their objective then our loss, warm start</td><td class="n">0.28</td><td class="n">0.06</td><td class="n">0.07</td><td class="n">25 of 25</td></tr>
+  <tr><td>mix: NSGA-III, warm start, their 100 generations</td><td class="n">0.49</td><td class="n">0.36</td><td class="n">0.18</td><td class="n">25 of 25</td></tr>
+</table>
+<p>Our own synth, 40 runs each (8 sounds, five seeds). Pitch right means within half a semitone.</p>
+<table>
+  <tr><th>method</th><th>renders</th><th>own targets: loss, median</th><th>pitch right</th><th>recorded notes: loss, median</th><th>in tune</th></tr>
+  <tr><td>paper: NSGA-III, their 100 generations</td><td class="n">23000</td><td class="n">2.39</td><td class="n">32 of 40</td><td class="n">5.90</td><td class="n">10 of 40</td></tr>
+  <tr><td>ours: CMA-ES, cold start</td><td class="n">10000</td><td class="n">0.21</td><td class="n">35 of 40</td><td class="n">2.88</td><td class="n">40 of 40</td></tr>
+  <tr><td>ours: CMA-ES, warm start</td><td class="n">10000</td><td class="n">0.017</td><td class="n">40 of 40</td><td class="n">3.07</td><td class="n">40 of 40</td></tr>
+  <tr><td>mix: CMA-ES with their objective, cold start</td><td class="n">10000</td><td class="n">6.52</td><td class="n">17 of 40</td><td class="n">6.40</td><td class="n">0 of 40</td></tr>
+  <tr><td>mix: CMA-ES with their objective, warm start</td><td class="n">10000</td><td class="n">2.48</td><td class="n">27 of 40</td><td class="n">6.82</td><td class="n">0 of 40</td></tr>
+  <tr><td>mix: CMA-ES, their objective then our loss, warm start</td><td class="n">10000</td><td class="n">0.11</td><td class="n">39 of 40</td><td class="n">2.81</td><td class="n">37 of 40</td></tr>
+  <tr><td>mix: NSGA-III, warm start, their 100 generations</td><td class="n">23000</td><td class="n">0.47</td><td class="n">40 of 40</td><td class="n">5.90</td><td class="n">4 of 40</td></tr>
+</table>
+<ul>
+  <li>What a search minimises matters more than which search it is. On our own synth our CMA-ES with their MFCC objective is as far off as their searches, and out of tune on every recorded note. The MFCC error does not hold the pitch.</li>
+  <li>On the FM synth the note is fixed, so no search has to find the pitch. There CMA-ES with their objective ends at 0.45 from a warm start, against 0.25 with our loss.</li>
+  <li>Two stages (their objective first, then our loss) give no clear gain over our loss alone.</li>
+  <li>NSGA-III with a warm start ends at 0.49 on the FM synth (0.58 without it) and at 0.47 on our own targets (2.39 without it).</li>
+</ul>
+</article>
+
+<!-- ------------------------------------------------------------ -->
+<article id="costs">
+<h1>What every method costs</h1>
+<p class="lead">Renders and seconds per target, and the one time cost of training a network.</p>
+
+<h2>The idea</h2>
+<p>A search pays for every target again: it renders thousands of candidates. A network pays once: sounds
+are rendered and the network is trained, and after that every target costs one forward pass. A warm
+started search pays both. So a fair comparison needs three numbers per method: renders per target,
+time per target, and the one time cost of training.</p>
+
+<h2>Formula</h2>
+<div class="f">cost of T targets  =  training (once)  +  T · cost of one target
+
+renders of a search:
+  CMA-ES                      32 · generations                  9984 of 10000 used
+  genetic algorithm (paper)   300 + 100 · 300 · 0.65            about 20000
+  NSGA-III (paper)            300 + 100 · 300 · 0.75            about 23000
+  NSGA-III (thesis)           100 + 25 · 100 · 0.75             about 2000
+  WS-NSGA (thesis)            100 + 10 · 100 · 0.75             about 850</div>
+<p>In the genetic searches a child is only rendered when it was crossed or mutated. With a crossover
+chance of 0.5 and a mutation chance of 0.3 that is 65 % of the children, with 0.5 and 0.5 it is 75 %.
+A warm started search spends one more render on the estimate of the network.</p>
+
+<h2>Per target</h2>
+<p>One run on one CPU core of the Mac.</p>
+<table>
+  <tr><th>method</th><th>renders per target</th><th>seconds per target, own synth</th><th>FM synth</th></tr>
+  <tr><td>ours: CMA-ES, 10000 renders</td><td class="n">10000</td><td class="n">79</td><td class="n">72</td></tr>
+  <tr><td>ours: CMA-ES, 25000 renders</td><td class="n">25000</td><td class="n">188</td><td class="n"></td></tr>
+  <tr><td>paper: genetic algorithm</td><td class="n">20000</td><td class="n">123</td><td class="n">88</td></tr>
+  <tr><td>paper: NSGA-III</td><td class="n">23000</td><td class="n">204</td><td class="n">174</td></tr>
+</table>
+<p>In the test of the thesis on the FM synth the short searches take 6.0 seconds (our CMA-ES with 850
+renders), 6.5 seconds (WS-NSGA) and 15.2 seconds (NSGA-III of the thesis) per sound.</p>
+
+<h2>Once, for training</h2>
+<table>
+  <tr><th>network</th><th>renders for training</th><th>minutes of training, own synth</th><th>FM synth</th></tr>
+  <tr><td>ours</td><td class="n">62000</td><td class="n">28</td><td class="n">24</td></tr>
+  <tr><td>paper: MLP</td><td class="n">60000</td><td class="n">0.5</td><td class="n">0.3</td></tr>
+  <tr><td>paper: LSTM</td><td class="n">60000</td><td class="n">24</td><td class="n">34</td></tr>
+  <tr><td>paper: LSTM++</td><td class="n">60000</td><td class="n">26</td><td class="n">28</td></tr>
+  <tr><td>paper: CNN</td><td class="n">60000</td><td class="n">250</td><td class="n">161</td></tr>
+</table>
+<p>Rendering the training sounds takes 1 to 2 minutes on 8 cores. The four networks of the paper share
+one set of 60000 sounds.</p>
+
+<h2>In our code</h2>
+<p><code>compare_warm.py</code> and <code>compare_paper.py</code> end with a cost table.
+<code>warmstart.py</code> and <code>paper_nets.py</code> note the time of rendering and of every round of
+training in the <code>training.json</code> of their folder.</p>
+
+<h2>What to watch for</h2>
+<ul>
+  <li>The searches are compared at the same number of renders, not at the same time. The gradient method takes about 2.5 times as long per render.</li>
+  <li>The Mac slept during two of the runs. The CNN on our own synth has one round of 12 hours in its log, and it is counted as a normal round of 9 minutes. The seconds of the first four searches on our own synth were saved with one timer for several searches and are not used. The 79 seconds above are from the runs with restarts, which use the same 10000 renders.</li>
+  <li>The rendering time of our first network was not logged.</li>
+  <li>The training cost is amortised over all targets. It is not counted in the renders of a search, as in the thesis.</li>
+</ul>
+</article>
 
 <!-- ------------------------------------------------------------ -->
 <article id="multiscale">
@@ -841,6 +1409,129 @@ a fraction of a period later. This measure calls them far apart.</p>
 </article>
 
 <!-- ------------------------------------------------------------ -->
+<article id="papermeasure">
+<h1>MFCC error of the paper</h1>
+<p class="lead">The measure the SpiegeLib paper scores a match with: the mean absolute error of 20 MFCCs. Every table that compares us with the paper or the thesis uses it.</p>
+
+<h2>The idea</h2>
+<p>To compare with published work, a match has to be scored the way that work scores it. The paper uses
+the MFCCs of librosa with its default settings, at 44.1 kHz. It is another measure than our own
+<a href="#mfcc">MFCC distance</a>: more mel bands, a level in dB with a limited range, and 20 coefficients.
+We wrote it out in numpy so that librosa is not needed.</p>
+
+<h2>Step by step</h2>
+<ol>
+  <li>Bring both sounds to 44.1 kHz. A match is first brought to the loudness of the target.</li>
+  <li>Power spectrogram: frames of 2048 samples, hop 512, Hann window.</li>
+  <li>128 mel bands (the Slaney scale of librosa), then the level in dB.</li>
+  <li>Everything more than 80 dB under the loudest point of the sound is raised to that level.</li>
+  <li>Discrete cosine transform over the bands. Keep the first 20 coefficients of every frame.</li>
+  <li>The score is the mean absolute difference between the coefficients of target and match.</li>
+</ol>
+
+<h2>Formula</h2>
+<div class="f">D = 10 · log<sub>10</sub>( max( M · |STFT(y)|², 10<sup>−10</sup> ) )           M: 128 mel filters
+
+D ← max( D, max(D) − R )                             R = 80 dB
+
+c<sub>k</sub> = DCT( D )<sub>k</sub>,   orthonormal,   k = 0 .. 19      for every frame
+
+E(target, match) = mean | c(target) − c(match) |      over coefficients and frames</div>
+<p>The mel scale of librosa is linear below 1000 Hz (200 / 3 Hz per mel) and logarithmic above
+(27 mel per factor of 6.4). The searches of the paper use a smaller version of the same feature as their
+objective: 13 coefficients and a hop of 1024.</p>
+
+<h2>With a smaller range</h2>
+<p>R = 80 dB counts everything down to 80 dB under the loudest point. In a recording that is noise, and a
+synth has no noise, so every match is far off there by the same amount. It is the effect that made us add
+a <a href="#floor">floor</a> to our own loss. So for the recorded notes the measure is given three times:
+with R = 80 dB as published, with 60 dB and with 40 dB. Nothing is searched again for this, the saved
+matches are scored again.</p>
+
+<h2>In our code</h2>
+<p><code>paper_search.py</code>, functions <code>mfcc</code> and <code>mfcc_error</code>. As a check,
+<code>compare_paper.py</code> first recomputes the 150 published scores of the paper from its audio. They
+come out the same (largest difference 0.0000). The features were also checked against librosa (largest
+difference 0.0004).</p>
+
+<h2>Where it comes from</h2>
+<ul>
+  <li>J. Shier, G. Tzanetakis, K. McNally, "Spiegelib: An automatic synthesizer programming library", Audio Engineering Society Convention 148, 2020. Data and scores: <a href="https://doi.org/10.5281/zenodo.3722784">doi.org/10.5281/zenodo.3722784</a></li>
+  <li>B. McFee and others, "librosa: Audio and music signal analysis in Python", Python in Science Conference, 2015.</li>
+  <li>S. Davis, P. Mermelstein, "Comparison of Parametric Representations for Monosyllabic Word Recognition in Continuously Spoken Sentences", IEEE Transactions on Acoustics, Speech, and Signal Processing 28(4), 1980.</li>
+</ul>
+
+<h2>What we measured</h2>
+<p>The 8 recorded notes, median of 40 runs, counted down to 80 dB (as published), 60 dB and 40 dB under
+the loudest point (README, ninth experiment).</p>
+<table>
+  <tr><th>method</th><th>in tune</th><th>80 dB</th><th>60 dB</th><th>40 dB</th></tr>
+  <tr><td>ours: CMA-ES, cold start</td><td class="n">40 of 40</td><td class="n">8.06</td><td class="n">5.65</td><td class="n">2.49</td></tr>
+  <tr><td>ours: CMA-ES, warm start</td><td class="n">40 of 40</td><td class="n">9.93</td><td class="n">6.33</td><td class="n">2.87</td></tr>
+  <tr><td>paper: genetic algorithm</td><td class="n">0 of 40</td><td class="n">7.79</td><td class="n">6.56</td><td class="n">4.51</td></tr>
+  <tr><td>paper: NSGA-III</td><td class="n">10 of 40</td><td class="n">7.76</td><td class="n">6.54</td><td class="n">4.88</td></tr>
+  <tr><td>thesis: NSGA-III</td><td class="n">4 of 40</td><td class="n">9.28</td><td class="n">8.29</td><td class="n">5.99</td></tr>
+  <tr><td>thesis: WS-NSGA from the LSTM++</td><td class="n">1 of 40</td><td class="n">10.67</td><td class="n">9.10</td><td class="n">6.78</td></tr>
+</table>
+<ul>
+  <li>As published, the measure does not separate the methods on recordings: the searches that are out of tune score as well as ours or better.</li>
+  <li>Counted down to 40 dB only, it puts them in the order that the pitch check and our loss give.</li>
+  <li>A measure has to be chosen for the kind of sound it is used on. See <a href="#closing">Closing point</a>.</li>
+</ul>
+
+<h2>What to watch for</h2>
+<ul>
+  <li>MFCCs say little about pitch. A search that minimises them can end out of tune, see <a href="#mixes">Mixing the parts</a>.</li>
+  <li>The target files of the paper have very quiet extra tones, 72 dB and more under the peak. The range of 80 dB counts them. So the tables of <code>compare_paper.py</code> also give the measure with a range of 60 dB.</li>
+</ul>
+</article>
+
+<!-- ------------------------------------------------------------ -->
+<article id="lsd">
+<h1>Log spectral distance</h1>
+<p class="lead">How far two spectra are apart in dB. No search of ours is guided by it, so it is a check from outside.</p>
+
+<h2>The idea</h2>
+<p>A search can only be trusted as far as its own loss can. A match that is good only in the eyes of the
+loss that guided it would stand out in a measure that no search has seen. Shier's thesis reports the log
+spectral distance, so we score every finished match with it too.</p>
+
+<h2>Formula</h2>
+<div class="f">x' = x · rms(y) / rms(x)
+
+d[k, t] = 20 · log<sub>10</sub>( ( S(x')[k, t] + ε ) / ( S(y)[k, t] + ε ) )
+
+LSD(x, y) = mean<sub>t</sub>  sqrt( mean<sub>k</sub>  d[k, t]² )                  in dB</div>
+<p>S is the STFT magnitude with a window of 1024 samples and a hop of 256, k the frequency bin and t the
+frame. ε = (1024 / 4) · 10<sup>−60 / 20</sup> is the same floor at −60 dB as in the
+<a href="#floor">floor loss</a>. x is the match, y the target.</p>
+
+<h2>In our code</h2>
+<p><code>losses.py</code>, function <code>log_spectral_distance</code>. <code>compare_warm.py</code> and
+<code>compare_paper.py</code> store it with every match.</p>
+
+<h2>Where it comes from</h2>
+<ul>
+  <li>A. Gray, J. Markel, "Distance measures for speech processing", IEEE Transactions on Acoustics, Speech, and Signal Processing 24(5), 1976.</li>
+  <li>Used to score synth matches: J. Shier, "The synthesizer programming problem: improving the usability of sound synthesizers", M.Sc. thesis, University of Victoria, 2021.</li>
+</ul>
+
+<h2>What we measured</h2>
+<p>Median over 40 runs, 10000 renders (README, fifth experiment).</p>
+<table>
+  <tr><th>search</th><th>own targets</th><th>recorded notes</th></tr>
+  <tr><td>network estimate alone, no search</td><td class="n">3.1 dB</td><td class="n">5.8 dB</td></tr>
+  <tr><td>CMA-ES, cold start</td><td class="n">0.1 dB</td><td class="n">2.4 dB</td></tr>
+  <tr><td>genetic then CMA-ES, cold start</td><td class="n">0.2 dB</td><td class="n">3.1 dB</td></tr>
+  <tr><td>CMA-ES, warm start</td><td class="n">0.0 dB</td><td class="n">2.8 dB</td></tr>
+  <tr><td>gradient, warm start</td><td class="n">0.4 dB</td><td class="n">3.0 dB</td></tr>
+</table>
+<p>On our own targets it puts the searches in the same order as the multi scale loss. On the recorded
+notes the four searches lie within 0.7 dB of each other. The network estimate alone has 8 runs, one per
+target.</p>
+</article>
+
+<!-- ------------------------------------------------------------ -->
 <article id="sounds">
 <h1>The recorded sounds</h1>
 <p class="lead">Two folders: single notes that suit our synth, and sounds that do not.</p>
@@ -928,7 +1619,7 @@ random settings under the table of every target.</p>
 
 <h2>Limits and what could help</h2>
 <p>What the recordings show about our synth and our searches, from small change to big change. None of this is
-built or tested yet.</p>
+built into the repo. A first test outside the repo is on the page <a href="#limits">Limits</a>.</p>
 <table>
   <tr><th>limit</th><th>seen on</th><th>what could help</th></tr>
   <tr><td>the pitch can not move</td><td>whale call, robin</td><td>a pitch glide (two more settings)</td></tr>
@@ -1073,6 +1764,111 @@ with every match of a recorded note. The viewer shows them in the table on the r
   <li>The pitch estimate is exact to about a cent on clean notes of our synth. On an inharmonic match it can be wrong. A match with a good pitch number and a harmonics number above 10 dB is not a good match.</li>
   <li>Harmonics and loudness are averages. A match can be 3 dB off on average and still miss one strong harmonic.</li>
   <li>These numbers only make sense for one single note. The sounds in <code>sounds/not_ideal</code> have no single pitch, so they get no such numbers.</li>
+</ul>
+</article>
+
+<!-- ------------------------------------------------------------ -->
+<article id="limits">
+<h1>Limits</h1>
+<p class="lead">What the numbers can not claim, and what is open.</p>
+
+<h2>Limits of the comparison</h2>
+<ul>
+  <li>The comparison with the paper and the thesis runs on <code>synth_fm.py</code>, our copy of their Dexed set up, not on Dexed itself. So we do not claim to beat the published numbers.</li>
+  <li>The WS-NSGA of the thesis is rebuilt from the text, its code is not public. How its 49 copies are mutated is our choice.</li>
+  <li>The 25 targets of the paper have one seed per search.</li>
+  <li>The rebuild of their methods is close to the published numbers but not the same. The methods come out in the same order. The rebuilt networks and the rebuilt genetic algorithm are 1 to 2.5 worse than published, the rebuilt NSGA-III is better (0.58 against 0.89).</li>
+  <li>The searches are compared at the same number of renders, not at the same time. See <a href="#costs">What every method costs</a>.</li>
+</ul>
+
+<h2>Limits on recordings</h2>
+<ul>
+  <li>The warm start does not help on recordings (2.88 from a cold start, 3.07 from a warm start). The network has only seen sounds of the synth.</li>
+  <li>On recorded notes the synth is the limit. The loss stays near 3. Restarts and more renders do not lower it.</li>
+  <li>There are only 8 notes. The floor at −60 dB was chosen by looking at these same 8 notes. It is a choice in the middle of a range that works, it is not tuned.</li>
+  <li>For sounds that are not one single note we have no number that says how close a match is.</li>
+</ul>
+
+<h2>Limits of the method</h2>
+<ul>
+  <li>Seeds. Five seeds per target in the comparisons on our own targets and on the recorded notes. One seed on the 25 targets of the paper and on the 250 sounds of the thesis test. The early experiments have one or two seeds. Five seeds turned out too few for a number per target.</li>
+  <li>No search reaches an exact match reliably on our own targets. With a warm start 29 of 40 runs end below a loss of 0.1.</li>
+  <li>Tuning. Learning rate, mutation size and the step sizes of CMA-ES are fixed values that were not tuned.</li>
+  <li>The pitch estimate fails on inharmonic FM sounds, and it can call an inharmonic match in tune when one partial sits on the note.</li>
+  <li>The pitch check accepts a pitch setting on a multiple of the note.</li>
+  <li>The setting error counts settings that do not change the sound (the FM ratio when the FM depth is 0).</li>
+  <li>The same seed gives the same result only on the same computer with the same PyTorch.</li>
+  <li>The newer losses from the papers (spectral optimal transport, scattering) are not tried.</li>
+</ul>
+
+<h2>Limits of the synth</h2>
+<ul>
+  <li>The filter does not move over time, and the FM can alias at high pitch with high depth.</li>
+  <li>The filter works on the spectrum of the whole second, so ringing from the end can show up at the start. Not measured.</li>
+  <li>The note length is fixed at 0.7 s, and the settings are fixed for the whole sound.</li>
+  <li>What each recorded sound shows about the synth is in the table at the end of <a href="#sounds">The recorded sounds</a>.</li>
+</ul>
+
+<h2>Outlook</h2>
+<p>On recorded notes the synth is the limit, not the search. A first test outside this repo
+(two equaliser bands, an envelope on the filter, a curved decay and noise, 20 settings) lowered the loss by
+about a sixth on one seed. It is not part of the results. Every added setting makes the search harder.
+What each one costs in renders is open.</p>
+</article>
+
+<!-- ------------------------------------------------------------ -->
+<article id="closing">
+<h1>Closing point</h1>
+<p class="lead">No single measure, search or synth fits every sound. Each one has to be chosen for the task.</p>
+
+<h2>The measure: the Ugly Duckling theorem</h2>
+<p>Watanabe (1969) showed that similarity does not exist without a choice. If every possible property of
+two objects counts the same, any two different objects share the same number of properties. A measure
+of similarity is therefore always a decision about which properties count, and that decision has to fit
+the task.</p>
+<p>Our results show it three times:</p>
+<ul>
+  <li>The plain <a href="#multiscale">multi scale loss</a> works on sounds of our synth. On recorded notes it gets 3 of 8 right (genetic then CMA-ES). With a <a href="#floor">floor</a> at −60 dB the same search gets 7 of 8, and the five searches get 7 or 8 of 8.</li>
+  <li>The <a href="#papermeasure">MFCC error of the paper</a> separates the methods on sounds that a synth made. On recorded notes it does not separate them as published. Counted down to 40 dB only, it does.</li>
+  <li>The same CMA-ES is in tune in 40 of 40 runs on the recorded notes with our loss, and in 0 of 40 with the MFCC objective of the paper (<a href="#mixes">Mixing the parts</a>).</li>
+</ul>
+
+<h2>The search: the No Free Lunch theorem</h2>
+<p>Wolpert and Macready (1997) showed that averaged over all possible problems every search does equally
+well. A search is better on one kind of problem only because it fits the structure of that problem, and it
+pays for that on other problems. The theorem does not say that all searches are equal on sound matching.
+It says that a ranking of searches belongs to a kind of problem.</p>
+<p>Our results show that the ranking moves with the task:</p>
+<ul>
+  <li>The gradient method is the weakest search on our own targets. On recorded notes it is at least as good as the genetic searches.</li>
+  <li>With 2000 renders CMA-ES gives no advantage over the genetic algorithm. With 10000 renders it is far ahead (median loss 0.34 against 2.78 on 12 targets).</li>
+  <li>The warm start decides on sounds of the synth (median loss 0.017 against 0.21). On recordings it gives no gain (3.07 against 2.88).</li>
+  <li>Restarts repair the misses on the 250 sounds of the thesis test (0.21 to 0.04). On recorded notes they change little.</li>
+</ul>
+
+<h2>The synth</h2>
+<p>For the synth we have no theorem, only what the runs show: a synth can only be matched to the sounds it
+can make.</p>
+<ul>
+  <li>On the 25 Dexed sounds of the paper every method ends between 14 and 16 on our own synth. On the <a href="#fm">FM synth</a> our search ends at 0.25. The synth made the difference, not the search.</li>
+  <li>On recorded notes all our CMA-ES runs end near a loss of 3, from a cold start, from a warm start and with restarts. There the synth is the limit.</li>
+  <li>Six recorded sounds are outside of what our synth can do at all (<a href="#sounds">The recorded sounds</a>).</li>
+</ul>
+
+<h2>What follows</h2>
+<p>A universal method for sound matching is not the goal of this project. The two theorems say why one
+should not expect it: a measure and a search are good for a task because they fit it. Our best method is
+tailored. The network is trained on the synth it predicts for. The loss is chosen for the kind of target,
+plain for sounds of the synth and with a floor for recordings. The search adapts its step size while it
+runs. The claim we make holds for the task we tested (<a href="#results">Results in short</a>). For another
+kind of sound the measure, the search and the synth have to be chosen again. The page
+<a href="#limits">Limits</a> lists what we know about that.</p>
+
+<h2>Where it comes from</h2>
+<ul>
+  <li>S. Watanabe, "Knowing and Guessing: A Quantitative Study of Inference and Information", Wiley, 1969. The Ugly Duckling theorem.</li>
+  <li>D. Wolpert, W. Macready, "No free lunch theorems for optimization", IEEE Transactions on Evolutionary Computation 1(1), 1997, pages 67 to 82.</li>
+  <li>That the best loss depends on the synth is also measured in: A. Salimi, A. Hindle, O. Zaiane, "Evaluating Sound Similarity Metrics for Differentiable, Iterative Sound-Matching", 2025. <a href="https://arxiv.org/abs/2506.22628">arXiv 2506.22628</a></li>
 </ul>
 </article>
 
