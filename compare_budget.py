@@ -1,30 +1,33 @@
 # What happens with more renders? Runs five searches on 12 targets with a
 # small budget (2000 renders) and a large one (10000 renders).
 #
-#   python compare_budget.py          writes runs/compare_budget.csv
-#   pip install cma                   needed for the three CMA-ES searches
+#   python compare_budget.py -j 8     writes runs/compare_budget.csv and prints a summary
+#   python compare_budget.py 3 7      only targets 3 and 7
+#   python compare_budget.py table    prints the summary again from the saved file
+#
+# This is the third experiment.
 
-import csv
 import math
+import os
 import sys
 import numpy as np
 import torch
 
-from synth import rand, render, N_PARAMS
+from synth import render
 from losses import multiscale
+from experiment import RUNS, own_targets, to_hz, write_csv, saved_rows
 from parallel import jobs_from_args, pmap
 from search import run_ga, run_hybrid, run_cmaes, run_cmaes_restarts, run_ga_cmaes
-from compare_methods import to_hz
 
 N_TARGETS = 12
 BUDGETS = [2000, 10000]
 METHODS = {'ga': run_ga, 'hybrid': run_hybrid, 'cmaes': run_cmaes, 'cmaes_restarts': run_cmaes_restarts,
            'ga_cmaes': run_ga_cmaes}
+OUT = os.path.join(RUNS, 'compare_budget.csv')
 
 
 def run_target(i):
-    true_params = rand(N_TARGETS, N_PARAMS, generator=torch.Generator().manual_seed(475))
-    p_true = true_params[i]
+    p_true = own_targets(N_TARGETS)[i]
     with torch.no_grad():
         target = render(p_true[None, :])
     rows = []
@@ -56,18 +59,15 @@ def summarise(rows):
                 sum(x['loss'] < 0.5 for x in r), len(r)))
 
 
-def save(rows, path='runs/compare_budget.csv'):
-    with open(path, 'w', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
-        w.writeheader()
-        w.writerows(rows)
-
-
 if __name__ == '__main__':
     jobs, args = jobs_from_args(sys.argv[1:])      # -j N runs N targets at once
+    if 'table' in args:
+        summarise(saved_rows(OUT, 'compare_budget.py'))
+        sys.exit()
     which = [int(a) for a in args] or range(N_TARGETS)
     rows = []
     for part in pmap(run_target, which, jobs):
         rows += part
-    save(rows)
+    os.makedirs(RUNS, exist_ok=True)
+    write_csv(rows, OUT)
     summarise(rows)

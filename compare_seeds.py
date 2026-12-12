@@ -3,35 +3,31 @@
 # Together with the run in run.py (seed = number of the target) that makes
 # five seeds per target.
 #
-#   python compare_seeds.py          writes runs/seed_spread.json
-#   python compare_seeds.py -j 8     the same, 8 targets at once
+#   python compare_seeds.py -j 8     writes runs/seed_spread.json and prints the table, 8 targets at once
+#   python compare_seeds.py table    prints the table again from the saved file
 #
 # Needs runs/results.json from run.py for the table at the end.
 
 import json
-import math
 import os
 import statistics
 import sys
 import torch
 
-from synth import render, rand, N_PARAMS, PARAMS
+from synth import render
 from losses import multiscale
 from search import run_ga_cmaes
+from experiment import RUNS, own_targets, semitones
 from parallel import jobs_from_args, pmap
 
 N_TARGETS = 8
 BUDGET = 10000
 SEED_STEPS = [10, 20, 30, 40]     # the seeds for target i are 10 + i, 20 + i, 30 + i, 40 + i
-
-
-def semitones(p_found, p_true):
-    lo, hi = PARAMS[0][1], PARAMS[0][2]
-    return 12 * math.log2((hi / lo) ** (p_found - p_true))
+OUT = os.path.join(RUNS, 'seed_spread.json')
 
 
 def run_target(i):
-    true_params = rand(N_TARGETS, N_PARAMS, generator=torch.Generator().manual_seed(475))
+    true_params = own_targets(N_TARGETS)
     with torch.no_grad():
         target = render(true_params[i:i + 1])
     rows = []
@@ -47,7 +43,7 @@ def run_target(i):
 
 
 def summarise(rows):
-    path = os.path.join('runs', 'results.json')
+    path = os.path.join(RUNS, 'results.json')
     if not os.path.exists(path):
         print('no runs/results.json, so no table. run run.py first')
         return
@@ -76,9 +72,16 @@ def summarise(rows):
 
 if __name__ == '__main__':
     jobs, args = jobs_from_args(sys.argv[1:])
+    if 'table' in args:
+        if not os.path.exists(OUT):
+            raise SystemExit(OUT + ' is missing. "python compare_seeds.py" runs the experiment and writes it.')
+        with open(OUT) as f:
+            summarise(json.load(f))
+        sys.exit()
     rows = []
+    os.makedirs(RUNS, exist_ok=True)
     for part in pmap(run_target, range(N_TARGETS), jobs):
         rows += part
-        with open(os.path.join('runs', 'seed_spread.json'), 'w') as f:
+        with open(OUT, 'w') as f:
             json.dump(rows, f)
     summarise(rows)

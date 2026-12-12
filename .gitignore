@@ -7,3 +7,5 @@ paper_nets*_quick/
 paper_nets*/stft_*.npy
 runs/*_quick.json
 sounds/paper/
+.venv/
+.pytest_cache/

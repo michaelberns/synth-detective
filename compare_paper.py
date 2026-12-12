@@ -45,7 +45,6 @@
 # - Their note is held for the whole second. Our own synth lets go after 0.7 s.
 
 import glob
-import importlib.util
 import json
 import os
 import sys
@@ -69,7 +68,7 @@ from paper_nets import run_their_net
 from paper_search import run_their_ga, run_their_nsga, to_44k, mfcc_error
 from paper_search import run_cmaes_mfcc, run_warm_cmaes_mfcc, run_cmaes_two_stage, run_warm_cmaes_two_stage, run_warm_nsga
 from evaluate import report_card
-from run import save_wav, reference
+from experiment import RUNS, save_wav, reference, med, network_folders, use_folders, what_is_there
 from parallel import jobs_from_args, pmap
 
 URL = 'https://zenodo.org/records/3722784/files/evaluation.zip?download=1'
@@ -219,7 +218,7 @@ def run_one(task):
     """One method on one of their targets, with the synth in use.
     task = (number, method, budget, full, folders of the networks)."""
     i, name, budget, full, folders = task
-    warmstart.OUT, paper_nets.OUT = folders
+    use_folders(folders)
     search = {m[0]: m[1] for m in OURS + REBUILT + MIXED + LONGER}[name]
     tid = 'paper_%02d' % i
     t44, target, gain = prepare(i)
@@ -293,7 +292,7 @@ def rescore(saved):
 def add_to_viewer(item):
     """Puts one of their targets with its matches into runs/results.json and writes the wav files.
     Matches that are already there under another name stay (those of the other synth)."""
-    path = os.path.join('runs', 'results.json')
+    path = os.path.join(RUNS, 'results.json')
     if not os.path.exists(path):
         return
     with open(path) as f:
@@ -330,12 +329,6 @@ def add_to_viewer(item):
         entry['runs'] = [r for r in entry['runs'] if r['name'] != s['name']] + [run]
     with open(path, 'w') as f:
         json.dump(results, f)
-
-
-def med(values):
-    values = sorted(values)
-    n = len(values)
-    return values[n // 2] if n % 2 else 0.5 * (values[n // 2 - 1] + values[n // 2])
 
 
 def summarise(files, quick=False):
@@ -402,6 +395,7 @@ def summarise(files, quick=False):
     print('| method | renders per target, median | seconds per target, median | once: renders for training | '
           'once: minutes (rendering + training) |')
     print('| --- | --- | --- | --- | --- |')
+    costs = []
     for which, prefix, methods in groups[1:]:
         end = quick if which == 'own' else '_' + which + quick
         for method, label in methods:
@@ -414,9 +408,11 @@ def summarise(files, quick=False):
                 cost = warmstart.training_cost('warm' + end)
             elif 'their_nets' in need:
                 cost = paper_nets.training_cost(method.replace('their_', ''), 'paper_nets' + end)
+            costs.append(cost)
             renders = [x.get('renders', 1 if method == 'estimate' else files[0]['budget']) for x in r]
             print('| %s%s | %d | %.1f | %s | %s |' % ((prefix, label, med(renders), med([x['seconds'] for x in r]))
                                                        + warmstart.cost_cells(cost)))
+    warmstart.cost_notes(costs)
 
 
 def saved_files(quick=False):
@@ -431,7 +427,7 @@ def saved_files(quick=False):
 
 
 def out_path(name, quick=False):
-    return os.path.join('runs', 'compare_paper%s%s.json' % ('' if name == 'own' else '_' + name, '_quick' if quick else ''))
+    return os.path.join(RUNS, 'compare_paper%s%s.json' % ('' if name == 'own' else '_' + name, '_quick' if quick else ''))
 
 
 def main():
@@ -450,20 +446,10 @@ def main():
         summarise(saved_files(quick), quick)
         return
     n, budget = (4, 1000) if quick else (N_TARGETS, BUDGET)
-    folders = tuple(m.OUT + '_quick' if quick else m.OUT for m in (warmstart, paper_nets))
+    folders = network_folders(quick)
     check = check_measure()
     print('their measure recomputed from their audio: largest difference to their published scores %.4f' % check, flush=True)
-
-    # what can run here
-    have = {'net': os.path.exists(os.path.join(folders[0], 'estimator_settings.pt')),
-            'their_nets': os.path.exists(os.path.join(folders[1], 'cnn.pt')),
-            'deap': importlib.util.find_spec('deap') is not None}
-    if not have['net']:
-        print('no trained network in %s/, so the warm started searches are left out. warmstart.py trains it.' % folders[0])
-    if not have['their_nets']:
-        print('no networks of the paper in %s/, so they are left out. paper_nets.py trains them.' % folders[1])
-    if not have['deap']:
-        print('the package deap is missing, so the two searches of the paper are left out. pip install deap')
+    have = what_is_there(folders)      # what can run here
 
     # a run that was stopped goes on where it was: what is in the saved file is not done again
     saved = {'budget': budget, 'check': check, 'synth': synth.NAME, 'rows': []}
@@ -476,7 +462,7 @@ def main():
                 old = rescore(old)
             saved['rows'] = old['rows']
             print('%d results are in %s already and are kept' % (len(saved['rows']), out), flush=True)
-    os.makedirs('runs', exist_ok=True)
+    os.makedirs(RUNS, exist_ok=True)
 
     def save(rows, item):
         saved['rows'] += rows

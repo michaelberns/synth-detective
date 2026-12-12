@@ -29,6 +29,7 @@
 
 import json
 import os
+import statistics
 import sys
 import time
 import numpy as np
@@ -111,6 +112,20 @@ def estimate(target, kind='settings', folder=None):
     return p.clamp(0.02, 0.98)
 
 
+def training_seconds(rounds):
+    """The seconds a training took, from the log of its rounds. Every round notes the seconds since
+    the start. A round that took more than ten times as long as the median round is a computer that
+    slept in between, and it counts as a median round. Returns the seconds, and how many rounds
+    were counted that way."""
+    ends = [r['seconds'] for r in rounds]
+    each = [b - a for a, b in zip([0.0] + ends[:-1], ends)]
+    typical = statistics.median(each)
+    slept = [d for d in each if d > 10 * typical]
+    if not slept:
+        return ends[-1], 0
+    return sum(each) - sum(slept) + len(slept) * typical, len(slept)
+
+
 def training_cost(folder=None):
     """What the network cost once: renders, and seconds for rendering and for training.
     None where it is not known (no network, or trained before the time was noted)."""
@@ -119,8 +134,9 @@ def training_cost(folder=None):
         return None
     with open(path) as f:
         log = json.load(f)
+    seconds, slept = training_seconds(log['settings'])
     return {'renders': log['renders_for_training'], 'rendering': log.get('seconds_rendering'),
-            'training': log['settings'][-1]['seconds']}
+            'training': seconds, 'slept': slept}
 
 
 def cost_cells(cost):
@@ -128,7 +144,19 @@ def cost_cells(cost):
     if cost is None:
         return '-', '-'
     rendering = '?' if cost['rendering'] is None else '%.0f' % (cost['rendering'] / 60)
-    return '%d' % cost['renders'], '%s + %.0f' % (rendering, cost['training'] / 60)
+    return '%d' % cost['renders'], '%s + %.0f%s' % (rendering, cost['training'] / 60, ' (slept)' if cost.get('slept') else '')
+
+
+def cost_notes(costs):
+    """The notes under a cost table, for what its cells can not say themselves."""
+    costs = [c for c in costs if c]
+    if any(c['rendering'] is None for c in costs):
+        print()
+        print('"?": the time for rendering the training sounds was not noted when that network was trained.')
+    if any(c.get('slept') for c in costs):
+        print()
+        print('"(slept)": one round of that training took more than ten times as long as the median round, so the '
+              'computer slept in between. It is counted as a median round.')
 
 
 # ---------------------------------------------------------------- training

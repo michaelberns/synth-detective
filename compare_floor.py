@@ -1,15 +1,17 @@
 # Which loss for recorded notes? Tests the plain multi scale loss against
 # versions with a floor.
 #
-#   python compare_floor.py        about 15 minutes, writes runs/compare_floor.csv and prints a summary
+#   python compare_floor.py -j 8     about 15 minutes, writes runs/compare_floor.csv and prints a summary
+#   python compare_floor.py table    prints the summary again from the saved file
+#
+# This is the fourth experiment.
 #
 # Genetic then CMA-ES with 2000 renders on the 8 single notes in sounds/suited,
 # once for every version of the loss in VERSIONS. evaluate.py then says how
 # far off the pitch, the harmonics and the loudness of each match are.
 
-import csv
-import sys
 import os
+import sys
 import numpy as np
 import torch
 
@@ -17,10 +19,11 @@ from synth import render
 from losses import multiscale, multiscale_floor
 from search import run_ga_cmaes
 from evaluate import report_card
-from run import SOUNDS, load_wav
+from experiment import RUNS, SOUNDS, sound_path, load_wav, write_csv, saved_rows
 from parallel import jobs_from_args, pmap
 
 BUDGET = 2000
+OUT = os.path.join(RUNS, 'compare_floor.csv')
 
 VERSIONS = [
     # the loss we use on our own synth targets
@@ -39,7 +42,7 @@ VERSIONS = [
 
 def run_note(i):
     group, fname, label, midi = SOUNDS[i]
-    target = load_wav(os.path.join('sounds', group, fname))
+    target = load_wav(sound_path(SOUNDS[i]))
     rows = []
     for version, loss_fn in VERSIONS:
         best, history = run_ga_cmaes(target, loss_fn, budget=BUDGET, seed=100 + i)
@@ -68,12 +71,13 @@ def summarise(rows):
 
 if __name__ == '__main__':
     jobs, args = jobs_from_args(sys.argv[1:])      # -j N runs N notes at once
+    if 'table' in args:
+        summarise(saved_rows(OUT, 'compare_floor.py'))
+        sys.exit()
     rows = []
     notes = [i for i, (group, fname, label, midi) in enumerate(SOUNDS) if group == 'suited']
     for part in pmap(run_note, notes, jobs):
         rows += part
-    with open(os.path.join('runs', 'compare_floor.csv'), 'w', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
-        w.writeheader()
-        w.writerows(rows)
+    os.makedirs(RUNS, exist_ok=True)
+    write_csv(rows, OUT)
     summarise(rows)

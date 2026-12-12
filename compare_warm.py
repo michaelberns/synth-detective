@@ -33,7 +33,6 @@
 # table again.
 
 import functools
-import importlib.util
 import json
 import os
 import statistics
@@ -43,7 +42,7 @@ import torch
 
 import warmstart
 import paper_nets
-from synth import render, rand, N_PARAMS, PARAMS
+from synth import render
 from losses import multiscale, multiscale_floor, log_spectral_distance, match_level
 from search import run_cmaes, run_ga_cmaes, run_estimate, run_warm_cmaes, run_warm_grad, more_renders, fixed_renders
 from search import run_warm_cmaes_restarts
@@ -52,48 +51,50 @@ from paper_search import run_their_ga, run_their_nsga, to_44k, mfcc_error
 from paper_search import run_cmaes_mfcc, run_warm_cmaes_mfcc, run_cmaes_two_stage, run_warm_cmaes_two_stage, run_warm_nsga
 from paper_search import run_thesis_nsga, run_thesis_ws_nsga
 from evaluate import report_card
-from run import SOUNDS, load_wav, save_wav, score_match
+from experiment import RUNS, NOTES, own_targets, sound_path, load_wav, save_wav, score_match, semitones, med, cell
+from experiment import network_folders, use_folders, what_is_there
 from parallel import jobs_from_args, pmap
 
 N_TARGETS = 8
 BUDGET = 10000
 SEED_STEPS = [0, 10, 20, 30, 40]
 MARKS = [500, 1000, 2000, 5000, 10000]      # the best loss so far is noted at these numbers of renders
-OUT = os.path.join('runs', 'compare_warm.json')
+OUT = os.path.join(RUNS, 'compare_warm.json')
 
-# name, search, what it needs, name in the tables. needs: 'settings' and 'sound' are our two
-# networks (warmstart.py), 'deap' is the package the searches of the paper are built on
+# name, search, what it needs, name in the tables. needs: 'net' and 'net_sound' are our two
+# networks (warmstart.py), 'their_nets' the networks of the paper (paper_nets.py), 'deap' is the
+# package the searches of the paper are built on. See what_is_there in experiment.py
 METHODS = [
     ('cmaes', run_cmaes, (), 'CMA-ES, cold start'),
     ('ga_cmaes', run_ga_cmaes, (), 'genetic then CMA-ES, cold start'),
-    ('warm_cmaes', run_warm_cmaes, ('settings',), 'CMA-ES, warm start'),
-    ('warm_grad', run_warm_grad, ('settings',), 'gradient, warm start'),
-    ('warm_cmaes_sound', functools.partial(run_warm_cmaes, kind='sound'), ('sound',),
+    ('warm_cmaes', run_warm_cmaes, ('net',), 'CMA-ES, warm start'),
+    ('warm_grad', run_warm_grad, ('net',), 'gradient, warm start'),
+    ('warm_cmaes_sound', functools.partial(run_warm_cmaes, kind='sound'), ('net_sound',),
      'CMA-ES, warm start (spectral loss network)'),
-    ('warm_cmaes_restarts', run_warm_cmaes_restarts, ('settings',), 'CMA-ES, warm start, with restarts'),
+    ('warm_cmaes_restarts', run_warm_cmaes_restarts, ('net',), 'CMA-ES, warm start, with restarts'),
     # the two searches of the paper (paper_search.py)
     ('their_ga', run_their_ga, ('deap',), 'paper: genetic algorithm, stopped at our number of renders'),
     ('their_nsga', run_their_nsga, ('deap',), 'paper: NSGA-III, stopped at our number of renders'),
     # combinations of their parts and ours (the last block of paper_search.py)
     ('cmaes_mfcc', run_cmaes_mfcc, (), 'mix: CMA-ES with their objective, cold start'),
-    ('warm_cmaes_mfcc', run_warm_cmaes_mfcc, ('settings',), 'mix: CMA-ES with their objective, warm start'),
+    ('warm_cmaes_mfcc', run_warm_cmaes_mfcc, ('net',), 'mix: CMA-ES with their objective, warm start'),
     ('cmaes_two_stage', run_cmaes_two_stage, (), 'mix: CMA-ES, their objective then our loss, cold start'),
-    ('warm_cmaes_two_stage', run_warm_cmaes_two_stage, ('settings',), 'mix: CMA-ES, their objective then our loss, warm start'),
-    ('warm_nsga', run_warm_nsga, ('settings', 'deap'), 'mix: NSGA-III, warm start, stopped at our number of renders'),
+    ('warm_cmaes_two_stage', run_warm_cmaes_two_stage, ('net',), 'mix: CMA-ES, their objective then our loss, warm start'),
+    ('warm_nsga', run_warm_nsga, ('net', 'deap'), 'mix: NSGA-III, warm start, stopped at our number of renders'),
     # ours with 2.5 times the renders (25000), a little more than NSGA-III of the paper uses
     ('cmaes_25k', more_renders(run_cmaes), (), 'CMA-ES, cold start, 2.5 times the renders'),
-    ('warm_cmaes_25k', more_renders(run_warm_cmaes), ('settings',), 'CMA-ES, warm start, 2.5 times the renders'),
-    ('warm_cmaes_two_stage_25k', more_renders(run_warm_cmaes_two_stage), ('settings',),
+    ('warm_cmaes_25k', more_renders(run_warm_cmaes), ('net',), 'CMA-ES, warm start, 2.5 times the renders'),
+    ('warm_cmaes_two_stage_25k', more_renders(run_warm_cmaes_two_stage), ('net',),
      'mix: CMA-ES, their objective then our loss, warm start, 2.5 times the renders'),
     # the set up of Shier's thesis: few renders. its NSGA-III has about 2000, its hybrid (WS-NSGA) about 850.
     # the WS-NSGA once from the LSTM++ of the paper, as in the thesis, and once from our estimator
     ('thesis_nsga', run_thesis_nsga, ('deap',), 'thesis: NSGA-III (100 candidates, 25 generations)'),
     ('thesis_ws_nsga', run_thesis_ws_nsga, ('deap', 'their_nets'), 'thesis: WS-NSGA from the LSTM++ (10 generations)'),
-    ('thesis_ws_nsga_ours', functools.partial(run_thesis_ws_nsga, net='ours'), ('deap', 'settings'),
+    ('thesis_ws_nsga_ours', functools.partial(run_thesis_ws_nsga, net='ours'), ('deap', 'net'),
      'thesis: WS-NSGA from our estimator (10 generations)'),
-    ('warm_cmaes_850', fixed_renders(run_warm_cmaes, 850), ('settings',), 'CMA-ES, warm start, 850 renders'),
+    ('warm_cmaes_850', fixed_renders(run_warm_cmaes, 850), ('net',), 'CMA-ES, warm start, 850 renders'),
     ('cmaes_850', fixed_renders(run_cmaes, 850), (), 'CMA-ES, cold start, 850 renders'),
-    ('warm_cmaes_2000', fixed_renders(run_warm_cmaes, 2000), ('settings',), 'CMA-ES, warm start, 2000 renders'),
+    ('warm_cmaes_2000', fixed_renders(run_warm_cmaes, 2000), ('net',), 'CMA-ES, warm start, 2000 renders'),
     ('cmaes_2000', fixed_renders(run_cmaes, 2000), (), 'CMA-ES, cold start, 2000 renders'),
 ]
 # these end before our number of renders, so they are left out of the table of the loss over the renders
@@ -104,22 +105,16 @@ THEIR_SEARCHES = {'their_ga': 'paper: genetic algorithm, their 100 generations',
                   'their_nsga': 'paper: NSGA-III, their 100 generations',
                   'warm_nsga': 'mix: NSGA-III, warm start, their 100 generations'}
 # networks alone, no search and no seed: ours, then the four of the paper (paper_nets.py)
-ESTIMATES = [('estimate_settings', functools.partial(run_estimate, kind='settings'), ('settings',),
+ESTIMATES = [('estimate_settings', functools.partial(run_estimate, kind='settings'), ('net',),
               'network estimate alone, no search'),
-             ('estimate_sound', functools.partial(run_estimate, kind='sound'), ('sound',),
+             ('estimate_sound', functools.partial(run_estimate, kind='sound'), ('net_sound',),
               'network estimate alone (spectral loss network)')]
 ESTIMATES += [('their_' + name, run_their_net(name), ('their_nets',), 'paper: %s, network alone' % label)
               for name, label in paper_nets.NETS]
-NOTES = [s for s in SOUNDS if s[0] == 'suited']
 # these go into the viewer. genetic then CMA-ES is there already, from run.py with the same seed
 IN_VIEWER = ['estimate_settings', 'cmaes', 'warm_cmaes', 'warm_grad', 'their_ga_full', 'their_nsga_full',
              'warm_cmaes_two_stage', 'warm_cmaes_restarts'] + [
     'their_' + name for name, label in paper_nets.NETS]
-
-
-def semitones(p_found, p_true):
-    lo, hi = PARAMS[0][1], PARAMS[0][2]
-    return 12 * torch.log2(torch.tensor(hi / lo)).item() * (p_found - p_true)
 
 
 def best_at(history, renders):
@@ -135,12 +130,11 @@ def target_id(kind, i):
 def get_target(kind, i):
     """The target, its true settings if it has any, the loss its searches use, and its first seed."""
     if kind == 'synth':
-        true_params = rand(N_TARGETS, N_PARAMS, generator=torch.Generator().manual_seed(475))
+        true_params = own_targets(N_TARGETS)
         with torch.no_grad():
             target = render(true_params[i][None, :])
         return target, true_params[i], multiscale, i
-    group, fname, label, midi = NOTES[i]
-    return load_wav(os.path.join('sounds', group, fname)), None, multiscale_floor, 100 + i
+    return load_wav(sound_path(NOTES[i])), None, multiscale_floor, 100 + i
 
 
 def their_measure(audio, target):
@@ -175,7 +169,7 @@ def run_one(task):
     """One search with one seed on one target, or one network alone.
     task = (kind of target, its number, method, seed step, budget, full, folders of the networks)."""
     kind, i, name, step, budget, full, folders = task
-    warmstart.OUT, paper_nets.OUT = folders
+    use_folders(folders)
     target, p_true, loss_fn, first_seed = get_target(kind, i)
     tid = target_id(kind, i)
     loss_name = 'multiscale' if kind == 'synth' else 'multiscale_floor'
@@ -219,7 +213,7 @@ def run_one(task):
 def add_to_viewer(shown):
     """Adds finished searches to runs/results.json and writes their wav files,
     the same way run.py does, so the viewer lists them under their target."""
-    path = os.path.join('runs', 'results.json')
+    path = os.path.join(RUNS, 'results.json')
     if not shown or not os.path.exists(path):
         return
     with open(path) as f:
@@ -232,7 +226,7 @@ def add_to_viewer(shown):
             with torch.no_grad():
                 target = render(torch.tensor([entry['true']]))
         else:
-            target = load_wav(os.path.join('runs', entry['file']))
+            target = load_wav(os.path.join(RUNS, entry['file']))
         audio, scores, param_error, card = score_match(entry, target, torch.tensor(s['params']))
         fname = entry['id'] + '_' + s['name'] + '.wav'
         save_wav(fname, audio)
@@ -243,15 +237,6 @@ def add_to_viewer(shown):
         entry['runs'] = [r for r in entry['runs'] if r['name'] != s['name']] + [new]
     with open(path, 'w') as f:
         json.dump(results, f)
-
-
-def med(values):
-    values = [v for v in values if v is not None]
-    return statistics.median(values) if values else None
-
-
-def cell(x, fmt='%.2f'):
-    return '-' if x is None else fmt % x
 
 
 def summarise(rows, budget, folders=None):
@@ -341,18 +326,31 @@ def summarise(rows, budget, folders=None):
     print('| search | renders per target, median | seconds per target, median | once: renders for training | '
           'once: minutes (rendering + training) |')
     print('| --- | --- | --- | --- | --- |')
+    untimed, costs = False, []
     for name in order:
         r = [x for x in rows if x['method'] == name]
         if not r:
             continue
         need = needs[name.replace('_full', '')]
         cost = None
-        if 'settings' in need or 'sound' in need:
+        if 'net' in need or 'net_sound' in need:
             cost = warmstart.training_cost(folders[0])
         elif 'their_nets' in need:
             cost = paper_nets.training_cost('bi_lstm' if name == 'thesis_ws_nsga' else name.replace('their_', ''), folders[1])
-        print('| %s | %d | %.1f | %s | %s |' % ((labels[name], med([x.get('renders', 1 if name in alone else budget) for x in r]),
-                                                 med([x['seconds'] for x in r])) + warmstart.cost_cells(cost)))
+        costs.append(cost)
+        # a search that was saved by the first version of this script has no 'renders'. That version
+        # timed several searches of one task with one timer, so its seconds are not usable
+        seconds = [x['seconds'] for x in r if 'renders' in x or name in alone]
+        untimed = untimed or len(seconds) < len(r)
+        print('| %s | %d | %s | %s | %s |' % ((labels[name], med([x.get('renders', 1 if name in alone else budget) for x in r]),
+                                               cell(med(seconds) if len(seconds) == len(r) else None, '%.1f'))
+                                              + warmstart.cost_cells(cost)))
+    if untimed:
+        print()
+        print('"-" for the seconds: these runs were saved by the first version of this script, which timed several '
+              'searches of one task with one timer. "CMA-ES, warm start, with restarts" uses the same number of '
+              'renders and is timed on its own.')
+    warmstart.cost_notes(costs)
 
 
 def main():
@@ -364,24 +362,15 @@ def main():
         return
     quick = 'quick' in args
     budget, seed_steps = (2000, SEED_STEPS[:1]) if quick else (BUDGET, SEED_STEPS)
-    folders = tuple(m.OUT + '_quick' if quick else m.OUT for m in (warmstart, paper_nets))
+    folders = network_folders(quick)
     out = OUT.replace('.json', '_quick.json') if quick else OUT
-    if not os.path.exists(os.path.join(folders[0], 'estimator_settings.pt')):
-        print('no trained network in %s/. Run "python warmstart.py%s" first.' % (folders[0], ' quick' if quick else ''))
+    have = what_is_there(folders)      # what can run here
+    if not have['net']:
+        print('This experiment is about the estimator. Run "python warmstart.py%s" first.' % (' quick' if quick else ''))
         return
 
-    # what can run here
-    have = {'settings': True,
-            'sound': os.path.exists(os.path.join(folders[0], 'estimator_sound.pt')),
-            'their_nets': os.path.exists(os.path.join(folders[1], 'cnn.pt')),
-            'deap': importlib.util.find_spec('deap') is not None}
-    if not have['their_nets']:
-        print('no networks of the paper in %s/, so they are left out. paper_nets.py trains them.' % folders[1])
-    if not have['deap']:
-        print('the package deap is missing, so the two searches of the paper are left out. pip install deap')
-
     targets = [('synth', i) for i in range(N_TARGETS)]
-    targets += [('note', i) for i, s in enumerate(NOTES) if os.path.exists(os.path.join('sounds', s[0], s[1]))]
+    targets += [('note', i) for i, s in enumerate(NOTES) if os.path.exists(sound_path(s))]
 
     # a run that was stopped goes on where it was: what is in the saved file is not done again
     rows = []
@@ -409,7 +398,7 @@ def main():
             tasks += [(kind, i, name, step, budget, not quick, folders) for step in seed_steps
                       if all(have[n] for n in needs) and (tid, last, first_seed + step) not in done]
     print('%d runs to do' % len(tasks), flush=True)
-    os.makedirs('runs', exist_ok=True)
+    os.makedirs(RUNS, exist_ok=True)
     for part, shown in pmap(run_one, tasks, jobs, in_order=False):
         rows += part
         with open(out, 'w') as f:        # written after every run

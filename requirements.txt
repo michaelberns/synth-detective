@@ -1,6 +1,12 @@
-torch
-numpy
-cma
-soundfile
-scipy
-deap
+# The versions the results in this repo were made with (Python 3.9.6, macOS).
+# They need Python 3.9 to 3.12. The code also runs on newer versions: the tests
+# pass with Python 3.13, torch 2.15, numpy 2.5 and scipy 1.18. With other
+# versions the same seed can give other numbers.
+torch==2.8.0
+numpy==2.0.2
+scipy==1.13.1
+soundfile==0.13.1
+cma==4.5.0
+deap==1.4.3
+# only for the tests (python -m pytest)
+pytest>=8,<9

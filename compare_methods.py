@@ -5,18 +5,21 @@
 #   grad_pitch  gradient method, every restart begins at the estimated pitch of the target
 #   hybrid      genetic algorithm for half the budget, then gradient method from its best candidates
 #
-#   python compare_methods.py          writes runs/compare.csv and prints a summary
+#   python compare_methods.py -j 8     writes runs/compare.csv and prints a summary
+#   python compare_methods.py 3 7      only targets 3 and 7
+#   python compare_methods.py table    prints the summary again from the saved file
 #
-# All use the multi scale spectral loss.
+# All use the multi scale spectral loss. This is the second experiment.
 
-import csv
 import math
+import os
 import sys
 import numpy as np
 import torch
 
-from synth import rand, render, N_PARAMS, PARAMS
+from synth import render
 from losses import multiscale
+from experiment import RUNS, own_targets, to_hz, write_csv, saved_rows
 from parallel import jobs_from_args, pmap
 from search import run_ga, run_grad, run_grad_pitch, run_hybrid, estimate_pitch
 
@@ -24,16 +27,11 @@ N_TARGETS = 12      # the first 8 are the same targets as in run.py
 SEEDS = [0, 1]
 BUDGET = 2000
 METHODS = {'ga': run_ga, 'grad': run_grad, 'grad_pitch': run_grad_pitch, 'hybrid': run_hybrid}
-
-
-def to_hz(p):
-    lo, hi = PARAMS[0][1], PARAMS[0][2]
-    return lo * (hi / lo) ** p
+OUT = os.path.join(RUNS, 'compare.csv')
 
 
 def run_target(i):
-    true_params = rand(N_TARGETS, N_PARAMS, generator=torch.Generator().manual_seed(475))
-    p_true = true_params[i]
+    p_true = own_targets(N_TARGETS)[i]
     with torch.no_grad():
         target = render(p_true[None, :])
     true_hz = to_hz(p_true[0].item())
@@ -70,19 +68,16 @@ def summarise(rows):
     print('pitch estimate alone is right for %d of %d targets' % (ok, len(one)))
 
 
-def save(rows, path='runs/compare.csv'):
-    with open(path, 'w', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
-        w.writeheader()
-        w.writerows(rows)
-
-
 if __name__ == '__main__':
-    # optional: target numbers on the command line, to run only some of them
     jobs, args = jobs_from_args(sys.argv[1:])      # -j N runs N targets at once
+    if 'table' in args:
+        summarise(saved_rows(OUT, 'compare_methods.py'))
+        sys.exit()
+    # optional: target numbers on the command line, to run only some of them
     which = [int(a) for a in args] or range(N_TARGETS)
     rows = []
     for part in pmap(run_target, which, jobs):
         rows += part
-    save(rows)
+    os.makedirs(RUNS, exist_ok=True)
+    write_csv(rows, OUT)
     summarise(rows)

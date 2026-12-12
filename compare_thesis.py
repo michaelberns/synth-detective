@@ -34,7 +34,6 @@
 
 import functools
 import glob
-import importlib.util
 import json
 import os
 import statistics
@@ -44,13 +43,12 @@ import numpy as np
 import torch
 
 import synth
-import warmstart
-import paper_nets
 from synth import render, rand, N_PARAMS
 from losses import multiscale_floor
 from search import run_cmaes, run_estimate, run_warm_cmaes, run_warm_cmaes_restarts
 from paper_nets import run_their_net
 from paper_search import run_their_nsga, run_thesis_nsga, run_thesis_ws_nsga, sound, mfcc_error
+from experiment import RUNS, network_folders, use_folders, what_is_there
 from parallel import jobs_from_args, pmap
 
 N_TARGETS = 250       # as in the thesis
@@ -94,7 +92,7 @@ THESIS = [('MFCC-LSTM++ alone', 4.1, 3.9, 0.1483, 0.0552, '0.07 s'),
 
 
 def out_path(name, quick):
-    return os.path.join('runs', 'compare_thesis%s%s.json' % ('' if name == 'own' else '_' + name, '_quick' if quick else ''))
+    return os.path.join(RUNS, 'compare_thesis%s%s.json' % ('' if name == 'own' else '_' + name, '_quick' if quick else ''))
 
 
 def get_target(i, n):
@@ -107,7 +105,7 @@ def get_target(i, n):
 def run_one(task):
     """One method on one test sound. task = (number, number of sounds, method, folders of the networks)."""
     i, n, name, folders = task
-    warmstart.OUT, paper_nets.OUT = folders
+    use_folders(folders)
     search, budget = {m[0]: (m[1], m[3]) for m in METHODS}[name]
     p_true, target, t44 = get_target(i, n)
     more = {'target_full': t44} if name in THEIR_FEATURES else {}
@@ -166,7 +164,7 @@ def summarise(files):
 
 def saved_files(quick):
     files = []
-    for path in sorted(glob.glob(os.path.join('runs', 'compare_thesis*.json'))):
+    for path in sorted(glob.glob(os.path.join(RUNS, 'compare_thesis*.json'))):
         if path.endswith('_quick.json') == quick:
             with open(path) as f:
                 files.append(json.load(f))
@@ -181,15 +179,8 @@ def main():
         return
     n = 6 if quick else N_TARGETS
     out = out_path(synth.NAME, quick)
-    folders = tuple(m.OUT + '_quick' if quick else m.OUT for m in (warmstart, paper_nets))
-    have = {'net': os.path.exists(os.path.join(folders[0], 'estimator_settings.pt')),
-            'their_nets': os.path.exists(os.path.join(folders[1], 'bi_lstm.pt')),
-            'deap': importlib.util.find_spec('deap') is not None}
-    for need, text in (('net', 'no trained estimator in %s/. warmstart.py trains it.' % folders[0]),
-                       ('their_nets', 'no networks of the paper in %s/. paper_nets.py trains them.' % folders[1]),
-                       ('deap', 'the package deap is missing. pip install deap')):
-        if not have[need]:
-            print(text + ' What needs it is left out.')
+    folders = network_folders(quick)
+    have = what_is_there(folders, their_net='bi_lstm')      # of the networks of the paper only the LSTM++ is used here
 
     # a run that was stopped goes on where it was: what is in the saved file is not done again
     saved = {'synth': synth.NAME, 'sounds': n, 'rows': []}
@@ -205,7 +196,7 @@ def main():
              if all(have[k] for k in needs) and (i, name) not in done
              and not (quick and name in ('warm_cmaes_long', 'warm_cmaes_restarts_long', 'their_nsga'))]      # the small test leaves the long ones out
     print('%d runs to do' % len(tasks), flush=True)
-    os.makedirs('runs', exist_ok=True)
+    os.makedirs(RUNS, exist_ok=True)
     for row in pmap(run_one, tasks, jobs, in_order=False):
         saved['rows'].append(row)
         with open(out, 'w') as f:        # written after every run

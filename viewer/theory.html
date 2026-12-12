@@ -147,7 +147,7 @@ paper and Shier's thesis, are on the page <a href="#results">Results in short</a
 <!-- ------------------------------------------------------------ -->
 <article id="results">
 <h1>Results in short</h1>
-<p class="lead">Three comparisons with the work this project builds on. All numbers are from runs on one Mac. The full tables are in the README.</p>
+<p class="lead">Three comparisons with the work this project builds on. All numbers are from runs on one Mac. The full tables are in <code>docs/experiments.md</code>.</p>
 
 <h2>Our best method</h2>
 <p>A parameter estimation network estimates the settings from the sound. CMA-ES starts its search at that
@@ -695,7 +695,7 @@ network could also be trained with a spectral loss through the synth (optional s
 </ul>
 
 <h2>What we measured</h2>
-<p>Run of 3 to 4 December 2026 (<code>compare_warm.py</code>): five seeds per target, 10000 renders. All tables are in the README, fifth experiment.</p>
+<p>Run of 3 to 4 December 2026 (<code>compare_warm.py</code>): five seeds per target, 10000 renders. All tables are in <code>docs/experiments.md</code>, fifth experiment.</p>
 <ul>
   <li>Our own 8 targets, median loss of 40 runs: CMA-ES cold start 0.21, genetic then CMA-ES 0.25, CMA-ES warm start 0.02.</li>
   <li>Runs that end below 0.1: 15, 14 and 29 of 40. Runs that end above 1: 15, 14 and 6.</li>
@@ -704,7 +704,7 @@ network could also be trained with a spectral loss through the synth (optional s
   <li>The estimate alone is not a match: median loss 6.53. Its settings are close (0.040), its pitch is within half a semitone on 3 of 8 targets.</li>
   <li>Gradient, warm start: median 1.00, no run below 0.1. The warm start does not rescue the gradient method.</li>
   <li>Recorded notes: no gain. CMA-ES ends at 2.88 cold and 3.07 warm. The estimate is in tune on 0 of 8 notes.</li>
-  <li>The 25 sounds of the SpiegeLib paper on our own synth: no gain either (README, sixth experiment). Our own synth can not make these sounds.</li>
+  <li>The 25 sounds of the SpiegeLib paper on our own synth: no gain either (<code>docs/experiments.md</code>, sixth experiment). Our own synth can not make these sounds.</li>
   <li>The same 25 sounds on the <a href="#fm">FM synth</a>, scored with the measure of the paper: 1.04 from a cold start, 0.25 from a warm start. There the warm start is what makes the difference. See <a href="#results">Results in short</a>.</li>
 </ul>
 </article>
@@ -770,7 +770,7 @@ candidates and change where a run starts and how wide it steps, because our firs
 good start from the network.</p>
 
 <h2>What we measured</h2>
-<p>The search with a warm start, without and with restarts (README, ninth experiment).</p>
+<p>The search with a warm start, without and with restarts (<code>docs/experiments.md</code>, ninth experiment).</p>
 <table>
   <tr><th>test</th><th>measure</th><th>without</th><th>with restarts</th></tr>
   <tr><td>250 sounds of the thesis test, 2000 renders</td><td>MFCC error, mean</td><td class="n">0.32</td><td class="n">0.32</td></tr>
@@ -891,7 +891,7 @@ on the 25 targets of the paper. In the viewer they are listed as "paper method r
 </ul>
 
 <h2>What we measured</h2>
-<p>Their 25 targets on the <a href="#fm">FM synth</a> (README, seventh experiment). MFCC error is the measure
+<p>Their 25 targets on the <a href="#fm">FM synth</a> (<code>docs/experiments.md</code>, seventh experiment). MFCC error is the measure
 of the paper, the floor loss is our measure. In tune means within 10 cents.</p>
 <table>
   <tr><th>method</th><th>MFCC error, mean</th><th>median</th><th>floor loss, median</th><th>in tune</th></tr>
@@ -1463,7 +1463,7 @@ difference 0.0004).</p>
 
 <h2>What we measured</h2>
 <p>The 8 recorded notes, median of 40 runs, counted down to 80 dB (as published), 60 dB and 40 dB under
-the loudest point (README, ninth experiment).</p>
+the loudest point (<code>docs/experiments.md</code>, ninth experiment).</p>
 <table>
   <tr><th>method</th><th>in tune</th><th>80 dB</th><th>60 dB</th><th>40 dB</th></tr>
   <tr><td>ours: CMA-ES, cold start</td><td class="n">40 of 40</td><td class="n">8.06</td><td class="n">5.65</td><td class="n">2.49</td></tr>
@@ -1517,7 +1517,7 @@ frame. ε = (1024 / 4) · 10<sup>−60 / 20</sup> is the same floor at −60 dB 
 </ul>
 
 <h2>What we measured</h2>
-<p>Median over 40 runs, 10000 renders (README, fifth experiment).</p>
+<p>Median over 40 runs, 10000 renders (<code>docs/experiments.md</code>, fifth experiment).</p>
 <table>
   <tr><th>search</th><th>own targets</th><th>recorded notes</th></tr>
   <tr><td>network estimate alone, no search</td><td class="n">3.1 dB</td><td class="n">5.8 dB</td></tr>

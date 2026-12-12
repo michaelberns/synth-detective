@@ -1,5 +1,68 @@
 # Changes
 
+## 12 December 2026: code clean up
+
+No experiment was run again and no number changed. The tables of all
+experiments were printed before and after from the saved result files and
+are the same, and 44 small searches on both synths give the same result as
+before, digit for digit.
+
+One structure
+
+- One launcher. `run_everything.command` now runs all nine experiments and
+  has a name for every step (`./run_everything.command list`). A step whose
+  result is there is skipped, so a double click no longer starts everything
+  from nothing. `run_warm.command`, `run_paper.command`,
+  `run_thesis.command` and `run_restarts.command` are gone, their steps are
+  in `docs/experiments.md`.
+- One shape for the experiment scripts. `run.py` and the seven
+  `compare_*.py` files all take `-j N` and `table`. `table` prints the
+  tables again from the saved file. It is new in `run.py`,
+  `compare_seeds.py`, `compare_methods.py`, `compare_budget.py` and
+  `compare_floor.py`.
+- New `experiment.py` with what these scripts share: the targets, the list
+  of recorded sounds, reading and writing wav and csv files, the check
+  which trained networks are there, and the helpers for the tables. Each of
+  these was written out in several scripts before.
+
+Timings
+
+- `compare_warm.py`: the seconds of the first four searches on our own
+  synth were saved with one timer for several searches. The cost table now
+  shows "-" for them and says why. The result file is not changed.
+- `warmstart.py`, `paper_nets.py`: a round of training that took more than
+  ten times as long as the median round (a computer that slept) counts as
+  a median round. The CNN on our own synth comes out at 250 minutes, as the
+  README had it by hand, and no longer at 954. `training.json` is not
+  changed.
+- The rendering time of our first network was never logged. The cost table
+  shows "?" and says so.
+
+Tests and versions
+
+- New `tests/` (`python -m pytest`, 68 tests): the two synths, the
+  measures, every search, the warm start and the restarts, the measure and
+  the searches of the paper and the thesis, the shared parts, the `table`
+  command of every script, and that the result files in `runs/` give the
+  numbers of "Results in short".
+- `requirements.txt` has the versions the results were made with
+  (Python 3.9.6, torch 2.8.0, numpy 2.0.2, scipy 1.13.1, soundfile 0.13.1,
+  cma 4.5.0, deap 1.4.3).
+
+Documents
+
+- The README is short now (about 180 lines, was 1260): what the project is, the
+  results in short, how to start, what is in the repo.
+- New `docs/`: `experiments.md` (the nine experiments with all tables,
+  moved from the README as they were), `limits.md` ("Not done yet"),
+  `viewer.md`, and `status.md` (was `REPORT.md`, brought up to date).
+- The README no longer calls the repo a prototype, and it has the full
+  names of the team.
+- Corrected in the text: the floor of our loss is from the fourth
+  experiment (the ninth said second), and of the 9 free settings of the
+  paper 2 act only after the key is let go and 3 give the frequency ratio
+  (the text said that 4 never play).
+
 ## 12 December 2026: the theory page has the full method and the results
 
 - `viewer/theory.html`: nine new pages. "Results in short" (the three

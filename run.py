@@ -3,6 +3,7 @@
 #   python run.py              everything, 142 searches with 10000 renders each
 #   python run.py -j 8         the same in 8 processes at once, one target per process
 #   python run.py flute t03    only these targets, the others stay as they are in runs/results.json
+#   python run.py table        prints the summary again from runs/results.json, nothing is run
 #
 # 1. make random target sounds with our own synth (so we know the true settings)
 # 2. let every search look for each target, same similarity measure
@@ -20,19 +21,18 @@ import os
 import sys
 import json
 import time
-import wave
 import shutil
 import numpy as np
 import torch
 
-from synth import rand, render, PARAMS, N_PARAMS, SR, N
-from losses import LOSSES, match_level
+from synth import render, PARAMS, SR
+from losses import LOSSES
 from search import run_ga, run_grad, run_grad_pitch, run_hybrid, run_ga_cmaes
 from search import run_cmaes, run_estimate, run_warm_cmaes, run_warm_grad, run_warm_cmaes_restarts
 from paper_search import run_their_ga, run_their_nsga
 from paper_search import run_cmaes_mfcc, run_warm_cmaes_mfcc, run_cmaes_two_stage, run_warm_cmaes_two_stage, run_warm_nsga
 from paper_nets import run_their_net, NETS
-from evaluate import report_card
+from experiment import RUNS, SOUNDS, own_targets, sound_path, load_wav, save_wav, score_match, reference
 from parallel import jobs_from_args, pmap
 
 SEARCHES = {'ga': run_ga, 'grad': run_grad, 'grad_pitch': run_grad_pitch, 'hybrid': run_hybrid,
@@ -51,30 +51,11 @@ SEARCHES.update({'their_' + name: run_their_net(name) for name, label in NETS})
 
 N_TARGETS = 8
 BUDGET = 10000         # synth renders per search
-OUT = 'runs'
+OUT = RUNS
 
 # names for the 8 synth targets, written after listening and looking at their settings
 NAMES = ['soft low saw', 'muffled high tone', 'low FM growl', 'hollow square lead',
          'bright FM pluck', 'metallic mid tone', 'dark low swell', 'low FM drone']
-
-# recorded sounds from make_sounds.py: folder in sounds/, file, name in the viewer,
-# and the midi number of the note when the sound is one single note.
-# suited = single notes of real instruments, the kind of sound this is made for.
-# not_ideal = sounds our synth can not make, kept to show where the method stops working.
-SOUNDS = [('suited', 'flute.wav', 'flute, C5', 72),
-          ('suited', 'reed.wav', 'reed instrument, D4', 62),
-          ('suited', 'brass.wav', 'brass instrument, E4', 64),
-          ('suited', 'string.wav', 'bowed string, E3', 52),
-          ('suited', 'organ.wav', 'organ, C4', 60),
-          ('suited', 'piano.wav', 'piano, A#3', 58),
-          ('suited', 'guitar.wav', 'acoustic guitar, A3', 57),
-          ('suited', 'bass.wav', 'electric bass, G2', 43),
-          ('not_ideal', 'trumpet.wav', 'trumpet phrase', None),
-          ('not_ideal', 'robin.wav', 'robin whistle', None),
-          ('not_ideal', 'whale.wav', 'humpback whale call', None),
-          ('not_ideal', 'voice.wav', 'spoken voice', None),
-          ('not_ideal', 'train.wav', 'steam train whistle', None),
-          ('not_ideal', 'detuned_lead.wav', 'detuned synth lead, A3', 57)]
 
 # One line per recorded sound on what our synth can not do with it, and one on
 # what could help. Written after looking at the matches. The viewer shows both.
@@ -114,51 +95,6 @@ SOUND_JOBS = [(name, method, 'multiscale_floor') for (name, method, loss) in JOB
 PLAIN_JOB = ('ga_cmaes_plain', 'ga_cmaes', 'multiscale')      # step 5, only for the single notes
 
 
-def save_wav(name, x):
-    x = x.detach().numpy().flatten()
-    x = x / max(1.0, np.abs(x).max())      # a match at the loudness of a recording can go over full scale
-    with wave.open(os.path.join(OUT, name), 'wb') as f:
-        f.setnchannels(1)
-        f.setsampwidth(2)
-        f.setframerate(SR)
-        f.writeframes((x * 32767).astype('<i2').tobytes())
-
-
-def load_wav(path):
-    with wave.open(path, 'rb') as f:
-        data = np.frombuffer(f.readframes(f.getnframes()), dtype='<i2')
-    x = torch.zeros(1, N)
-    n = min(N, len(data))
-    x[0, :n] = torch.tensor(data[:n] / 32768.0)
-    return x
-
-
-def score_match(entry, target, best):
-    """The audio of a found match and the numbers we keep about it. Also used by server.py."""
-    with torch.no_grad():
-        audio = render(best[None, :])
-        # every measure sees the match the way a search with that measure would see it
-        scores = {k: fn(audio, target).item() for k, fn in LOSSES.items()}
-    # how far off the settings are, on the 0..1 scale, averaged over all settings
-    param_error = (best - torch.tensor(entry['true'])).abs().mean().item() if entry['true'] else None
-    card = None
-    if not entry['true']:
-        # a recorded sound. for single notes: pitch, harmonics and loudness of the match against the note
-        if entry.get('note_hz'):
-            card = report_card(target, audio)
-        # the match is saved as loud as the recording, so the two can be compared by ear
-        audio = match_level(audio, target)
-    return audio, scores, param_error, card
-
-
-def reference(target, loss_name):
-    """Two points to read a loss against: the loss of silence, and of random settings (median of 64)."""
-    with torch.no_grad():
-        random = render(rand(64, N_PARAMS, generator=torch.Generator().manual_seed(0)))
-        return {'silence': LOSSES[loss_name](torch.zeros(1, N), target).item(),
-                'random': LOSSES[loss_name](random, target).median().item()}
-
-
 def run_jobs(entry, target, jobs, seed):
     """Runs every search in jobs on one target and adds the results to entry['runs']."""
     for (name, method, loss_name) in jobs:
@@ -177,8 +113,7 @@ def run_jobs(entry, target, jobs, seed):
 
 def synth_target(i):
     """Target number i from our own synth, with all its searches."""
-    # targets get their own seed so they can not match a start point of the searches
-    true_params = rand(N_TARGETS, N_PARAMS, generator=torch.Generator().manual_seed(475))
+    true_params = own_targets(N_TARGETS)
     tid = 't%02d' % i
     p_true = true_params[i:i + 1]
     with torch.no_grad():
@@ -193,7 +128,7 @@ def synth_target(i):
 def sound_target(i):
     """Recorded sound number i, with all its searches."""
     group, fname, label, midi = SOUNDS[i]
-    path = os.path.join('sounds', group, fname)
+    path = sound_path(SOUNDS[i])
     target = load_wav(path)
     sid = fname[:-4]
     # the file is copied and not written again, so the server searches against exactly the same samples
@@ -213,10 +148,29 @@ def make_target(task):
     return synth_target(i) if kind == 'synth' else sound_target(i)
 
 
+def summarise(results):
+    print()
+    print('median final loss per search (each kind of target in its own loss)')
+    for (name, method, loss_name) in JOBS[:5]:
+        for kind, keep in (('synth targets', True), ('recorded', False)):
+            # the targets of this script only. compare_paper.py adds the sounds of the paper to the same file
+            vals = [r['scores'][t.get('main_loss', 'multiscale')] for t in results['targets']
+                    if bool(t['true']) == keep and t.get('group') != 'paper'
+                    for r in t['runs'] if r['name'] == name]
+            if vals:
+                print('  %-12s %-14s %.2f' % (name, kind, np.median(vals)))
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, 'results.json')
     jobs, only = jobs_from_args(sys.argv[1:])     # only = ids of the targets to run. empty = all of them
+    if 'table' in only:
+        if not os.path.exists(path):
+            raise SystemExit(path + ' is missing. "python run.py" runs the experiment and writes it.')
+        with open(path) as f:
+            summarise(json.load(f))
+        return
     old = {}
     if only and os.path.exists(path):
         with open(path) as f:
@@ -236,7 +190,7 @@ def main():
     for tid, task in todo:
         if only and tid not in only:
             continue
-        if task[0] == 'sound' and not os.path.exists(os.path.join('sounds', SOUNDS[task[1]][0], SOUNDS[task[1]][1])):
+        if task[0] == 'sound' and not os.path.exists(sound_path(SOUNDS[task[1]])):
             print('no file for', tid, '(run make_sounds.py first), skipped')
             continue
         tasks.append((tid, task))
@@ -251,14 +205,7 @@ def main():
     with open(path, 'w') as f:
         json.dump(results, f)
 
-    print()
-    print('median final loss per search (each kind of target in its own loss)')
-    for (name, method, loss_name) in JOBS[:5]:
-        for kind, keep in (('synth targets', True), ('recorded', False)):
-            vals = [r['scores'][t.get('main_loss', 'multiscale')] for t in results['targets'] if bool(t['true']) == keep
-                    for r in t['runs'] if r['name'] == name]
-            if vals:
-                print('  %-12s %-14s %.2f' % (name, kind, np.median(vals)))
+    summarise(results)
 
 
 if __name__ == '__main__':

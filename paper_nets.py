@@ -257,8 +257,9 @@ def training_cost(name, folder=None):
         log = json.load(f)
     if name not in log['nets']:
         return None
+    seconds, slept = warmstart.training_seconds(log['nets'][name]['rounds'])
     return {'renders': log['renders_for_training'], 'rendering': log.get('seconds_rendering'),
-            'training': log['nets'][name]['rounds'][-1]['seconds'], 'rounds': len(log['nets'][name]['rounds'])}
+            'training': seconds, 'slept': slept, 'rounds': len(log['nets'][name]['rounds'])}
 
 
 # ---------------------------------------------------------------- training

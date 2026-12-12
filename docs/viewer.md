@@ -1,0 +1,49 @@
+# The viewer
+
+    python server.py        then open http://localhost:8000/viewer
+
+On a Mac `start_viewer.command` does the same with a double click. Without
+the server the viewer still shows the saved runs: open `viewer/index.html`
+and drop the `runs` folder on the page. The live search needs the server.
+
+`viewer/theory.html` (the link "theory" at the top right) explains every
+method with its idea, its formula, its paper and what we measured.
+
+The list on the left has four groups: the 8 targets from our own synth, the
+8 recorded notes, the 6 sounds that do not suit our synth, and the 25 target
+sounds of the SpiegeLib paper. Click a target
+to open it, the matches that the searches found are listed under it. Click a
+match and it is shown under its target. A row can also be dragged onto plot A
+or B.
+
+- A (blue) is the target, B (orange) is the match.
+- `o` or the overlay button puts both spectrograms in one picture. Blue is
+  energy only the target has, orange is energy only the match has, white is
+  where they agree.
+- The table on the right has the settings each search found. For our own
+  targets it also has the true settings and the setting error. For a recorded
+  note it has pitch off, harmonics off and loudness off. Red marks a setting
+  more than 0.15 off, a pitch more than 50 cents off, or harmonics more than
+  10 dB off.
+- The number next to a match in the list is the setting error for our own
+  targets and the floor loss for recordings.
+- Matches for recordings are saved at the loudness of the recording, so both
+  can be compared by ear.
+- The small plot at the bottom right is the spectrum at the cursor, target and
+  match as two lines.
+- The buttons at the top right start a new search on the open target. "renders
+  per search" sets the budget (2000 to 20000). "run all" runs every search one
+  after the other. The match, the table and the loss curve update while a
+  search runs. Every new run uses a new random seed, so it will not land on
+  the saved result.
+- A search that runs to the end is saved into `runs/` and shows up as "new ..."
+  under its target, also after a reload. A search that is stopped is not saved.
+- Both small plots on the right can be popped out into a bigger window. In the
+  big loss plot every search can be switched on and off.
+- Drag on a plot to zoom, double click to zoom out. Space and `b` play A and B.
+
+The spectrogram uses one FFT per pixel column (Hann window, zero padded to
+4096), so it stays sharp when zooming in. Zooming in further than about one
+window length (64 ms at window 1024) shows nothing new, the picture turns into
+flat stripes. `mean |A - B|` is computed on the plot pixels and is only for
+looking, it is not one of our measures.
