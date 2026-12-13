@@ -1,5 +1,41 @@
 # Changes
 
+## 12 December 2026: the theory page is one reading path now
+
+No number changed. Only `viewer/theory.html` and the sentences that point to
+it.
+
+The theory page was a reference with 27 pages, sorted by kind (synths,
+searches, measures). It had everything, but no thread. It is now 12 steps
+that are read in order:
+
+1. The task and the result
+2. The synth
+3. How two sounds are compared
+4. The first searches, and what went wrong
+5. CMA-ES
+6. Warm start
+7. Recorded sounds need another loss
+8. The test against published methods: set up
+9. The test against published methods: results
+10. Restarts
+11. What it works on, and where it stops
+12. Closing point
+
+- Every step is written new and short: the problem the step before left
+  open, the idea, the main formula, what it gave in numbers, and what was
+  still open. A button at the end leads to the next step.
+- Nothing of the old page is lost. Its steps, formulas, tables and sources
+  are in folds under the step they belong to ("All steps and formulas",
+  "All numbers of this step", "Code and sources").
+- Three pages stay as they were, under "more": What every method costs,
+  What recent papers do, Log spectral distance. The closing point is also
+  unchanged.
+- Links with the old page names (for example `theory.html#ga`) lead to the
+  step that has that content now.
+- The README has a short new section, "The project in short", in the same
+  order. New `docs/demo.md` with the steps of the live demo.
+
 ## 12 December 2026: code clean up
 
 No experiment was run again and no number changed. The tables of all

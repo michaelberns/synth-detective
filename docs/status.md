@@ -12,6 +12,8 @@ last.
 - `viewer/theory.html` has the full method with its formulas and the results
   of all nine experiments, with pages for the restarts, the searches of the
   thesis, the mixes, the costs, the limits and the closing point.
+  Later the same day the page was put into one reading order of 12 steps,
+  see [CHANGES.md](../CHANGES.md).
 - The code is cleaned up: one launcher (`run_everything.command`), the same
   commands for every experiment script, shared parts in `experiment.py`,
   tests (`python -m pytest`), pinned versions, a short README and this
@@ -198,6 +200,6 @@ in [limits.md](limits.md).
 - `python server.py`, then http://localhost:8000/viewer : every target and
   match, with spectrograms, the settings found, and live searches
 - [experiments.md](experiments.md) : every experiment with its tables
-- `viewer/theory.html` : every method with idea, formula and paper, and the
+- `viewer/theory.html` : the project in 12 steps, with the formulas and the
   results
 - `sounds/suited`, `sounds/not_ideal` : the recordings, with credits

@@ -12,6 +12,26 @@ matches. Our searches are compared with the methods of SpiegeLib (Shier,
 Tzanetakis and McNally 2020) and of Shier's thesis (2021), which are rebuilt
 here so that both sides run on the same synth and the same sounds.
 
+## The project in short
+
+The first system was our own synth with 10 settings, a spectral loss, and
+two standard searches: a genetic algorithm and gradient descent. It did not
+find the settings. Gradient descent stopped at wrong pitches, and the
+genetic algorithm could not settle. After 10000 renders it ended at a
+median loss of 2.16, where an exact match is 0. Four steps fixed that:
+
+1. CMA-ES, a search that adapts its step size. It can reach an exact match,
+   but only 15 of 40 runs ended below a loss of 0.1.
+2. A warm start. A small network estimates the settings and CMA-ES starts
+   its search there. Now 29 of 40 runs end below 0.1.
+3. A loss with a floor for recordings, so that the matches to recorded
+   notes are in tune.
+4. Restarts, for the runs that settle in a wrong place.
+
+The tables below compare the final method with the published methods. The
+theory page (`viewer/theory.html`) explains the same in 12 steps, and
+[docs/demo.md](docs/demo.md) has the steps of the live demo.
+
 ## Results in short
 
 All numbers are from runs on one Mac. Every point names the experiment in
@@ -91,7 +111,10 @@ click.
   its settings and its sound, and can run a search live. See
   [docs/viewer.md](docs/viewer.md).
 - **The theory page** (`viewer/theory.html`, the link "theory" in the
-  viewer) explains every method: idea, formula, paper, what we measured.
+  viewer) explains the project in 12 steps that are read in order: the
+  first system and what went wrong with it, every fix up to the final
+  method, the test against the published methods, and where the method
+  stops. Formulas, all numbers and sources are in folds under each step.
 - **The tables** of an experiment are printed again from its saved file,
   for example `python compare_warm.py table`.
 

@@ -1,7 +1,8 @@
 # Not done yet, and known limits
 
-What the numbers of the project can not claim, and what is open. The page
-"Limits" in `viewer/theory.html` has the same in short.
+What the numbers of the project can not claim, and what is open. Step 11 of
+`viewer/theory.html` ("Where it works, where it stops") has the same in
+short.
 
 - The comparison with the paper and the thesis runs on `synth_fm.py`, our
   copy of their Dexed set up, not on Dexed itself.
