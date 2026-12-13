@@ -11,12 +11,20 @@ project in 12 steps that are read in order, from the first system to the
 final method and its limits. The formulas, all numbers and the sources are
 in folds under each step.
 
-The list on the left has four groups: the 8 targets from our own synth, the
-8 recorded notes, the 6 sounds that do not suit our synth, and the 25 target
-sounds of the SpiegeLib paper. Click a target
-to open it, the matches that the searches found are listed under it. Click a
-match and it is shown under its target. A row can also be dragged onto plot A
-or B.
+The list on the left works in two steps.
+
+1. **Open a sound.** The sounds are in four groups: the 8 sounds made by our
+   own synth, the 8 recorded notes, the 6 recordings our synth can not make,
+   and the 25 sounds of the SpiegeLib paper. Click one to open it.
+2. **Pick a match.** The matches of the open sound are listed under it, in
+   blocks: our final method, the steps on the way, the first searches,
+   other measures and experiments, and the methods of the paper, rebuilt.
+   For a sound of the paper the blocks sit under three headings: published
+   by the paper (made on Dexed), on our FM synth, and on our own synth. The
+   last one is folded, a click on its heading opens it.
+
+Click a match and it is shown under its target. A row can also be dragged
+onto plot A or B.
 
 - A (blue) is the target, B (orange) is the match.
 - `o` or the overlay button puts both spectrograms in one picture. Blue is
@@ -31,16 +39,19 @@ or B.
   targets and the floor loss for recordings.
 - Matches for recordings are saved at the loudness of the recording, so both
   can be compared by ear.
-- The small plot at the bottom right is the spectrum at the cursor, target and
-  match as two lines.
-- The buttons at the top right start a new search on the open target. "renders
-  per search" sets the budget (2000 to 20000). "run all" runs every search one
+- The two plots at the top right are always in view. The first is the best
+  loss so far against renders. It shows the match that is picked (thick),
+  our final method, and genetic, gradient and CMA-ES from a cold start as a
+  reference. The second is the spectrum at the cursor, target and match as
+  two lines.
+- The fold "run a new search on this sound" on the right has a button for
+  every search. "renders per search" sets the budget (2000 to 20000). "run all" runs every search one
   after the other. The match, the table and the loss curve update while a
   search runs. Every new run uses a new random seed, so it will not land on
   the saved result.
 - A search that runs to the end is saved into `runs/` and shows up as "new ..."
   under its target, also after a reload. A search that is stopped is not saved.
-- Both small plots on the right can be popped out into a bigger window. In the
+- Both plots on the right can be popped out into a bigger window. In the
   big loss plot every search can be switched on and off.
 - Drag on a plot to zoom, double click to zoom out. Space and `b` play A and B.
 
@@ -49,3 +60,4 @@ The spectrogram uses one FFT per pixel column (Hann window, zero padded to
 window length (64 ms at window 1024) shows nothing new, the picture turns into
 flat stripes. `mean |A - B|` is computed on the plot pixels and is only for
 looking, it is not one of our measures.
+

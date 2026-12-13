@@ -1,5 +1,26 @@
 # Changes
 
+## 12 December 2026: the viewer shows what to do, and the graphs come first
+
+No number changed. `viewer/app.js`, `viewer/index.html`, `viewer/style.css`.
+
+- The list on the left has two steps now: "1. open a sound" and "2. pick a
+  match". The matches of the open sound are sorted into blocks with a
+  heading each: our final method, steps on the way, first searches, other
+  measures and experiments, methods of the paper rebuilt.
+- For a sound of the paper the blocks sit under three headings: published
+  by the paper (made on Dexed), on our FM synth, on our own synth. The last
+  one is folded. The long prefixes in every row ("FM synth: paper method
+  rebuilt: ...") are gone, and "paper sound 7 (Dexed, C3)" is "paper sound
+  7" in the list.
+- The two graphs are at the top of the right side and bigger, each with a
+  title. The loss graph shows only the match that is picked, our final
+  method and three searches as a reference, in colour, with their names
+  under the graph. Pop out still shows every search.
+- The buttons that start a new search are in a fold, "run a new search on
+  this sound".
+- `docs/viewer.md` and `docs/demo.md` follow.
+
 ## 12 December 2026: the theory page is one reading path now
 
 No number changed. Only `viewer/theory.html` and the sentences that point to

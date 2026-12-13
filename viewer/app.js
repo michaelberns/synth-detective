@@ -292,6 +292,7 @@ function addCaption(list, text, cls, right) {
     g.appendChild(u);
   }
   list.appendChild(g);
+  return g;
 }
 
 function addRow(list, i, text, right, cls) {
@@ -299,7 +300,7 @@ function addRow(list, i, text, right, cls) {
   row.className = 'item ' + cls + (i === selA ? ' isA' : '') + (i === selB ? ' isB' : '');
   row.title = samples[i].path;
   row.innerHTML = '<span class="mark"></span><span class="name"></span><span class="dur"></span>';
-  row.children[0].textContent = i === selA ? 'A' : i === selB ? 'B' : '';
+  row.children[0].textContent = i === selA ? 'A' : i === selB ? 'B' : (/trow/.test(cls) ? '\u25b8' : '');
   row.children[1].textContent = text;
   row.children[2].textContent = right;
   row.onclick = function (e) {
@@ -323,9 +324,10 @@ function renderList() {
   $('filter').hidden = !!run;
 
   if (run) {
-    // one row per target. the target that is open shows its matches under it.
+    // one row per sound. the sound that is open shows its matches under it, sorted into blocks.
     var open = selA >= 0 ? samples[selA].tid : -1;
     var lastKind = null;
+    addCaption(list, '1. open a sound', 'step');
     run.targets.forEach(function (t, ti) {
       var k = -1;
       samples.forEach(function (s, j) { if (s.tid === ti && !s.run) k = j; });
@@ -335,25 +337,48 @@ function renderList() {
       var kind = t.true ? 'synth' : (t.group || 'not_ideal');
       if (kind !== lastKind) {
         addCaption(list, {
-          synth: 'targets from our own synth (true settings known)',
-          suited: 'recorded single notes (the kind of sound this is made for)',
-          not_ideal: 'recorded sounds that do not suit our synth (to show the limit)',
-          paper: 'target sounds of the SpiegeLib paper (their FM synth, not ours)'
-        }[kind]);
+          synth: 'made by our own synth, true settings known',
+          suited: 'recorded single notes',
+          not_ideal: 'recordings our synth can not make',
+          paper: 'sounds of the SpiegeLib paper'
+        }[kind], 'kind');
         lastKind = kind;
       }
-      addRow(list, k, targetName(t), t.true ? fmtParam(0, t.true[0]) : (t.note_hz ? t.note_hz.toFixed(0) + ' Hz' : ''), 'trow');
+      // the caption says that these are sounds of the paper, so the row does not repeat it
+      var name = kind === 'paper' ? targetName(t).replace(/ \(Dexed[^)]*\)$/, '') : targetName(t);
+      addRow(list, k, name, t.true ? fmtParam(0, t.true[0]) : (t.note_hz ? t.note_hz.toFixed(0) + ' Hz' : ''), 'trow');
       if (ti !== open) return;
       // right column: setting error where the true settings are known, else the loss
-      addCaption(list, 'matches found by', 'sub', t.true ? 'setting error' : 'loss');
-      samples.forEach(function (s, j) {
-        if (s.tid !== ti || !s.run) return;
-        var right = errText(s.run, 2);
-        if (!t.true) {
-          var v = s.run.scores ? s.run.scores[mainLoss(t)] : undefined;
-          right = v === undefined ? '' : v.toPrecision(3);
-        }
-        addRow(list, j, runLabel(s.run), right, 'sub');
+      addCaption(list, '2. pick a match', 'step sub', t.true ? 'setting error' : 'loss');
+      var rows = [];
+      samples.forEach(function (s, j) { if (s.tid === ti && s.run) rows.push(j); });
+      var value = function (j) {
+        if (t.true) return errText(samples[j].run, 2);
+        var v = samples[j].run.scores ? samples[j].run.scores[mainLoss(t)] : undefined;
+        return v === undefined ? '' : v.toPrecision(3);
+      };
+      var addBlocks = function (js) {
+        BLOCKS.forEach(function (bl) {
+          var mine = js.filter(function (j) { return blockOf(samples[j].run) === bl[0]; });
+          if (!mine.length) return;
+          mine.sort(function (x, y) { return blockRank(samples[x].run) - blockRank(samples[y].run) || x - y; });
+          if (bl[1]) addCaption(list, bl[1], 'block');
+          mine.forEach(function (j) { addRow(list, j, rowLabel(samples[j].run), value(j), 'sub'); });
+        });
+      };
+      if (kind !== 'paper') { addBlocks(rows); return; }
+      // a sound of the paper: what the paper published, then our FM synth, then our own synth.
+      // the last part is folded, our own synth can not make these sounds
+      var where = function (j) { var r = samples[j].run; return /^paper_/.test(r.method) ? 'pub' : (r.synth ? 'fm' : 'own'); };
+      [['pub', 'published by the paper, made on Dexed'], ['fm', 'on our FM synth, built like theirs'],
+       ['own', 'on our own synth, which can not make FM sounds']].forEach(function (w) {
+        var js = rows.filter(function (j) { return where(j) === w[0]; });
+        if (!js.length) return;
+        var fold = w[0] === 'own';
+        var shut = fold && !showOwn && js.indexOf(selB) < 0;
+        var cap = addCaption(list, (fold ? (shut ? '\u25b8 ' : '\u25be ') : '') + w[1] + (shut ? ' (' + js.length + ')' : ''), 'where' + (fold ? ' fold' : ''));
+        if (fold) cap.onclick = function () { showOwn = !showOwn; renderList(); };
+        if (!shut) addBlocks(js);
       });
     });
     var other = false;
@@ -554,29 +579,33 @@ function renderInfo() {
          ' (median of 64).</p>';
   }
 
-  // loss curves. a live run on another measure has its own scale, so it is drawn alone.
-  var curves = t.runs.filter(function (r) { return r.loss === main && budgetOf(r) === run.budget && !r.rerun; });
-  if (b && b.loss === main && curves.indexOf(b) < 0) curves.push(b);
+  // loss curves. the small plot shows a few searches only: the first two as a reference, CMA-ES
+  // from a cold start, our final method, and the match that is picked. the big plot (pop out) has all.
+  // a live run on another measure has its own scale, so it is drawn alone.
+  var pre = other ? other + '_' : '';
+  var byName = function (n) {
+    return t.runs.filter(function (r) { return r.name === pre + n && r.loss === main && !r.rerun; })[0];
+  };
+  var curves = [byName('ga'), byName('grad'), byName('cmaes'), byName('warm_cmaes_restarts') || byName('warm_cmaes')]
+    .filter(function (r) { return r && r.history && r.history.length; });
+  if (b && b.loss === main && b.history && b.history.length && curves.indexOf(b) < 0) curves.push(b);
   var what = lossName(main, main);
   if (b && b.loss !== main) { curves = [b]; what = lossName(b.loss, main); }
-  h += '<canvas id="curve"></canvas>';
-  h += '<p>Best ' + what + ' loss so far against synth renders. <a href="#" id="popOpen2">pop out</a></p>';
+  $('curveName').textContent = 'best ' + what + ' loss so far, against renders';
   // the big version of this plot shows every search on this measure, also the long one
   bigRuns = t.runs.filter(function (r) { return r.loss === main; });
   if (b && b.loss === main && bigRuns.indexOf(b) < 0) bigRuns.push(b);
   if (b && b.loss !== main) bigRuns = [b];
   bigWhat = what;
   bigTarget = targetName(t);
-  h += '<canvas id="slice"></canvas>';
-  h += '<p>Spectrum at the cursor. <span class="ca">Blue = A</span>' + (selB >= 0 ? ', <span class="cb">orange = B</span>' : '') +
-       '. <a href="#" id="popOpen">pop out</a></p>';
+  $('sliceB').hidden = selB < 0;
   $('infoBody').innerHTML = h;
   $('popOpen').onclick = function (e) { e.preventDefault(); openPop(); };
   $('popOpen2').onclick = function (e) { e.preventDefault(); openCurve(); };
   $('curve').onclick = openCurve;
   if (!$('pop2').hidden) drawBigCurve(true);
   $('slice').onclick = openPop;
-  drawCurve(curves);
+  drawCurve(curves, b);
   drawSlice();
 }
 
@@ -591,10 +620,12 @@ function fitCanvas(cv) {
   return g;
 }
 
-function drawCurve(runs) {
+function drawCurve(runs, sel) {
   var cv = $('curve');
   var g = fitCanvas(cv);
   var w = cv.clientWidth, h = cv.clientHeight;
+  var key = $('curveKey');
+  key.innerHTML = '';
 
   var lo = 1e9, hi = -1e9;
   runs.forEach(function (r) {
@@ -607,7 +638,7 @@ function drawCurve(runs) {
   if (hi - lo < 0.05) hi = lo + 0.05;
   var most = 0;
   runs.forEach(function (r) { most = Math.max(most, budgetOf(r)); });
-  var L = 34, R = 64, T = 6, B = 18;
+  var L = 40, R = 8, T = 8, B = 18;
   var xOf = function (n) { return L + n / most * (w - L - R); };
   var yOf = function (v) { return T + (hi - Math.log10(v)) / (hi - lo) * (h - T - B); };
 
@@ -616,37 +647,52 @@ function drawCurve(runs) {
   g.strokeRect(L + 0.5, T + 0.5, w - L - R, h - T - B);
   g.textBaseline = 'middle';
   g.textAlign = 'right';
-  g.fillText(Math.pow(10, hi).toPrecision(2), L - 4, T + 4);
-  g.fillText(Math.pow(10, lo).toPrecision(2), L - 4, h - B - 2);
+  // a line and a number at every power of ten. when there is none inside, the two ends
+  var ticks = [];
+  for (var p = Math.ceil(lo); p <= Math.floor(hi); p++) ticks.push(p);
+  if (ticks.length) {
+    ticks.forEach(function (p) {
+      var y = Math.round(yOf(Math.pow(10, p))) + 0.5;
+      g.strokeStyle = '#2a2a2a';
+      g.beginPath();
+      g.moveTo(L + 1, y);
+      g.lineTo(w - R, y);
+      g.stroke();
+      g.fillText(p >= 0 ? String(Math.pow(10, p)) : Math.pow(10, p).toFixed(-p), L - 5, y);
+    });
+  } else {
+    g.fillText(Math.pow(10, hi).toPrecision(2), L - 5, T + 4);
+    g.fillText(Math.pow(10, lo).toPrecision(2), L - 5, h - B - 2);
+  }
   g.textBaseline = 'top';
   g.textAlign = 'left';
   g.fillText('0', L, h - B + 5);
   g.textAlign = 'right';
   g.fillText(most + ' renders', w - R, h - B + 5);
 
-  var labels = [];
-  runs.forEach(function (r) {
-    if (!r.history.length) return;
-    g.strokeStyle = r.live ? COL_B_CSS : '#e4e4e4';
-    g.setLineDash(r.live ? [] : METHOD_DASH[r.method]);
+  // the match that is picked is drawn last and thicker. every line is named under the plot
+  var line = function (r, on) {
+    g.strokeStyle = curveColor(r);
+    g.lineWidth = on ? 2.5 : 1.2;
     g.beginPath();
     r.history.forEach(function (pt, i) {
       if (i === 0) g.moveTo(xOf(pt[0]), yOf(pt[1])); else g.lineTo(xOf(pt[0]), yOf(pt[1]));
     });
     g.stroke();
-    var end = r.history[r.history.length - 1];
-    labels.push({ text: r.live ? 'live' : (r.rerun ? 'new ' : '') + METHOD_SHORT[r.method], y: yOf(end[1]), color: r.live ? COL_B_CSS : '#e4e4e4' });
+  };
+  runs.forEach(function (r) {
+    if (!r.history.length) return;
+    if (r !== sel) line(r, false);
+    var k = document.createElement('span');
+    if (r === sel) k.className = 'sel';
+    var sw = document.createElement('i');
+    sw.style.background = curveColor(r);
+    k.appendChild(sw);
+    k.appendChild(document.createTextNode(rowLabel(r)));
+    key.appendChild(k);
   });
-  // name every line at its right end, pushed apart so the names do not sit on each other
-  g.setLineDash([]);
-  g.textAlign = 'left';
-  g.textBaseline = 'middle';
-  labels.sort(function (a, b) { return a.y - b.y; });
-  labels.forEach(function (l, i) {
-    if (i > 0 && l.y < labels[i - 1].y + 11) l.y = labels[i - 1].y + 11;
-    g.fillStyle = l.color;
-    g.fillText(l.text, w - R + 4, l.y);
-  });
+  if (sel && runs.indexOf(sel) >= 0 && sel.history.length) line(sel, true);
+  g.lineWidth = 1;
 }
 
 // ---------- the loss plot as a big floating window ----------
@@ -690,6 +736,56 @@ var CURVE_COLORS = { ga: '#e4e4e4', grad: '#f87171', hybrid: '#5fd38d', grad_pit
     CURVE_COLORS[pre + m[0]] = m[4];
   });
 });
+
+// ---------- the list: short names and blocks ----------
+
+// short names for the rows of the list. the heading above a block says where a match
+// comes from, so the rows do not repeat it.
+var ROW_NAMES = { cmaes: 'CMA-ES, cold start', estimate: 'network estimate, no search',
+                  warm_cmaes_restarts: 'CMA-ES, warm start, restarts',
+                  cmaes_mfcc: 'CMA-ES, MFCC objective', warm_cmaes_mfcc: 'CMA-ES, MFCC objective, warm start',
+                  cmaes_two_stage: 'MFCC objective, then our loss, cold start',
+                  warm_cmaes_two_stage: 'MFCC objective, then our loss',
+                  their_mlp: 'MLP', their_lstm: 'LSTM', their_bi_lstm: 'LSTM++', their_cnn: 'CNN',
+                  their_ga: 'genetic algorithm', their_nsga: 'NSGA-III',
+                  paper_mlp: 'MLP', paper_lstm: 'LSTM', paper_bi_lstm: 'LSTM++', paper_cnn: 'CNN',
+                  paper_ga: 'genetic algorithm', paper_nsga: 'NSGA-III' };
+
+function rowLabel(r) {
+  var m = r.method.replace(/^fm_/, '');
+  var name = ROW_NAMES[m] || METHOD_NAMES[m] || METHOD_NAMES[r.method] || r.method;
+  var main = r.main || 'multiscale';
+  var l = r.loss === main ? '' : ', ' + lossRow(r.loss, main);
+  var b = budgetOf(r) !== run.budget ? ', ' + Math.round(budgetOf(r) / 1000) + 'k renders' : '';
+  return (r.live ? 'live ' : r.rerun ? 'new ' : '') + name + l + b;
+}
+
+// the blocks the matches of a sound are sorted into, in this order
+var BLOCKS = [['published', ''], ['final', 'our final method'], ['steps', 'steps on the way'], ['first', 'first searches'],
+              ['other', 'other measures and experiments'], ['rebuilt', 'methods of the paper, rebuilt']];
+var BLOCK_ORDER = { final: ['warm_cmaes_restarts', 'warm_cmaes'], steps: ['cmaes', 'ga_cmaes', 'estimate', 'warm_grad'],
+                    first: ['ga', 'grad', 'hybrid', 'grad_pitch'],
+                    rebuilt: ['their_nsga', 'their_ga', 'their_mlp', 'their_lstm', 'their_bi_lstm', 'their_cnn'],
+                    published: ['paper_nsga', 'paper_ga', 'paper_mlp', 'paper_lstm', 'paper_bi_lstm', 'paper_cnn'] };
+var showOwn = false;     // a sound of the paper: are the matches of our own synth unfolded
+
+function blockOf(r) {
+  var m = r.method.replace(/^fm_/, '');
+  if (/^paper_/.test(m)) return 'published';
+  if (/^their_/.test(m)) return 'rebuilt';
+  // a search that followed another measure than the main one of this sound
+  if (r.loss !== (r.main || 'multiscale')) return 'other';
+  for (var k in BLOCK_ORDER) if (BLOCK_ORDER[k].indexOf(m) >= 0) return k;
+  return 'other';   // the mixes of their parts and ours
+}
+
+// place of a match inside its block: the order above, then the order of the result file.
+// new and live runs come last
+function blockRank(r) {
+  var o = BLOCK_ORDER[blockOf(r)];
+  var k = o ? o.indexOf(r.method.replace(/^fm_/, '')) : -1;
+  return (r.live || r.rerun ? 100 : 0) + (k < 0 ? 50 : k);
+}
 
 function curveKey(r) { return r.live ? 'live' : r.name; }
 function curveColor(r) { return r.live ? '#2dd4bf' : (CURVE_COLORS[r.method] || '#e4e4e4'); }

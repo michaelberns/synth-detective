@@ -45,7 +45,8 @@
     <input id="filter" type="text" placeholder="filter" spellcheck="false">
     <div id="list"></div>
     <div class="keys">
-      up / down = next sound<br>
+      click a sound to open it, then a match<br>
+      up / down = next row<br>
       space = play A, b = play B<br>
       o = overlay on / off<br>
       drag on a plot = zoom, double click = reset<br>
@@ -92,8 +93,15 @@
   </main>
 
   <aside id="info" hidden>
-    <div id="liveBox">
-      <div class="cap">run a new search on this target and watch it</div>
+    <div id="plots">
+      <div class="ptitle"><span id="curveName">loss while searching</span><a href="#" id="popOpen2">pop out</a></div>
+      <canvas id="curve"></canvas>
+      <div id="curveKey"></div>
+      <div class="ptitle"><span>spectrum at the cursor: <span class="ca">blue = target</span><span id="sliceB">, <span class="cb">orange = match</span></span></span><a href="#" id="popOpen">pop out</a></div>
+      <canvas id="slice"></canvas>
+    </div>
+    <details id="liveBox">
+      <summary>run a new search on this sound</summary>
       <label class="budget">renders per search
         <select id="liveBudget">
           <option>2000</option>
@@ -106,7 +114,7 @@
       <button id="liveAll">run all of them, one after the other</button>
       <button id="liveStop" hidden>stop</button>
       <div id="liveStat"></div>
-    </div>
+    </details>
     <div id="infoBody"></div>
   </aside>
 

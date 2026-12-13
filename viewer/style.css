@@ -50,7 +50,7 @@ button.on { background: #e4e4e4; color: #141414; border-color: #e4e4e4; }
 /* sample list */
 
 aside {
-  width: 250px;
+  width: 300px;
   flex: none;
   display: flex;
   flex-direction: column;
@@ -175,7 +175,7 @@ main.dragover { outline: 2px solid #e4e4e4; outline-offset: -8px; }
 /* settings table and loss curve */
 
 #info {
-  width: 390px;
+  width: 420px;
   border-right: 0;
   border-left: 1px solid #2e2e2e;
   padding: 12px 14px;
@@ -204,7 +204,7 @@ main.dragover { outline: 2px solid #e4e4e4; outline-offset: -8px; }
 #info p { color: #8c8c8c; font-size: 11px; margin: 8px 0 14px; }
 #info .limit { font-size: 12px; line-height: 1.5; margin: 0 0 14px; padding: 6px 10px; background: #1c1c1c; border-left: 2px solid #8c8c8c; }
 #info .limit b { font-weight: normal; color: #8c8c8c; margin-right: 4px; }
-#curve { width: 100%; height: 120px; display: block; }
+#curve { width: 100%; height: 180px; display: block; }
 
 /* list in run mode */
 .group.sub { padding: 6px 14px 2px 30px; }
@@ -243,11 +243,15 @@ main.dragover { outline: 2px solid #e4e4e4; outline-offset: -8px; }
 .cb { color: rgb(255,150,40); }
 
 /* live search */
-#liveBox { padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #2e2e2e; }
+#liveBox { padding: 4px 0; margin: 14px 0 12px; border-top: 1px solid #2e2e2e; border-bottom: 1px solid #2e2e2e; }
+#liveBox summary { cursor: pointer; padding: 5px 0; color: #b4b4b4; }
+#liveBox summary:hover { color: #e4e4e4; }
+#liveBox[open] summary { margin-bottom: 8px; }
+#liveBox[open] { padding-bottom: 12px; }
 #liveBox[hidden] { display: none; }
 #liveBox .cap { color: #8c8c8c; font-size: 11px; margin-bottom: 6px; }
 #liveStat { font-family: Menlo, Consolas, monospace; font-size: 11px; color: #e4e4e4; margin-top: 8px; min-height: 15px; }
-#slice { width: 100%; height: 110px; display: block; }
+#slice { width: 100%; height: 150px; display: block; }
 #liveBtns button { display: block; width: 100%; text-align: left; margin-bottom: 4px; padding: 4px 8px; }
 #liveBtns button:disabled { color: #666; border-color: #333; cursor: default; }
 #liveBtns button.on:disabled { background: #e4e4e4; color: #141414; border-color: #e4e4e4; }
@@ -331,3 +335,28 @@ button.listen { flex: none; font-size: 11px; padding: 0 6px; }
 #curveRun:disabled { color: #666; border-color: #333; cursor: default; }
 #curveStop { margin-top: 4px; }
 #curveStat { font-family: Menlo, Consolas, monospace; font-size: 11px; color: #e4e4e4; margin-top: 8px; white-space: pre-wrap; }
+
+/* the list: two steps, and the matches of a sound in blocks */
+.group.step { color: #e4e4e4; font-size: 12px; padding-top: 12px; }
+.group.step.sub { padding: 10px 14px 2px 24px; border-top: 1px solid #2e2e2e; margin-top: 4px; }
+.group.kind { padding-top: 12px; }
+.group.where { color: #e4e4e4; padding: 12px 14px 2px 24px; }
+.group.block { padding: 9px 14px 2px 44px; }
+.group.fold { cursor: pointer; }
+.group.fold:hover { background: #1e1e1e; }
+.item.trow { cursor: pointer; }
+.item.trow:not(.isA) .mark { color: #7a7a7a; font-weight: normal; }
+.item.sub { cursor: pointer; }
+
+/* the two plots at the top of the right side */
+#plots .ptitle { display: flex; justify-content: space-between; gap: 10px; color: #8c8c8c; font-size: 11px; margin: 0 0 5px; }
+#plots .ptitle a { color: #8c8c8c; flex: none; }
+#curveKey { display: flex; flex-wrap: wrap; gap: 3px 14px; font-size: 11px; color: #8c8c8c; margin: 6px 0 16px; }
+#curveKey i { display: inline-block; width: 14px; height: 3px; margin-right: 5px; vertical-align: middle; }
+#curveKey .sel { color: #e4e4e4; font-weight: bold; }
+/* the matches of the open sound read as one block that belongs to it */
+.item.sub, .group.sub, .group.block, .group.where { background: #191919; box-shadow: inset 2px 0 0 #4a4a4a; }
+.item.sub:hover, .group.fold:hover { background: #222; }
+.item.sub.isB { background: #303030; }
+
+#info { padding-bottom: 30px; }
