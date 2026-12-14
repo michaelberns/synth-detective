@@ -250,16 +250,6 @@ For a sound it prints its length and level, and which target or match of
 The tests are in the test panel (the flask), and `Terminal > Run Task` has
 the tests, the viewer and the list of the experiment steps.
 
-## More to read
-
-- [docs/experiments.md](docs/experiments.md): the nine experiments with all
-  tables.
-- [docs/limits.md](docs/limits.md): what is not done and what the numbers
-  can not claim.
-- [docs/viewer.md](docs/viewer.md): how to use the viewer.
-- [docs/status.md](docs/status.md): where the project stands, on one page.
-- [CHANGES.md](CHANGES.md): what changed, and why.
-
 ## Credits
 
 - The recorded notes are from the NSynth data set (Engel et al. 2017, CC BY
@@ -271,3 +261,6 @@ the tests, the viewer and the list of the experiment steps.
 - `method/synth_fm.py` follows the source of Dexed (github.com/asb2m10/dexed) and
   its msfa engine. `paper_methods/paper_search.py` and `paper_methods/paper_nets.py` follow the source
   of SpiegeLib (github.com/spiegelib/spiegelib).
+- The code is under the GNU General Public License, version 3 (`LICENSE`).
+  `method/synth_fm.py` follows the source of Dexed, which is GPL 3, so the
+  whole repo is shared under the same licence.
