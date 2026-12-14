@@ -42,8 +42,8 @@ import scipy.fft
 import scipy.signal
 import torch
 
-import synth
-from synth import render, N_PARAMS
+from method import synth
+from method.synth import render, N_PARAMS
 
 SR = 44100      # their features are made for this rate
 
@@ -307,10 +307,10 @@ def run_thesis_ws_nsga(target, loss_fn, budget=None, seed=0, on_step=None, targe
     """The warm start NSGA of the thesis: 100 candidates, half of them from the prediction of a network, 10 generations.
     net: 'bi_lstm' is the LSTM++ of the paper (paper_nets.py), the network the thesis uses. 'ours' is our estimator."""
     if net == 'ours':
-        from warmstart import estimate
+        from method.warmstart import estimate
         start = estimate(target)
     else:
-        from paper_nets import estimate
+        from paper_methods.paper_nets import estimate
         start = estimate(np.asarray(target_full if target_full is not None else to_44k(target.numpy())[0],
                                     dtype=np.float32), net)
     return run_their_nsga(target, loss_fn, budget, seed, on_step, target_full, start=start, size=100, generations=10,
@@ -326,7 +326,7 @@ def run_thesis_ws_nsga(target, loss_fn, budget=None, seed=0, on_step=None, targe
 def run_warm_nsga(target, loss_fn, budget=None, seed=0, on_step=None, target_full=None):
     """Their NSGA-III with a warm start: the first population lies around the estimate of our network
     (warmstart.py). The warm start for a genetic search is the proposal of Shier's thesis (2021)."""
-    from warmstart import estimate
+    from method.warmstart import estimate
     return run_their_nsga(target, loss_fn, budget, seed, on_step, target_full, start=estimate(target))
 
 
@@ -363,7 +363,7 @@ def run_cmaes_two_stage(target, loss_fn, budget=2000, seed=0, on_step=None, targ
     where that ended (small step size, as in a warm start). The idea: the MFCC error is smooth and
     leads into the right region, our loss is sharp and finds the exact point there.
     Gives back the better of the two ends, judged by our loss."""
-    from search import run_cmaes
+    from method.search import run_cmaes
     half = budget // 2
     first, h1 = run_cmaes_mfcc(target, loss_fn, half, sigma=0.25 if start is None else 0.1, seed=seed,
                                on_step=on_step, target_full=target_full, start=start)
@@ -381,12 +381,12 @@ def run_cmaes_two_stage(target, loss_fn, budget=2000, seed=0, on_step=None, targ
 
 def run_warm_cmaes_two_stage(target, loss_fn, budget=2000, seed=0, on_step=None, target_full=None):
     """The same from a warm start."""
-    from warmstart import estimate
+    from method.warmstart import estimate
     return run_cmaes_two_stage(target, loss_fn, budget, seed, on_step, target_full, start=estimate(target))
 
 
 def run_warm_cmaes_mfcc(target, loss_fn, budget=2000, seed=0, on_step=None, target_full=None):
     """The same from a warm start: begins at the estimate of our network with a small step size, like run_warm_cmaes."""
-    from warmstart import estimate
+    from method.warmstart import estimate
     return run_cmaes_mfcc(target, loss_fn, budget, sigma=0.1, seed=seed, on_step=on_step, target_full=target_full,
                           start=estimate(target))

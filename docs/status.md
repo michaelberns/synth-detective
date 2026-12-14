@@ -4,18 +4,18 @@ Michael Berns, Janav Dhingra, Abhay Cheruthottathil. CSC 475/575.
 
 This is the short version. All tables and experiments are in
 [experiments.md](experiments.md), the methods are explained in
-`viewer/theory.html`, and [CHANGES.md](../CHANGES.md) lists what changed
+`analysis_tool/viewer/theory.html`, and [CHANGES.md](../CHANGES.md) lists what changed
 last.
 
 ## Update, 12 December 2026: theory page and clean up
 
-- `viewer/theory.html` has the full method with its formulas and the results
+- `analysis_tool/viewer/theory.html` has the full method with its formulas and the results
   of all nine experiments, with pages for the restarts, the searches of the
   thesis, the mixes, the costs, the limits and the closing point.
   Later the same day the page was put into one reading order of 12 steps,
   see [CHANGES.md](../CHANGES.md).
 - The code is cleaned up: one launcher (`run_everything.command`), the same
-  commands for every experiment script, shared parts in `experiment.py`,
+  commands for every experiment script, shared parts in `experiments/experiment.py`,
   tests (`python -m pytest`), pinned versions, a short README and this
   `docs` folder. No experiment was run again and no number changed.
 
@@ -32,7 +32,7 @@ CMA-ES starts its search there (warm start), on the multi scale spectral
 loss.
 
 **Against the SpiegeLib paper.** Their 25 targets, their measure (MFCC
-error), everything on the same FM synth (`synth_fm.py`, our copy of their
+error), everything on the same FM synth (`method/synth_fm.py`, our copy of their
 Dexed set up).
 
 | method | renders | MFCC error, mean |
@@ -104,10 +104,10 @@ oscillator can not make FM sine sounds.
 **3. The same synth on both sides (seventh experiment, run on the Mac 6 to
 7 December, results in the update above).**
 
-- `synth_fm.py`: a second synth built like their Dexed set up (two operator
+- `method/synth_fm.py`: a second synth built like their Dexed set up (two operator
   FM, 5 settings, follows the Dexed source). `SYNTH=fm` picks it.
-- `paper_search.py`: their genetic algorithm and NSGA-III rebuilt from their
-  source. `paper_nets.py`: their four networks rebuilt in PyTorch. All six
+- `paper_methods/paper_search.py`: their genetic algorithm and NSGA-III rebuilt from their
+  source. `paper_methods/paper_nets.py`: their four networks rebuilt in PyTorch. All six
   run on both of our synths.
 - Mixes of their parts and ours: CMA-ES with their MFCC objective, CMA-ES
   in two stages (their objective, then our loss), NSGA-III with a warm
@@ -197,9 +197,9 @@ in [limits.md](limits.md).
 
 ## Where to look
 
-- `python server.py`, then http://localhost:8000/viewer : every target and
+- `python -m analysis_tool.server`, then http://localhost:8000/viewer : every target and
   match, with spectrograms, the settings found, and live searches
 - [experiments.md](experiments.md) : every experiment with its tables
-- `viewer/theory.html` : the project in 12 steps, with the formulas and the
+- `analysis_tool/viewer/theory.html` : the project in 12 steps, with the formulas and the
   results
 - `sounds/suited`, `sounds/not_ideal` : the recordings, with credits

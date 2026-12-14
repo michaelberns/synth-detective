@@ -24,9 +24,9 @@
 # Different: their networks predict 9 settings of Dexed. Here they predict the
 # settings of the synth in use (10 on our own synth, 5 on the FM synth).
 #
-#   python paper_nets.py -j 8            trains the four networks on our own synth, writes paper_nets/
-#   SYNTH=fm python paper_nets.py -j 8   the same on the FM synth, writes paper_nets_fm/
-#   python paper_nets.py quick           a small test (few sounds, few rounds), writes paper_nets_quick/
+#   python -m paper_methods.paper_nets -j 8            trains the four networks on our own synth, writes paper_nets/
+#   SYNTH=fm python -m paper_methods.paper_nets -j 8   the same on the FM synth, writes paper_nets_fm/
+#   python -m paper_methods.paper_nets quick           a small test (few sounds, few rounds), writes paper_nets_quick/
 #
 # The spectrograms of the 60000 sounds are kept in a file while the networks
 # train (about 5.5 GB) and deleted at the end. A network that is trained is
@@ -44,11 +44,11 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-import synth      # sets 64 bit floats and one thread, has to come first
-import warmstart
-from synth import render, rand, N_PARAMS
-from paper_search import sound, to_44k, frames, mfcc_13
-from parallel import jobs_from_args, pmap
+from method import synth      # sets 64 bit floats and one thread, has to come first
+from method import warmstart
+from method.synth import render, rand, N_PARAMS
+from paper_methods.paper_search import sound, to_44k, frames, mfcc_13
+from experiments.parallel import jobs_from_args, pmap
 
 OUT = 'paper_nets' if synth.NAME == 'own' else 'paper_nets_' + synth.NAME      # one folder per synth
 N_TRAIN = 50000

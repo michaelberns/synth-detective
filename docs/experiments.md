@@ -2,13 +2,13 @@
 
 Every experiment of the project, with its method, its tables and what the
 tables show. The short version is at the top of the [README](../README.md).
-The methods with their formulas are in `viewer/theory.html`. What is open is
+The methods with their formulas are in `analysis_tool/viewer/theory.html`. What is open is
 in [limits.md](limits.md).
 
 All numbers are from runs on one Mac. Every table can be printed again from
 the saved result files, nothing is searched for that:
 
-    python compare_warm.py table
+    python -m experiments.compare_warm table
 
 - [The synth](#the-synth)
 - [First experiment: the searches on three kinds of targets](#first-experiment-the-searches-on-three-kinds-of-targets)
@@ -34,15 +34,15 @@ list` shows the steps.
 
 | step | script | experiment | writes |
 | --- | --- | --- | --- |
-| `run` | `run.py` | first: the searches on three kinds of targets | `runs/results.json`, the wav files |
-| `seeds` | `compare_seeds.py` | first: five seeds per target | `runs/seed_spread.json` |
-| `methods` | `compare_methods.py` | second | `runs/compare.csv` |
-| `budget` | `compare_budget.py` | third | `runs/compare_budget.csv` |
-| `floor` | `compare_floor.py` | fourth | `runs/compare_floor.csv` |
-| `train` | `warmstart.py` | trains our estimator | `warm/` |
-| `nets` | `paper_nets.py` | trains the four networks of the paper | `paper_nets/` |
-| `warm` | `compare_warm.py` | fifth, seventh, eighth, ninth on our own synth | `runs/compare_warm.json` |
-| `paper` | `compare_paper.py` | sixth, seventh, ninth on our own synth | `runs/compare_paper.json` |
+| `run` | `experiments/run.py` | first: the searches on three kinds of targets | `runs/results.json`, the wav files |
+| `seeds` | `experiments/compare_seeds.py` | first: five seeds per target | `runs/seed_spread.json` |
+| `methods` | `experiments/compare_methods.py` | second | `runs/compare.csv` |
+| `budget` | `experiments/compare_budget.py` | third | `runs/compare_budget.csv` |
+| `floor` | `experiments/compare_floor.py` | fourth | `runs/compare_floor.csv` |
+| `train` | `method/warmstart.py` | trains our estimator | `warm/` |
+| `nets` | `paper_methods/paper_nets.py` | trains the four networks of the paper | `paper_nets/` |
+| `warm` | `experiments/compare_warm.py` | fifth, seventh, eighth, ninth on our own synth | `runs/compare_warm.json` |
+| `paper` | `experiments/compare_paper.py` | sixth, seventh, ninth on our own synth | `runs/compare_paper.json` |
 | `fm_train` | `SYNTH=fm warmstart.py` | our estimator for the FM synth | `warm_fm/` |
 | `fm_nets` | `SYNTH=fm paper_nets.py` | the networks of the paper for the FM synth | `paper_nets_fm/` |
 | `fm_paper` | `SYNTH=fm compare_paper.py` | seventh, ninth on the FM synth | `runs/compare_paper_fm.json` |
@@ -59,8 +59,8 @@ with them. What they ran, in the steps of today:
 | `run_thesis.command` | `warm`, `fm_thesis` |
 | `run_restarts.command` | `fm_thesis`, `warm`, `fm_paper`, `paper` |
 
-The three long scripts (`compare_warm.py`, `compare_paper.py`,
-`compare_thesis.py`) save after every run. Started again, they only do what
+The three long scripts (`experiments/compare_warm.py`, `experiments/compare_paper.py`,
+`experiments/compare_thesis.py`) save after every run. Started again, they only do what
 is missing. Every script takes `-j N` for N processes. The numbers do not
 depend on N.
 
@@ -77,7 +77,7 @@ clamps. That keeps everything differentiable.
 
 ## First experiment: the searches on three kinds of targets
 
-`python run.py`. Every search gets 10000 synth renders. Three kinds of targets:
+`python -m experiments.run`. Every search gets 10000 synth renders. Three kinds of targets:
 
 - 8 random sounds rendered with our own synth, so the true settings are known.
 - 8 recorded single notes of real instruments from the NSynth data set
@@ -92,7 +92,7 @@ The searches:
 - Gradient method: Adam on the settings (through a sigmoid), 8 random restarts,
   best restart wins.
 - Gradient with pitch start, genetic then gradient, genetic then CMA-ES: see
-  the experiments below and `viewer/theory.html`.
+  the experiments below and `analysis_tool/viewer/theory.html`.
 
 On our own targets all searches use the multi scale spectral loss, and the
 genetic algorithm is also run with the other three measures. On recordings
@@ -126,7 +126,7 @@ the searches that were guided by another measure.
 ### Genetic then CMA-ES with five seeds per target
 
 The 0.17 above is one seed per target. Four more seeds for each target, same
-search, same 10000 renders (`compare_seeds.py`). The first loss in each row is
+search, same 10000 renders (`experiments/compare_seeds.py`). The first loss in each row is
 the run from the table above. The numbers are in `runs/seed_spread.json`.
 
 | target | loss of the five seeds | median | best | worst |
@@ -181,7 +181,7 @@ Eight notes from the test set of NSynth, one per instrument family, the first
 0.72 s of each (credits in `sounds/suited/CREDITS.txt`).
 
 A recording has no true settings, and its loss never gets to 0. So
-`evaluate.py` measures three things on the audio of every match:
+`method/evaluate.py` measures three things on the audio of every match:
 
 - pitch off: the pitch of the match against the pitch of the note, in cents.
   100 cents are one semitone. Under about 10 cents a note is in tune.
@@ -328,7 +328,7 @@ repo is noted in [limits.md](limits.md).
 
 ## Second experiment: combined search and pitch start
 
-`python compare_methods.py`. 12 targets, 2 seeds each, 2000 renders, multi
+`python -m experiments.compare_methods`. 12 targets, 2 seeds each, 2000 renders, multi
 scale loss. The combined search runs the
 genetic algorithm for half the budget and then the gradient method from its 8
 best candidates. The pitch start sets the pitch of every gradient restart to an
@@ -364,7 +364,7 @@ one run each, made earlier in 32 bit and not repeated):
 
 ## Third experiment: can any search reach an exact match?
 
-`python compare_budget.py`. 12 targets, one seed, multi
+`python -m experiments.compare_budget`. 12 targets, one seed, multi
 scale loss, 2000 and 10000 renders. CMA-ES is an evolutionary search that
 adapts its step size and its search directions while it runs (Hansen and
 Ostermeier 2001, used for synth matching by Bogdan 2026). We use the `cma`
@@ -409,7 +409,7 @@ package.
   of 14 runs, no gain or slightly worse in 8. Not a reliable fix.
 
 The viewer has the 10000 render result of genetic then CMA-ES for the first 8
-targets. `viewer/theory.html` has a page on what recent papers do differently.
+targets. `analysis_tool/viewer/theory.html` has a page on what recent papers do differently.
 
 ## Fourth experiment: a loss for recorded notes
 
@@ -424,11 +424,11 @@ things in a recording cause that:
   peak. A recording with the same peak can be louder or quieter on average.
   The search can only change that by bending the envelope.
 
-The floor loss (`multiscale_floor` in `losses.py`) treats everything below
+The floor loss (`multiscale_floor` in `method/losses.py`) treats everything below
 -60 dB as silence, and brings the match to the loudness (RMS) of the
 recording before it compares.
 
-`python compare_floor.py`: genetic then CMA-ES with 2000
+`python -m experiments.compare_floor`: genetic then CMA-ES with 2000
 renders on the 8 notes, one seed, once for every version of the loss.
 
 | loss | in tune | good | harmonics off, median | loudness off, median |
@@ -464,7 +464,7 @@ run again with it for all tables in this file.
 
 ## Fifth experiment: warm start (learned initialisation)
 
-`python warmstart.py`, then `python compare_warm.py`. In
+`python -m method.warmstart`, then `python -m experiments.compare_warm`. In
 `run_everything.command` these are the steps `train` and `warm`.
 
 A parameter estimation network predicts the synth settings from the target
@@ -487,7 +487,7 @@ search.
 
 Method:
 
-- Estimator (`warmstart.py`). Input: log mel spectrogram of the sound (64
+- Estimator (`method/warmstart.py`). Input: log mel spectrogram of the sound (64
   bands, 32 frames). Output: the 10 settings in 0..1. A small convolutional
   network, four convolution layers and two dense layers, about 590 000
   weights. Trained supervised on 60000 sounds that our own synth renders
@@ -513,13 +513,13 @@ Method:
 
 In the viewer every target has four more rows after the run: the network
 estimate (to see and hear where a warm start began), CMA-ES, CMA-ES with
-warm start and gradient with warm start. `viewer/theory.html` has the method
+warm start and gradient with warm start. `analysis_tool/viewer/theory.html` has the method
 with its formula.
 
 ### Results
 
 From one run on the Mac, 3 to 4 December 2026. The tables are printed by
-`python compare_warm.py table`.
+`python -m experiments.compare_warm table`.
 
 The estimator on 2000 sounds it was not trained on: mean setting error
 0.051, pitch off by 0.68 semitones (median), within half a semitone for 39 %
@@ -597,7 +597,7 @@ The 8 recorded notes, floor loss, five seeds each:
   most of the night single runs took hours, so the Mac was most likely
   asleep. The numbers do not depend on that.
 
-A second network is in the code as an option (`python warmstart.py sound`).
+A second network is in the code as an option (`python -m method.warmstart sound`).
 It is fine tuned with a spectral loss: its estimate is rendered by the synth
 and compared with the target, and the gradient goes back through the synth.
 In a small test on another computer (20000 training sounds) it did not beat
@@ -608,7 +608,7 @@ sound of the estimate did not improve. It is not part of the standard run.
 
 ## Sixth experiment: the target sounds of the SpiegeLib paper
 
-`python compare_paper.py`. In `run_everything.command` it is the step `paper`.
+`python -m experiments.compare_paper`. In `run_everything.command` it is the step `paper`.
 
 How do our searches do on sounds that other people have matched before?
 Shier, Tzanetakis and McNally (2020) put the data of their FM sound match
@@ -618,7 +618,7 @@ audio (MLP, LSTM, LSTM++, CNN, a genetic algorithm, NSGA-III), and their
 scores. The script downloads it once (33 MB) into `sounds/paper/`.
 
 - Their measure. They score a match with the mean absolute error of 20
-  MFCCs (librosa, 44.1 kHz). `mfcc()` in `paper_search.py` is that measure
+  MFCCs (librosa, 44.1 kHz). `mfcc()` in `paper_methods/paper_search.py` is that measure
   written out. As a check the script first recomputes their 150 published
   scores from their audio. They come out the same (difference 0.0000).
 - Our searches run on their 25 targets: CMA-ES, genetic then CMA-ES, CMA-ES
@@ -650,7 +650,7 @@ six matches of the paper and ours, to see and hear side by side.
 
 ### Results
 
-From the same run on the Mac, 4 December 2026 (`python compare_paper.py
+From the same run on the Mac, 4 December 2026 (`python -m experiments.compare_paper
 table`). 25 targets, 10000 renders for our searches, one seed.
 
 | method | MFCC error, mean (their measure) | MFCC error, median | MFCC error with everything above 8 kHz removed, mean | floor loss, median (our measure) | log spectral distance, median | in tune (within 10 cents) | harmonics off, median |
@@ -703,7 +703,7 @@ The sixth experiment compares our synth plus our search with their synth
 plus their search. Two things are mixed there. This experiment separates
 them, in both directions:
 
-1. Our searches on a synth like theirs. `synth_fm.py` is a second synth,
+1. Our searches on a synth like theirs. `method/synth_fm.py` is a second synth,
    built like the Dexed set up of the paper. Our searches run on it
    unchanged, on their 25 targets.
 2. Their methods on our sounds. Their six methods are rebuilt from their
@@ -711,7 +711,7 @@ them, in both directions:
    notes. They also run on the FM synth, where the published numbers are
    there to check the rebuild against.
 
-### The second synth (`synth_fm.py`)
+### The second synth (`method/synth_fm.py`)
 
 In the paper Dexed is set up as a two operator FM synth: one sine wave (the
 carrier) at a fixed note, and a second sine wave (the modulator) that bends
@@ -719,7 +719,7 @@ its phase. 9 settings of Dexed are left free. Two of them (rate 4 and
 level 4) act only after the key is let go, in the last 10 ms. The three for
 the frequency (coarse, fine, detune) give one number, the frequency ratio.
 That leaves 5: the frequency ratio of the modulator, two levels and two
-rates of its envelope. `synth_fm.py` has these 5.
+rates of its envelope. `method/synth_fm.py` has these 5.
 
 Dexed is open source, so the synth follows its code and not a text book FM
 formula: the same sine and exponent tables of whole numbers, the same
@@ -747,7 +747,7 @@ it does not install next to ours. Both files below follow its source
 (spiegelib 0.0.4) and the notebooks of their experiment
 (github.com/spiegelib/vst-fm-sound-match).
 
-- `paper_search.py`: the genetic algorithm and NSGA-III. Like theirs they
+- `paper_methods/paper_search.py`: the genetic algorithm and NSGA-III. Like theirs they
   are built on the package DEAP, with the same operators and numbers: 300
   candidates, 100 generations. The genetic algorithm follows one measure,
   the error of 13 MFCCs. NSGA-III follows three at once: that error, the
@@ -755,7 +755,7 @@ it does not install next to ours. Both files below follow its source
   contrast), and the error of the magnitude spectrum of the whole sound.
   Their features come from librosa at 44.1 kHz. Here they are written out in
   numpy and checked against librosa (largest difference 0.0004).
-- `paper_nets.py`: the four networks, in PyTorch, layer for layer, with the
+- `paper_methods/paper_nets.py`: the four networks, in PyTorch, layer for layer, with the
   start values Keras gives the weights. Trained as in their notebooks: 50000
   sounds from random settings, 10000 to test, Adam, at most 100 rounds,
   stopped when the test error has not improved for 10 rounds.
@@ -781,7 +781,7 @@ every table here has both.
 
 Their searches and ours differ in two things at once: the search, and what
 it minimises. These combinations test which part matters (the last block of
-`paper_search.py`):
+`paper_methods/paper_search.py`):
 
 - CMA-ES with their objective: our CMA-ES, told to minimise the error of 13
   MFCCs like their genetic algorithm. From a cold and from a warm start.
@@ -940,7 +940,7 @@ our own reading of the idea, not the WS-NSGA as the thesis describes it.
 
 So this experiment follows the thesis:
 
-- `run_thesis_nsga` and `run_thesis_ws_nsga` in `paper_search.py` are its two
+- `run_thesis_nsga` and `run_thesis_ws_nsga` in `paper_methods/paper_search.py` are its two
   searches, with its numbers. The code of the WS-NSGA is not public, so it
   is rebuilt from the text. The thesis does not say how the 49 copies are
   mutated. Here it is one pass of the mutation of the search itself.
@@ -954,7 +954,7 @@ So this experiment follows the thesis:
   separates the network from the search.
 - For reference, our CMA-ES with 10000 renders and the NSGA-III of the
   paper with its 23000 run on the same 250 sounds.
-- On real sounds too. `compare_warm.py` runs the two searches of the thesis
+- On real sounds too. `experiments/compare_warm.py` runs the two searches of the thesis
   and our CMA-ES with 850 and 2000 renders on our own synth: our 8 targets
   and the 8 recorded notes, five seeds each. The thesis itself has no test
   on recorded sounds.
@@ -1047,7 +1047,7 @@ renders gave the same result as 10000. Two kinds of misses:
   estimate itself.
 - The estimate is wrong, and the search converges in the dip next to it.
 
-`run_warm_cmaes_restarts` in `search.py` ends a run when it has converged
+`run_warm_cmaes_restarts` in `method/search.py` ends a run when it has converged
 and starts a new one, until the renders are used up:
 
 1. from the estimate with step size 0.1, which is the search as before
@@ -1069,7 +1069,7 @@ recording that is noise, and a synth has no noise, so every match is far off
 there by the same amount. It is the effect that made us add a floor to our
 own loss in the fourth experiment.
 
-`compare_warm.py` now gives the measure three times: as published (80 dB),
+`experiments/compare_warm.py` now gives the measure three times: as published (80 dB),
 and counting down to 60 dB and to 40 dB only. Nothing is searched again for
 this, the saved matches are scored again.
 

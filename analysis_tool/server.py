@@ -1,9 +1,11 @@
 # Small local server for the viewer.
 #
-#   python server.py        then open http://localhost:8000/viewer
+#   python -m analysis_tool.server        then open http://localhost:8000/viewer
 #
-# It serves the files in this folder, and it can run one search at a time in
-# the background so the viewer can show it while it is running.
+# Start it in the folder of the repo. It serves the files of that folder
+# (runs/, sounds/), the viewer under /viewer (the files of
+# analysis_tool/viewer), and it can run one search at a time in the
+# background so the viewer can show it while it is running.
 #
 #   /api/start?target=t00_target.wav&method=ga&measure=multiscale&budget=2000
 #              (add &seed=3 to repeat one exact run, without it the seed is the clock)
@@ -26,10 +28,10 @@ from urllib.parse import urlparse, parse_qs
 
 import torch
 
-from synth import render, SR
-from losses import LOSSES, match_level
-from experiment import load_wav, score_match
-from run import SEARCHES
+from method.synth import render, SR
+from method.losses import LOSSES, match_level
+from experiments.experiment import load_wav, score_match
+from experiments.run import SEARCHES
 
 PORT = 8000
 
@@ -182,7 +184,18 @@ def all_sounds(folder='runs'):
     return len(head).to_bytes(4, 'little') + head + b''.join(parts)
 
 
+VIEWER = os.path.join('analysis_tool', 'viewer')      # what the address /viewer shows
+
+
 class Handler(SimpleHTTPRequestHandler):
+
+    def translate_path(self, path):
+        # /viewer/... are the files of analysis_tool/viewer. Everything else is a file of the repo,
+        # so the pages of the viewer still find the sounds under ../runs/.
+        clean = urlparse(path).path
+        if clean == '/viewer' or clean.startswith('/viewer/'):
+            path = '/' + VIEWER.replace(os.sep, '/') + path[len('/viewer'):]
+        return super().translate_path(path)
 
     def send(self, body, ctype='application/json', code=200):
         self.send_response(code)

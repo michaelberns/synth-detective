@@ -18,10 +18,10 @@ import wave
 import numpy as np
 import torch
 
-import synth      # sets 64 bit floats and one thread, has to come before any tensor is made
-from synth import rand, render, PARAMS, N_PARAMS, SR, N
-from losses import LOSSES, match_level
-from evaluate import report_card
+from method import synth      # sets 64 bit floats and one thread, has to come before any tensor is made
+from method.synth import rand, render, PARAMS, N_PARAMS, SR, N
+from method.losses import LOSSES, match_level
+from method.evaluate import report_card
 
 RUNS = 'runs'         # every result goes here
 TARGET_SEED = 475     # the targets get their own seed so they can not match a start point of a search
@@ -128,16 +128,16 @@ def reference(target, loss_name):
 def network_folders(quick=False):
     """The folders of our estimator (warmstart.py) and of the networks of the paper (paper_nets.py)
     for the synth in use. The small test of a script uses the networks of the small tests."""
-    import warmstart
-    import paper_nets
+    from method import warmstart
+    from paper_methods import paper_nets
     return tuple(m.OUT + '_quick' if quick else m.OUT for m in (warmstart, paper_nets))
 
 
 def use_folders(folders):
     """Makes the searches of this process load their networks from these folders.
     A process started by -j N does not know about quick, so every task brings the folders along."""
-    import warmstart
-    import paper_nets
+    from method import warmstart
+    from paper_methods import paper_nets
     warmstart.OUT, paper_nets.OUT = folders
 
 
@@ -145,7 +145,7 @@ def what_is_there(folders, their_net='cnn'):
     """What a method can need, and whether it is there:
 
       net          our estimator (warmstart.py)
-      net_sound    its second version, trained on with a spectral loss (python warmstart.py sound)
+      net_sound    its second version, trained on with a spectral loss (python -m method.warmstart sound)
       their_nets   the networks of the paper (paper_nets.py). their_net names the file to look for.
                    The CNN is trained last, so when it is there all four are
       deap         the package the searches of the paper and of the thesis are built on

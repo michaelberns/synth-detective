@@ -10,11 +10,11 @@
 # A search of ours (CMA-ES or the gradient method) then starts at its
 # estimate: run_warm_cmaes and run_warm_grad in search.py.
 #
-#   python warmstart.py           trains the network, writes warm/
-#   python warmstart.py -j 8      the same, the training sounds are rendered in 8 processes
-#   python warmstart.py quick     a small test (few sounds, few rounds), writes warm_quick/
-#   python warmstart.py sound     also trains a second network, see below
-#   SYNTH=fm python warmstart.py  the same for the FM synth (synth_fm.py), writes warm_fm/
+#   python -m method.warmstart           trains the network, writes warm/
+#   python -m method.warmstart -j 8      the same, the training sounds are rendered in 8 processes
+#   python -m method.warmstart quick     a small test (few sounds, few rounds), writes warm_quick/
+#   python -m method.warmstart sound     also trains a second network, see below
+#   SYNTH=fm python -m method.warmstart  the same for the FM synth (synth_fm.py), writes warm_fm/
 #
 # Training needs no data set. The sounds are rendered by our own synth from
 # random settings, the same way the 8 synth targets are made.
@@ -36,10 +36,10 @@ import numpy as np
 import torch
 from torch import nn
 
-import synth      # sets 64 bit floats and one thread, has to come first
-from synth import render, rand, N_PARAMS, PARAMS
-from losses import stft_mag, MEL, multiscale, multiscale_floor
-from parallel import jobs_from_args, pmap
+from method import synth      # sets 64 bit floats and one thread, has to come first
+from method.synth import render, rand, N_PARAMS, PARAMS
+from method.losses import stft_mag, MEL, multiscale, multiscale_floor
+from experiments.parallel import jobs_from_args, pmap
 
 OUT = 'warm' if synth.NAME == 'own' else 'warm_' + synth.NAME      # one folder per synth
 N_TRAIN = 60000       # sounds to train on

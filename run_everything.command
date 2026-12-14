@@ -25,23 +25,23 @@ cd "$(dirname "$0")" || exit 1
 
 STEPS="run seeds methods budget floor train nets warm paper fm_train fm_nets fm_paper fm_thesis"
 
-# what a step is: the synth it runs on, its script, the file that says it is done, and what it does
+# what a step is: the synth it runs on, its script (started with python -m), the file that says it is done, and what it does
 info() {
   S=; RESULT=
   case "$1" in
-    run)       SCRIPT=run.py;             RESULT=runs/results.json;       WHAT="first experiment: every search on our own targets and on the recorded sounds";;
-    seeds)     SCRIPT=compare_seeds.py;   RESULT=runs/seed_spread.json;   WHAT="genetic then CMA-ES with five seeds per target";;
-    methods)   SCRIPT=compare_methods.py; RESULT=runs/compare.csv;        WHAT="second experiment: combined search and pitch start";;
-    budget)    SCRIPT=compare_budget.py;  RESULT=runs/compare_budget.csv; WHAT="third experiment: 2000 against 10000 renders";;
-    floor)     SCRIPT=compare_floor.py;   RESULT=runs/compare_floor.csv;  WHAT="fourth experiment: a loss for recorded notes";;
-    train)     SCRIPT=warmstart.py;       RESULT=warm/estimator_settings.pt; WHAT="trains our estimator for the warm start";;
-    nets)      SCRIPT=paper_nets.py;      RESULT=paper_nets/cnn.pt;       WHAT="trains the four networks of the paper on our own synth (hours)";;
-    warm)      SCRIPT=compare_warm.py;    WHAT="fifth, seventh, eighth and ninth experiment on our own synth";;
-    paper)     SCRIPT=compare_paper.py;   WHAT="sixth experiment: the 25 sounds of the paper on our own synth";;
-    fm_train)  S=fm; SCRIPT=warmstart.py;      RESULT=warm_fm/estimator_settings.pt; WHAT="trains our estimator for the FM synth";;
-    fm_nets)   S=fm; SCRIPT=paper_nets.py;     RESULT=paper_nets_fm/cnn.pt; WHAT="trains the four networks of the paper on the FM synth (hours)";;
-    fm_paper)  S=fm; SCRIPT=compare_paper.py;  WHAT="seventh and ninth experiment: the 25 sounds of the paper on the FM synth";;
-    fm_thesis) S=fm; SCRIPT=compare_thesis.py; WHAT="eighth and ninth experiment: the 250 sounds of the test of the thesis";;
+    run)       SCRIPT=experiments.run; RESULT=runs/results.json;       WHAT="first experiment: every search on our own targets and on the recorded sounds";;
+    seeds)     SCRIPT=experiments.compare_seeds; RESULT=runs/seed_spread.json;   WHAT="genetic then CMA-ES with five seeds per target";;
+    methods)   SCRIPT=experiments.compare_methods; RESULT=runs/compare.csv;        WHAT="second experiment: combined search and pitch start";;
+    budget)    SCRIPT=experiments.compare_budget; RESULT=runs/compare_budget.csv; WHAT="third experiment: 2000 against 10000 renders";;
+    floor)     SCRIPT=experiments.compare_floor; RESULT=runs/compare_floor.csv;  WHAT="fourth experiment: a loss for recorded notes";;
+    train)     SCRIPT=method.warmstart; RESULT=warm/estimator_settings.pt; WHAT="trains our estimator for the warm start";;
+    nets)      SCRIPT=paper_methods.paper_nets; RESULT=paper_nets/cnn.pt;       WHAT="trains the four networks of the paper on our own synth (hours)";;
+    warm)      SCRIPT=experiments.compare_warm; WHAT="fifth, seventh, eighth and ninth experiment on our own synth";;
+    paper)     SCRIPT=experiments.compare_paper; WHAT="sixth experiment: the 25 sounds of the paper on our own synth";;
+    fm_train)  S=fm; SCRIPT=method.warmstart; RESULT=warm_fm/estimator_settings.pt; WHAT="trains our estimator for the FM synth";;
+    fm_nets)   S=fm; SCRIPT=paper_methods.paper_nets; RESULT=paper_nets_fm/cnn.pt; WHAT="trains the four networks of the paper on the FM synth (hours)";;
+    fm_paper)  S=fm; SCRIPT=experiments.compare_paper; WHAT="seventh and ninth experiment: the 25 sounds of the paper on the FM synth";;
+    fm_thesis) S=fm; SCRIPT=experiments.compare_thesis; WHAT="eighth and ninth experiment: the 250 sounds of the test of the thesis";;
     *) return 1;;
   esac
 }
@@ -52,7 +52,7 @@ if [ "$1" = "list" ]; then
     if [ -z "$RESULT" ]; then state="goes on where it stopped"
     elif [ -e "$RESULT" ]; then state="done ($RESULT)"
     else state="not run yet"; fi
-    printf '%-10s %-18s %s\n           %s\n' "$name" "$SCRIPT" "$state" "$WHAT"
+    printf '%-10s %-30s %s\n           %s\n' "$name" "$SCRIPT" "$state" "$WHAT"
   done
   exit 0
 fi
@@ -80,9 +80,9 @@ step() {
   fi
   echo; echo "=== $name ($WHAT), started $(date +%H:%M) ==="
   if [ -n "$S" ]; then
-    SYNTH=$S $AWAKE "$PY" "$SCRIPT" -j "$J" 2>&1 | tee "runs/log_$name.txt"
+    SYNTH=$S $AWAKE "$PY" -m "$SCRIPT" -j "$J" 2>&1 | tee "runs/log_$name.txt"
   else
-    $AWAKE "$PY" "$SCRIPT" -j "$J" 2>&1 | tee "runs/log_$name.txt"
+    $AWAKE "$PY" -m "$SCRIPT" -j "$J" 2>&1 | tee "runs/log_$name.txt"
   fi
 }
 

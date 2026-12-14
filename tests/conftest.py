@@ -1,5 +1,6 @@
 # The tests run from the folder of the repo, like the scripts do: they find
-# runs/, sounds/ and the trained networks by their path from there.
+# runs/, sounds/ and the trained networks by their path from there, and the
+# code by its folder (method, paper_methods, experiments, analysis_tool).
 import os
 import sys
 

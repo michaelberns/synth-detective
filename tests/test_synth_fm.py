@@ -6,8 +6,8 @@ import sys
 
 CODE = r'''
 import math, torch
-import synth, synth_fm
-from synth import render, N_PARAMS, PARAMS
+from method import synth, synth_fm
+from method.synth import render, N_PARAMS, PARAMS
 
 assert synth.NAME == 'fm' and N_PARAMS == 5
 assert [p[0] for p in PARAMS] == ['ratio', 'level_2', 'level_3', 'rate_2', 'rate_3']
@@ -48,6 +48,6 @@ def test_fm_synth():
 
 def test_unknown_synth_is_refused():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    done = subprocess.run([sys.executable, '-c', 'import synth'], cwd=root, env=dict(os.environ, SYNTH='nope'),
+    done = subprocess.run([sys.executable, '-c', 'from method import synth'], cwd=root, env=dict(os.environ, SYNTH='nope'),
                           capture_output=True, text=True)
     assert done.returncode != 0 and 'no such synth' in done.stderr

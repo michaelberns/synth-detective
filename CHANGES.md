@@ -1,5 +1,38 @@
 # Changes
 
+## 14 December 2026, later: the code in folders by role, and a set up for Cursor
+
+A clean up of the code for the hand in, in a new folder
+(`synth-detective-final`). No number of an experiment changed, and no line
+of an algorithm.
+
+- The code is in four folders: `method/` (what we implemented),
+  `paper_methods/` (the 8 paper methods we rebuilt), `experiments/` (the
+  scripts behind every number) and `analysis_tool/` (the server, the viewer,
+  the theory page). Results and data stay where they were
+  (`runs/`, `sounds/`, the folders of the trained networks).
+- A script is started as a module from the folder of the repo:
+  `python -m experiments.compare_warm table`, `python -m analysis_tool.server`.
+  `run_everything.command` and `start_viewer.command` do that already. The
+  addresses of the viewer are the same as before
+  (http://localhost:8000/viewer).
+- `search.py` is split into one file per algorithm: `search_gradient.py`,
+  `search_genetic.py`, `search_hybrid.py`, `search_cmaes.py`,
+  `search_warm.py`. `search.py` is the list of them. Checked: every search
+  gives the same settings and the same history as before for the same seed.
+- `make_sounds.py` no longer runs when it is only imported.
+- New: `experiments/one_search.py` runs one search on one test sound with
+  few renders and prints how the best match gets better. For stepping
+  through a search in the debugger.
+- New: `.vscode/` with the two extensions to install (Python, Python
+  Debugger), the python of the project, one debug entry per search, the
+  server, the tests, and three tasks. The README has a section "Open it in
+  Cursor".
+- The README has the map of the code by folder. The commands in the docs
+  are the new ones. The older entries below still name the files by their
+  old places.
+- 71 tests pass (one new for `one_search.py`).
+
 ## 14 December 2026: all sounds in one request
 
 Changed: `server.py`. New: `tests/test_server_sounds.py`. No number of an

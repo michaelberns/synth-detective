@@ -10,4 +10,4 @@ PY=python3
 old=$(lsof -ti tcp:8000)
 [ -n "$old" ] && kill $old && sleep 1
 (sleep 4 && open "http://localhost:8000/viewer") &
-exec "$PY" server.py
+exec "$PY" -m analysis_tool.server

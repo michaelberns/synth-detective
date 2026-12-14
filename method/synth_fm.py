@@ -2,7 +2,7 @@
 # paper (Shier, Tzanetakis and McNally 2020). Their 25 target sounds come from
 # it, and our own synth can not make them (it has no sine wave).
 #
-#   SYNTH=fm python compare_paper.py      every script then runs on this synth
+#   SYNTH=fm python -m experiments.compare_paper      every script then runs on this synth
 #
 # signal path:  sine (operator 2, the modulator)  ->  shifts the phase of a
 #               second sine (operator 1, the carrier, always at midi note 48)
@@ -161,7 +161,7 @@ def gains(levels):
 
 def render_full(p):
     """The sound as Dexed makes it: 44.1 kHz, 1.01 s, peak about 1/8. Shape (batch, 44544)."""
-    import synth
+    from method import synth
     v = synth.to_real(p)
     n = STEPS * STEP
     k = torch.arange(n)

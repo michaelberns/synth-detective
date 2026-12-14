@@ -1,12 +1,12 @@
 # The viewer
 
-    python server.py        then open http://localhost:8000/viewer
+    python -m analysis_tool.server        then open http://localhost:8000/viewer
 
 On a Mac `start_viewer.command` does the same with a double click. Without
-the server the viewer still shows the saved runs: open `viewer/index.html`
+the server the viewer still shows the saved runs: open `analysis_tool/viewer/index.html`
 and drop the `runs` folder on the page. The live search needs the server.
 
-`viewer/theory.html` (the link "theory" at the top right) explains the
+`analysis_tool/viewer/theory.html` (the link "theory" at the top right) explains the
 project in 12 steps that are read in order, from the first system to the
 final method and its limits. The formulas, all numbers and the sources are
 in folds under each step.

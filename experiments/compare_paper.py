@@ -16,11 +16,11 @@
 #   4. also scores every match, theirs and ours, with our measures
 #   5. adds their targets and all matches to the viewer
 #
-#   python compare_paper.py -j 8            our own synth, writes runs/compare_paper.json
-#   SYNTH=fm python compare_paper.py -j 8   the FM synth (synth_fm.py), writes runs/compare_paper_fm.json
-#   python compare_paper.py table           prints the table from the saved files of both synths
-#   python compare_paper.py rescore         scores the saved matches again, without searching
-#   python compare_paper.py quick           a small test: 4 targets, 1000 renders, networks from the quick folders
+#   python -m experiments.compare_paper -j 8            our own synth, writes runs/compare_paper.json
+#   SYNTH=fm python -m experiments.compare_paper -j 8   the FM synth (synth_fm.py), writes runs/compare_paper_fm.json
+#   python -m experiments.compare_paper table           prints the table from the saved files of both synths
+#   python -m experiments.compare_paper rescore         scores the saved matches again, without searching
+#   python -m experiments.compare_paper quick           a small test: 4 targets, 1000 renders, networks from the quick folders
 #
 # The result file is written after every run. Started again, the script only
 # does what is not in the file yet.
@@ -57,19 +57,19 @@ import scipy.signal
 import soundfile
 import torch
 
-import synth
-import warmstart
-from synth import render, N
-from losses import multiscale_floor, log_spectral_distance, match_level, LOSSES
-from search import run_cmaes, run_ga_cmaes, run_grad, run_estimate, run_warm_cmaes, run_warm_grad, more_renders
-from search import run_warm_cmaes_restarts
-import paper_nets
-from paper_nets import run_their_net
-from paper_search import run_their_ga, run_their_nsga, to_44k, mfcc_error
-from paper_search import run_cmaes_mfcc, run_warm_cmaes_mfcc, run_cmaes_two_stage, run_warm_cmaes_two_stage, run_warm_nsga
-from evaluate import report_card
-from experiment import RUNS, save_wav, reference, med, network_folders, use_folders, what_is_there
-from parallel import jobs_from_args, pmap
+from method import synth
+from method import warmstart
+from method.synth import render, N
+from method.losses import multiscale_floor, log_spectral_distance, match_level, LOSSES
+from method.search import run_cmaes, run_ga_cmaes, run_grad, run_estimate, run_warm_cmaes, run_warm_grad, more_renders
+from method.search import run_warm_cmaes_restarts
+from paper_methods import paper_nets
+from paper_methods.paper_nets import run_their_net
+from paper_methods.paper_search import run_their_ga, run_their_nsga, to_44k, mfcc_error
+from paper_methods.paper_search import run_cmaes_mfcc, run_warm_cmaes_mfcc, run_cmaes_two_stage, run_warm_cmaes_two_stage, run_warm_nsga
+from method.evaluate import report_card
+from experiments.experiment import RUNS, save_wav, reference, med, network_folders, use_folders, what_is_there
+from experiments.parallel import jobs_from_args, pmap
 
 URL = 'https://zenodo.org/records/3722784/files/evaluation.zip?download=1'
 DATA = os.path.join('sounds', 'paper')
@@ -381,7 +381,7 @@ def summarise(files, quick=False):
                 cell([x['card']['harmonics_db'] for x in r], '%.1f', med)))
     if stale:
         print()
-        print('"-": saved before that column existed. "python compare_paper.py rescore" fills it in without searching again.')
+        print('"-": saved before that column existed. "python -m experiments.compare_paper rescore" fills it in without searching again.')
 
     # what every method costs: per target, and once for training a network
     quick = '_quick' if quick else ''

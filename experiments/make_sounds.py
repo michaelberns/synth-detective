@@ -2,7 +2,7 @@
 # sounds. Every sound ends up as one second, 16 kHz, mono, peak 0.9.
 #
 #   pip install soundfile scipy
-#   python make_sounds.py
+#   python -m experiments.make_sounds
 #
 # Two folders:
 #
@@ -104,26 +104,31 @@ def cut_and_save(x, sr, folder, name, from_onset):
     print('%-10s %-18s cut from %.2f s' % (folder, name, n0 / SR))
 
 
-# single notes from NSynth
-if not os.path.exists(NSYNTH_FILE):
-    print('downloading the NSynth test set (350 MB), this takes a few minutes')
-    urllib.request.urlretrieve(NSYNTH_URL, NSYNTH_FILE)
-wanted = {'nsynth-test/audio/' + note + '.wav': fname for fname, note in SUITED}
-with tarfile.open(NSYNTH_FILE, 'r:gz') as tar:
-    for member in tar:
-        if member.name in wanted:
-            x, sr = sf.read(io.BytesIO(tar.extractfile(member).read()))
-            cut_and_save(x, sr, 'suited', wanted.pop(member.name), True)
-        if not wanted:
-            break
-for missing in wanted:
-    print('not found in the NSynth file:', missing)
+def main():
+    # single notes from NSynth
+    if not os.path.exists(NSYNTH_FILE):
+        print('downloading the NSynth test set (350 MB), this takes a few minutes')
+        urllib.request.urlretrieve(NSYNTH_URL, NSYNTH_FILE)
+    wanted = {'nsynth-test/audio/' + note + '.wav': fname for fname, note in SUITED}
+    with tarfile.open(NSYNTH_FILE, 'r:gz') as tar:
+        for member in tar:
+            if member.name in wanted:
+                x, sr = sf.read(io.BytesIO(tar.extractfile(member).read()))
+                cut_and_save(x, sr, 'suited', wanted.pop(member.name), True)
+            if not wanted:
+                break
+    for missing in wanted:
+        print('not found in the NSynth file:', missing)
 
-# the other sounds. Outdoor recordings can carry rumble far below what speakers
-# play (the whale recording has most of its energy near 18 Hz). It would decide
-# which part is the loudest and how loud the match is made, so everything
-# below 50 Hz is removed first.
-for name, url, from_onset in NOT_IDEAL:
-    x, sr = sf.read(io.BytesIO(urllib.request.urlopen(url).read()))
-    x = sosfiltfilt(butter(4, 50, 'highpass', fs=sr, output='sos'), x, axis=0)
-    cut_and_save(x, sr, 'not_ideal', name, from_onset)
+    # the other sounds. Outdoor recordings can carry rumble far below what speakers
+    # play (the whale recording has most of its energy near 18 Hz). It would decide
+    # which part is the loudest and how loud the match is made, so everything
+    # below 50 Hz is removed first.
+    for name, url, from_onset in NOT_IDEAL:
+        x, sr = sf.read(io.BytesIO(urllib.request.urlopen(url).read()))
+        x = sosfiltfilt(butter(4, 50, 'highpass', fs=sr, output='sos'), x, axis=0)
+        cut_and_save(x, sr, 'not_ideal', name, from_onset)
+
+
+if __name__ == '__main__':
+    main()

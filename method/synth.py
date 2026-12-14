@@ -116,7 +116,7 @@ def render(p):
 # This file is our own synth. A second one, synth_fm.py, can take its place
 # for a whole run:
 #
-#   SYNTH=fm python compare_paper.py
+#   SYNTH=fm python -m experiments.compare_paper
 #
 # Then the settings (PARAMS, N_PARAMS) and render() come from that file, and
 # every search, the estimator and the scripts run on it as they are. Results
@@ -125,6 +125,6 @@ def render(p):
 # synth, they read the same SYNTH.
 NAME = os.environ.get('SYNTH', 'own')
 if NAME == 'fm':
-    from synth_fm import PARAMS, N_PARAMS, render, render_full
+    from method.synth_fm import PARAMS, N_PARAMS, render, render_full
 elif NAME != 'own':
     raise ValueError('SYNTH=%s: there is no such synth. Leave it out for our own synth, or use SYNTH=fm' % NAME)

@@ -16,11 +16,11 @@
 # its short NSGA-III (about 2000 renders) and its hybrid, the warm start NSGA
 # (about 850 renders), against our CMA-ES with the same numbers of renders.
 #
-#   python warmstart.py -j 8         first, once: trains our network
-#   python paper_nets.py -j 8        once: trains the four networks of the paper
-#   python compare_warm.py -j 8      writes runs/compare_warm.json and prints the tables
-#   python compare_warm.py table     only prints the tables again from the saved file
-#   python compare_warm.py quick     a small test: one seed, 2000 renders, networks from the quick folders
+#   python -m method.warmstart -j 8         first, once: trains our network
+#   python -m paper_methods.paper_nets -j 8        once: trains the four networks of the paper
+#   python -m experiments.compare_warm -j 8      writes runs/compare_warm.json and prints the tables
+#   python -m experiments.compare_warm table     only prints the tables again from the saved file
+#   python -m experiments.compare_warm quick     a small test: one seed, 2000 renders, networks from the quick folders
 #
 # The result file is written after every run. Started again, the script only
 # does what is not in the file yet.
@@ -40,20 +40,20 @@ import sys
 import time
 import torch
 
-import warmstart
-import paper_nets
-from synth import render
-from losses import multiscale, multiscale_floor, log_spectral_distance, match_level
-from search import run_cmaes, run_ga_cmaes, run_estimate, run_warm_cmaes, run_warm_grad, more_renders, fixed_renders
-from search import run_warm_cmaes_restarts
-from paper_nets import run_their_net
-from paper_search import run_their_ga, run_their_nsga, to_44k, mfcc_error
-from paper_search import run_cmaes_mfcc, run_warm_cmaes_mfcc, run_cmaes_two_stage, run_warm_cmaes_two_stage, run_warm_nsga
-from paper_search import run_thesis_nsga, run_thesis_ws_nsga
-from evaluate import report_card
-from experiment import RUNS, NOTES, own_targets, sound_path, load_wav, save_wav, score_match, semitones, med, cell
-from experiment import network_folders, use_folders, what_is_there
-from parallel import jobs_from_args, pmap
+from method import warmstart
+from paper_methods import paper_nets
+from method.synth import render
+from method.losses import multiscale, multiscale_floor, log_spectral_distance, match_level
+from method.search import run_cmaes, run_ga_cmaes, run_estimate, run_warm_cmaes, run_warm_grad, more_renders, fixed_renders
+from method.search import run_warm_cmaes_restarts
+from paper_methods.paper_nets import run_their_net
+from paper_methods.paper_search import run_their_ga, run_their_nsga, to_44k, mfcc_error
+from paper_methods.paper_search import run_cmaes_mfcc, run_warm_cmaes_mfcc, run_cmaes_two_stage, run_warm_cmaes_two_stage, run_warm_nsga
+from paper_methods.paper_search import run_thesis_nsga, run_thesis_ws_nsga
+from method.evaluate import report_card
+from experiments.experiment import RUNS, NOTES, own_targets, sound_path, load_wav, save_wav, score_match, semitones, med, cell
+from experiments.experiment import network_folders, use_folders, what_is_there
+from experiments.parallel import jobs_from_args, pmap
 
 N_TARGETS = 8
 BUDGET = 10000
@@ -366,7 +366,7 @@ def main():
     out = OUT.replace('.json', '_quick.json') if quick else OUT
     have = what_is_there(folders)      # what can run here
     if not have['net']:
-        print('This experiment is about the estimator. Run "python warmstart.py%s" first.' % (' quick' if quick else ''))
+        print('This experiment is about the estimator. Run "python -m method.warmstart%s" first.' % (' quick' if quick else ''))
         return
 
     targets = [('synth', i) for i in range(N_TARGETS)]

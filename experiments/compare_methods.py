@@ -5,9 +5,9 @@
 #   grad_pitch  gradient method, every restart begins at the estimated pitch of the target
 #   hybrid      genetic algorithm for half the budget, then gradient method from its best candidates
 #
-#   python compare_methods.py -j 8     writes runs/compare.csv and prints a summary
-#   python compare_methods.py 3 7      only targets 3 and 7
-#   python compare_methods.py table    prints the summary again from the saved file
+#   python -m experiments.compare_methods -j 8     writes runs/compare.csv and prints a summary
+#   python -m experiments.compare_methods 3 7      only targets 3 and 7
+#   python -m experiments.compare_methods table    prints the summary again from the saved file
 #
 # All use the multi scale spectral loss. This is the second experiment.
 
@@ -17,11 +17,11 @@ import sys
 import numpy as np
 import torch
 
-from synth import render
-from losses import multiscale
-from experiment import RUNS, own_targets, to_hz, write_csv, saved_rows
-from parallel import jobs_from_args, pmap
-from search import run_ga, run_grad, run_grad_pitch, run_hybrid, estimate_pitch
+from method.synth import render
+from method.losses import multiscale
+from experiments.experiment import RUNS, own_targets, to_hz, write_csv, saved_rows
+from experiments.parallel import jobs_from_args, pmap
+from method.search import run_ga, run_grad, run_grad_pitch, run_hybrid, estimate_pitch
 
 N_TARGETS = 12      # the first 8 are the same targets as in run.py
 SEEDS = [0, 1]

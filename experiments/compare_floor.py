@@ -1,8 +1,8 @@
 # Which loss for recorded notes? Tests the plain multi scale loss against
 # versions with a floor.
 #
-#   python compare_floor.py -j 8     about 15 minutes, writes runs/compare_floor.csv and prints a summary
-#   python compare_floor.py table    prints the summary again from the saved file
+#   python -m experiments.compare_floor -j 8     about 15 minutes, writes runs/compare_floor.csv and prints a summary
+#   python -m experiments.compare_floor table    prints the summary again from the saved file
 #
 # This is the fourth experiment.
 #
@@ -15,12 +15,12 @@ import sys
 import numpy as np
 import torch
 
-from synth import render
-from losses import multiscale, multiscale_floor
-from search import run_ga_cmaes
-from evaluate import report_card
-from experiment import RUNS, SOUNDS, sound_path, load_wav, write_csv, saved_rows
-from parallel import jobs_from_args, pmap
+from method.synth import render
+from method.losses import multiscale, multiscale_floor
+from method.search import run_ga_cmaes
+from method.evaluate import report_card
+from experiments.experiment import RUNS, SOUNDS, sound_path, load_wav, write_csv, saved_rows
+from experiments.parallel import jobs_from_args, pmap
 
 BUDGET = 2000
 OUT = os.path.join(RUNS, 'compare_floor.csv')

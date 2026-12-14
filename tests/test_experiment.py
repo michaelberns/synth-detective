@@ -4,11 +4,11 @@ import os
 import pytest
 import torch
 
-import experiment
-from experiment import own_targets, to_hz, semitones, load_wav, save_wav, write_csv, read_csv, med, cell
-from experiment import SOUNDS, NOTES, sound_path
-from parallel import jobs_from_args, pmap
-from synth import N, N_PARAMS
+from experiments import experiment
+from experiments.experiment import own_targets, to_hz, semitones, load_wav, save_wav, write_csv, read_csv, med, cell
+from experiments.experiment import SOUNDS, NOTES, sound_path
+from experiments.parallel import jobs_from_args, pmap
+from method.synth import N, N_PARAMS
 
 
 def test_own_targets_only_grow():
@@ -50,7 +50,7 @@ def test_recorded_sounds():
     assert len(SOUNDS) == 14 and len(NOTES) == 8
     for sound in SOUNDS:
         if not os.path.exists(sound_path(sound)):
-            pytest.skip('the recorded sounds are not here, python make_sounds.py builds them')
+            pytest.skip('the recorded sounds are not here, python -m experiments.make_sounds builds them')
         assert load_wav(sound_path(sound)).shape == (1, N)
 
 

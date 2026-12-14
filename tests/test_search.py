@@ -4,11 +4,12 @@
 import pytest
 import torch
 
-import synth
-import search
-import warmstart
-from synth import render, N_PARAMS
-from losses import multiscale
+from method import synth
+from method import search
+from method import search_warm
+from method import warmstart
+from method.synth import render, N_PARAMS
+from method.losses import multiscale
 
 BUDGET = 128
 
@@ -104,7 +105,7 @@ def test_restarts_start_again_after_convergence(monkeypatch):
     # loss that is a plain bowl, so thousands of renders cost nothing and a run converges soon
     import cma
     truth = torch.full((N_PARAMS,), 0.3)
-    monkeypatch.setattr(search, 'render', lambda p: p)
+    monkeypatch.setattr(search_warm, 'render', lambda p: p)
     monkeypatch.setattr(warmstart, 'estimate', lambda audio, kind='settings', folder=None: truth + 0.05)
     starts = []
     real = cma.CMAEvolutionStrategy

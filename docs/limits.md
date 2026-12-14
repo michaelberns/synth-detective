@@ -1,10 +1,10 @@
 # Not done yet, and known limits
 
 What the numbers of the project can not claim, and what is open. Step 11 of
-`viewer/theory.html` ("Where it works, where it stops") has the same in
+`analysis_tool/viewer/theory.html` ("Where it works, where it stops") has the same in
 short.
 
-- The comparison with the paper and the thesis runs on `synth_fm.py`, our
+- The comparison with the paper and the thesis runs on `method/synth_fm.py`, our
   copy of their Dexed set up, not on Dexed itself.
 - The WS-NSGA of the thesis is rebuilt from the text. How its 49 copies are
   mutated is our choice.

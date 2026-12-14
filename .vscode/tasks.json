@@ -1,0 +1,32 @@
+{
+  // Terminal > Run Task
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run the tests",
+      "type": "shell",
+      "command": "${command:python.interpreterPath} -m pytest tests -q",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Start the viewer",
+      "type": "shell",
+      "command": "${command:python.interpreterPath} -m analysis_tool.server",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Show what is in the open file (.pt, .npz, .wav)",
+      "type": "shell",
+      "command": "${command:python.interpreterPath} -m analysis_tool.show \"${file}\"",
+      "problemMatcher": []
+    },
+    {
+      "label": "List the steps of the experiments and which have a result",
+      "type": "shell",
+      "command": "bash run_everything.command list",
+      "problemMatcher": []
+    }
+  ]
+}

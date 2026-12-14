@@ -2,9 +2,9 @@
 import math
 import torch
 
-import synth
-from synth import render, to_real, PARAMS, N_PARAMS, SR, N
-from search import estimate_pitch
+from method import synth
+from method.synth import render, to_real, PARAMS, N_PARAMS, SR, N
+from method.search import estimate_pitch
 
 
 def settings(**real):

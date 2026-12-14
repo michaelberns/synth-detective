@@ -1,9 +1,9 @@
 # Runs the experiment and writes everything the viewer needs into runs/.
 #
-#   python run.py              everything, 142 searches with 10000 renders each
-#   python run.py -j 8         the same in 8 processes at once, one target per process
-#   python run.py flute t03    only these targets, the others stay as they are in runs/results.json
-#   python run.py table        prints the summary again from runs/results.json, nothing is run
+#   python -m experiments.run              everything, 142 searches with 10000 renders each
+#   python -m experiments.run -j 8         the same in 8 processes at once, one target per process
+#   python -m experiments.run flute t03    only these targets, the others stay as they are in runs/results.json
+#   python -m experiments.run table        prints the summary again from runs/results.json, nothing is run
 #
 # 1. make random target sounds with our own synth (so we know the true settings)
 # 2. let every search look for each target, same similarity measure
@@ -25,15 +25,15 @@ import shutil
 import numpy as np
 import torch
 
-from synth import render, PARAMS, SR
-from losses import LOSSES
-from search import run_ga, run_grad, run_grad_pitch, run_hybrid, run_ga_cmaes
-from search import run_cmaes, run_estimate, run_warm_cmaes, run_warm_grad, run_warm_cmaes_restarts
-from paper_search import run_their_ga, run_their_nsga
-from paper_search import run_cmaes_mfcc, run_warm_cmaes_mfcc, run_cmaes_two_stage, run_warm_cmaes_two_stage, run_warm_nsga
-from paper_nets import run_their_net, NETS
-from experiment import RUNS, SOUNDS, own_targets, sound_path, load_wav, save_wav, score_match, reference
-from parallel import jobs_from_args, pmap
+from method.synth import render, PARAMS, SR
+from method.losses import LOSSES
+from method.search import run_ga, run_grad, run_grad_pitch, run_hybrid, run_ga_cmaes
+from method.search import run_cmaes, run_estimate, run_warm_cmaes, run_warm_grad, run_warm_cmaes_restarts
+from paper_methods.paper_search import run_their_ga, run_their_nsga
+from paper_methods.paper_search import run_cmaes_mfcc, run_warm_cmaes_mfcc, run_cmaes_two_stage, run_warm_cmaes_two_stage, run_warm_nsga
+from paper_methods.paper_nets import run_their_net, NETS
+from experiments.experiment import RUNS, SOUNDS, own_targets, sound_path, load_wav, save_wav, score_match, reference
+from experiments.parallel import jobs_from_args, pmap
 
 SEARCHES = {'ga': run_ga, 'grad': run_grad, 'grad_pitch': run_grad_pitch, 'hybrid': run_hybrid,
             'ga_cmaes': run_ga_cmaes,
@@ -167,7 +167,7 @@ def main():
     jobs, only = jobs_from_args(sys.argv[1:])     # only = ids of the targets to run. empty = all of them
     if 'table' in only:
         if not os.path.exists(path):
-            raise SystemExit(path + ' is missing. "python run.py" runs the experiment and writes it.')
+            raise SystemExit(path + ' is missing. "python -m experiments.run" runs the experiment and writes it.')
         with open(path) as f:
             summarise(json.load(f))
         return

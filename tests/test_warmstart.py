@@ -3,10 +3,10 @@ import os
 import pytest
 import torch
 
-import synth
-import warmstart
-from synth import render, N_PARAMS
-from warmstart import Estimator, features, training_seconds, cost_cells
+from method import synth
+from method import warmstart
+from method.synth import render, N_PARAMS
+from method.warmstart import Estimator, features, training_seconds, cost_cells
 
 
 def test_features_are_a_picture_of_64_by_32():
@@ -28,7 +28,7 @@ def test_network_gives_valid_settings():
 
 def test_trained_network_if_it_is_there():
     if not os.path.exists(os.path.join(warmstart.OUT, 'estimator_settings.pt')):
-        pytest.skip('no trained network, python warmstart.py trains it')
+        pytest.skip('no trained network, python -m method.warmstart trains it')
     true = synth.rand(16, N_PARAMS, generator=torch.Generator().manual_seed(33))
     with torch.no_grad():
         sounds = render(true)

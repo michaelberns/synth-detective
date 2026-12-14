@@ -2,9 +2,9 @@
 import math
 import torch
 
-from synth import SR, N
-from search import estimate_pitch
-from evaluate import report_card
+from method.synth import SR, N
+from method.search import estimate_pitch
+from method.evaluate import report_card
 
 
 def tone(hz, harmonics=(1.0, 0.5, 0.25)):

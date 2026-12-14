@@ -2,9 +2,9 @@
 import math
 import torch
 
-import synth
-from synth import render, N_PARAMS, SR, N
-from losses import LOSSES, multiscale, multiscale_floor, match_level, rms, stft_mag, mel_filters, log_spectral_distance
+from method import synth
+from method.synth import render, N_PARAMS, SR, N
+from method.losses import LOSSES, multiscale, multiscale_floor, match_level, rms, stft_mag, mel_filters, log_spectral_distance
 
 
 def two_sounds():

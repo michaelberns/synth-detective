@@ -3,11 +3,11 @@ import numpy as np
 import pytest
 import torch
 
-import synth
-import paper_search
-from paper_search import mfcc, mfcc_13, mfcc_error, mel_filters, to_44k, spectral_summarized, fft_magnitude
-from synth import render, N_PARAMS
-from losses import multiscale
+from method import synth
+from paper_methods import paper_search
+from paper_methods.paper_search import mfcc, mfcc_13, mfcc_error, mel_filters, to_44k, spectral_summarized, fft_magnitude
+from method.synth import render, N_PARAMS
+from method.losses import multiscale
 
 
 @pytest.fixture(scope='module')
@@ -69,7 +69,7 @@ def test_their_two_searches(sounds):
 def test_first_population_of_the_ws_nsga(sounds, monkeypatch):
     """The warm start of the thesis: the prediction, 49 mutated copies of it, 50 random candidates."""
     pytest.importorskip('deap')
-    import paper_nets
+    from paper_methods import paper_nets
     p, x, x44 = sounds
     guess = p[0].clamp(0.02, 0.98)
     monkeypatch.setattr(paper_nets, 'estimate', lambda y, name, folder=None: guess.clone())

@@ -3,7 +3,7 @@
 
 import math
 import torch
-import synth      # sets 64 bit floats, has to come before the tensors below are made
+from method import synth      # sets 64 bit floats, has to come before the tensors below are made
 
 SR = 16000
 

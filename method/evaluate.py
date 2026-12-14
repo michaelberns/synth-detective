@@ -15,16 +15,16 @@
 # least one of the two sounds (above -50 dB), and anything below -60 dB counts
 # as -60 dB. Without that, noise far below hearing would decide the number.
 #
-#   python evaluate.py     prints the three numbers for every saved match of a recorded note
+#   python -m method.evaluate     prints the three numbers for every saved match of a recorded note
 
 import json
 import math
 import os
 import numpy as np
 
-from synth import SR
-from losses import match_level
-from search import estimate_pitch
+from method.synth import SR
+from method.losses import match_level
+from method.search import estimate_pitch
 
 FLOOR = -60.0     # dB, everything below counts as this
 HEARD = -50.0     # dB, a point counts when one of the two sounds is above this

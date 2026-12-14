@@ -14,10 +14,10 @@
 # where an exact match exists, scored with the MFCC error and the error of
 # the settings.
 #
-#   SYNTH=fm python compare_thesis.py -j 8   the FM synth, writes runs/compare_thesis_fm.json
-#   python compare_thesis.py -j 8            our own synth, writes runs/compare_thesis.json
-#   python compare_thesis.py table           prints the tables again from the saved files
-#   python compare_thesis.py quick           a small test: 6 sounds, networks from the quick folders
+#   SYNTH=fm python -m experiments.compare_thesis -j 8   the FM synth, writes runs/compare_thesis_fm.json
+#   python -m experiments.compare_thesis -j 8            our own synth, writes runs/compare_thesis.json
+#   python -m experiments.compare_thesis table           prints the tables again from the saved files
+#   python -m experiments.compare_thesis quick           a small test: 6 sounds, networks from the quick folders
 #
 # The result file is written after every run. Started again, the script only
 # does what is not in the file yet.
@@ -42,14 +42,14 @@ import time
 import numpy as np
 import torch
 
-import synth
-from synth import render, rand, N_PARAMS
-from losses import multiscale_floor
-from search import run_cmaes, run_estimate, run_warm_cmaes, run_warm_cmaes_restarts
-from paper_nets import run_their_net
-from paper_search import run_their_nsga, run_thesis_nsga, run_thesis_ws_nsga, sound, mfcc_error
-from experiment import RUNS, network_folders, use_folders, what_is_there
-from parallel import jobs_from_args, pmap
+from method import synth
+from method.synth import render, rand, N_PARAMS
+from method.losses import multiscale_floor
+from method.search import run_cmaes, run_estimate, run_warm_cmaes, run_warm_cmaes_restarts
+from paper_methods.paper_nets import run_their_net
+from paper_methods.paper_search import run_their_nsga, run_thesis_nsga, run_thesis_ws_nsga, sound, mfcc_error
+from experiments.experiment import RUNS, network_folders, use_folders, what_is_there
+from experiments.parallel import jobs_from_args, pmap
 
 N_TARGETS = 250       # as in the thesis
 TARGET_SEED = 52021   # no other script uses it

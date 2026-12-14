@@ -1,0 +1,8 @@
+{
+  // Cursor (and VS Code) offer to install these when the folder is opened.
+  // Python: runs the code, finds the tests. Python Debugger: breakpoints and the F5 list.
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.debugpy"
+  ]
+}

@@ -3,8 +3,8 @@
 # Together with the run in run.py (seed = number of the target) that makes
 # five seeds per target.
 #
-#   python compare_seeds.py -j 8     writes runs/seed_spread.json and prints the table, 8 targets at once
-#   python compare_seeds.py table    prints the table again from the saved file
+#   python -m experiments.compare_seeds -j 8     writes runs/seed_spread.json and prints the table, 8 targets at once
+#   python -m experiments.compare_seeds table    prints the table again from the saved file
 #
 # Needs runs/results.json from run.py for the table at the end.
 
@@ -14,11 +14,11 @@ import statistics
 import sys
 import torch
 
-from synth import render
-from losses import multiscale
-from search import run_ga_cmaes
-from experiment import RUNS, own_targets, semitones
-from parallel import jobs_from_args, pmap
+from method.synth import render
+from method.losses import multiscale
+from method.search import run_ga_cmaes
+from experiments.experiment import RUNS, own_targets, semitones
+from experiments.parallel import jobs_from_args, pmap
 
 N_TARGETS = 8
 BUDGET = 10000
@@ -74,7 +74,7 @@ if __name__ == '__main__':
     jobs, args = jobs_from_args(sys.argv[1:])
     if 'table' in args:
         if not os.path.exists(OUT):
-            raise SystemExit(OUT + ' is missing. "python compare_seeds.py" runs the experiment and writes it.')
+            raise SystemExit(OUT + ' is missing. "python -m experiments.compare_seeds" runs the experiment and writes it.')
         with open(OUT) as f:
             summarise(json.load(f))
         sys.exit()

@@ -1,9 +1,9 @@
 # What happens with more renders? Runs five searches on 12 targets with a
 # small budget (2000 renders) and a large one (10000 renders).
 #
-#   python compare_budget.py -j 8     writes runs/compare_budget.csv and prints a summary
-#   python compare_budget.py 3 7      only targets 3 and 7
-#   python compare_budget.py table    prints the summary again from the saved file
+#   python -m experiments.compare_budget -j 8     writes runs/compare_budget.csv and prints a summary
+#   python -m experiments.compare_budget 3 7      only targets 3 and 7
+#   python -m experiments.compare_budget table    prints the summary again from the saved file
 #
 # This is the third experiment.
 
@@ -13,11 +13,11 @@ import sys
 import numpy as np
 import torch
 
-from synth import render
-from losses import multiscale
-from experiment import RUNS, own_targets, to_hz, write_csv, saved_rows
-from parallel import jobs_from_args, pmap
-from search import run_ga, run_hybrid, run_cmaes, run_cmaes_restarts, run_ga_cmaes
+from method.synth import render
+from method.losses import multiscale
+from experiments.experiment import RUNS, own_targets, to_hz, write_csv, saved_rows
+from experiments.parallel import jobs_from_args, pmap
+from method.search import run_ga, run_hybrid, run_cmaes, run_cmaes_restarts, run_ga_cmaes
 
 N_TARGETS = 12
 BUDGETS = [2000, 10000]

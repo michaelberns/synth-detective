@@ -1192,7 +1192,7 @@ function renderLiveButtons() {
   $('curveRun').disabled = !hasServer || !!liveTimer;
   $('curveBudget').disabled = !!liveTimer;
   $('curveStop').hidden = !liveTimer;
-  if (!hasServer) $('liveStat').textContent = 'start "python server.py" and reload to use these';
+  if (!hasServer) $('liveStat').textContent = 'start "python -m analysis_tool.server" and reload to use these';
   $('curveStat').textContent = $('liveStat').textContent;
 }
 

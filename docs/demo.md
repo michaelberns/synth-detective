@@ -2,7 +2,7 @@
 
 About three minutes. Start the server and leave the page open.
 
-    python server.py          then open http://localhost:8000/viewer
+    python -m analysis_tool.server          then open http://localhost:8000/viewer
 
 On a Mac a double click on `start_viewer.command` does the same.
 

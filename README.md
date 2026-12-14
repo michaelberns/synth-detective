@@ -29,7 +29,7 @@ median loss of 2.16, where an exact match is 0. Four steps fixed that:
 4. Restarts, for the runs that settle in a wrong place.
 
 The tables below compare the final method with the published methods. The
-theory page (`viewer/theory.html`) explains the same in 12 steps, and
+theory page (`analysis_tool/viewer/theory.html`) explains the same in 12 steps, and
 [docs/demo.md](docs/demo.md) has the steps of the live demo.
 
 ## Results in short
@@ -88,7 +88,7 @@ methods of the paper and of the thesis, with fewer renders.
 **What we do not claim.**
 
 - That we beat the published numbers. Those are from Dexed. Ours are from
-  `synth_fm.py`, our copy of their Dexed set up.
+  `method/synth_fm.py`, our copy of their Dexed set up.
 - That the WS-NSGA here is exactly the one of the thesis. Its code is not
   public, it is rebuilt from the text.
 - That the warm start helps on recordings. There a cold start is as good
@@ -99,9 +99,12 @@ methods of the paper and of the thesis, with fewer renders.
 
 ## Start here
 
+All commands are run in the folder of the repo. The code is started as a
+module (`python -m folder.file`), so that the four folders find each other.
+
     pip install -r requirements.txt
-    python server.py          # then open http://localhost:8000/viewer
-    python -m pytest          # the tests, a minute or two
+    python -m analysis_tool.server    # then open http://localhost:8000/viewer
+    python -m pytest                  # the tests, a minute or two
 
 The results of all experiments are in the repo (`runs/`), so the viewer
 works right away. On a Mac `start_viewer.command` starts it with a double
@@ -110,13 +113,13 @@ click.
 - **The viewer** shows every target and every match with its spectrogram,
   its settings and its sound, and can run a search live. See
   [docs/viewer.md](docs/viewer.md).
-- **The theory page** (`viewer/theory.html`, the link "theory" in the
+- **The theory page** (`analysis_tool/viewer/theory.html`, the link "theory" in the
   viewer) explains the project in 12 steps that are read in order: the
   first system and what went wrong with it, every fix up to the final
   method, the test against the published methods, and where the method
   stops. Formulas, all numbers and sources are in folds under each step.
 - **The tables** of an experiment are printed again from its saved file,
-  for example `python compare_warm.py table`.
+  for example `python -m experiments.compare_warm table`.
 
 ## Run the experiments again
 
@@ -130,56 +133,122 @@ experiments save after every run and go on where they stopped. Without the
 launcher: every script takes `-j N` for N processes, and `SYNTH=fm` in front
 of a command runs it on the FM synth.
 
-    python warmstart.py -j 8                  # trains our estimator
-    SYNTH=fm python compare_paper.py -j 8     # the 25 sounds of the paper on the FM synth
+    python -m method.warmstart -j 8                       # trains our estimator
+    SYNTH=fm python -m experiments.compare_paper -j 8     # the 25 sounds of the paper on the FM synth
 
 The numbers do not depend on N. On another computer or another PyTorch the
 same seed gives other numbers, see the first experiment in
 [docs/experiments.md](docs/experiments.md). The recorded sounds are in the
-repo. `python make_sounds.py` builds them again
+repo. `python -m experiments.make_sounds` builds them again
 (downloads 350 MB once).
 
 ## What is in here
 
-The method:
+The code is in four folders, by what it is. Every script is started from
+the folder of the repo as a module, for example
+`python -m experiments.compare_warm table`.
 
-    synth.py           our synth in PyTorch: 10 settings, all scaled to 0..1
-    synth_fm.py        a second synth, built like the Dexed set up of the SpiegeLib paper:
-                       two operator FM, 5 settings. SYNTH=fm picks it
-    losses.py          the similarity measures: multi scale spectral, the same with a
-                       floor for recordings, log mel, MFCC, waveform, log spectral distance
-    search.py          our searches: genetic algorithm, gradient method, CMA-ES,
-                       and the warm started ones, with and without restarts
-    warmstart.py       the parameter estimation network of the warm start, and its training
-    paper_search.py    the searches of the paper and of the thesis (genetic algorithm,
-                       NSGA-III, WS-NSGA) and their measure, rebuilt from their source
-    paper_nets.py      the four networks of the paper (MLP, LSTM, LSTM++, CNN), rebuilt
-    evaluate.py        for a recorded note: how far off pitch, harmonics and loudness are
-    parallel.py        runs the targets of a script in several processes
+**`method/`: what we implemented.**
 
-The experiments (all with the same commands, see `experiment.py`):
+    synth.py             our synth in PyTorch: 10 settings, all scaled to 0..1
+    synth_fm.py          a second synth, built like the Dexed set up of the SpiegeLib paper:
+                         two operator FM, 5 settings. SYNTH=fm picks it
+    losses.py            the similarity measures: multi scale spectral, the same with a
+                         floor for recordings, log mel, MFCC, waveform, log spectral distance
+    search_gradient.py   gradient descent, the pitch estimate, the start at the measured pitch
+    search_genetic.py    the genetic algorithm
+    search_hybrid.py     the genetic algorithm, then gradient descent
+    search_cmaes.py      CMA-ES: cold start, several starts, after a short genetic search
+    search_warm.py       the warm start, and our final method: CMA-ES from the estimate
+                         of the network, with restarts
+    search.py            the list of all searches
+    warmstart.py         the parameter estimation network of the warm start, and its training
+    evaluate.py          for a recorded note: how far off pitch, harmonics and loudness are
 
-    run.py                first experiment: every search on our own targets and on recordings
-    compare_seeds.py      the same search with five seeds per target
-    compare_methods.py    second: combined search and pitch start
-    compare_budget.py     third: 2000 against 10000 renders
-    compare_floor.py      fourth: a loss for recorded notes
-    compare_warm.py       fifth, seventh, eighth, ninth: warm start, the methods of the paper
-                          and of the thesis, and restarts, on our own synth
-    compare_paper.py      sixth, seventh, ninth: the 25 target sounds of the paper
-    compare_thesis.py     eighth, ninth: the test of the thesis on 250 sounds
-    experiment.py         what these scripts share
-    run_everything.command    runs them all, step by step
+**`paper_methods/`: the 8 paper methods we rebuilt to compare with.**
 
-The rest:
+    paper_search.py      the genetic algorithm and NSGA-III of SpiegeLib, NSGA-III and warm
+                         start NSGA (WS-NSGA) of the thesis, and their measure (MFCC error)
+    paper_nets.py        the four networks of SpiegeLib: MLP, LSTM, LSTM++, CNN
 
-    server.py, viewer/    the viewer, and its page on the theory
-    make_sounds.py        downloads and cuts the recorded sounds
+**`experiments/`: the scripts behind every number.**
+
+    run.py               first experiment: every search on our own targets and on recordings
+    compare_seeds.py     the same search with five seeds per target
+    compare_methods.py   second: combined search and pitch start
+    compare_budget.py    third: 2000 against 10000 renders
+    compare_floor.py     fourth: a loss for recorded notes
+    compare_warm.py      fifth, seventh, eighth, ninth: warm start, the paper methods,
+                         and restarts, on our own synth
+    compare_paper.py     sixth, seventh, ninth: the 25 target sounds of the paper
+    compare_thesis.py    eighth, ninth: the test of the thesis on 250 sounds
+    one_search.py        one search on one sound with few renders, to step through a search
+    experiment.py        what these scripts share
+    parallel.py          runs the targets of a script in several processes
+    make_sounds.py       downloads and cuts the recorded sounds
+
+**`analysis_tool/`: what we look at the results with.** We needed this tool
+to see why a search failed. It is not part of the method.
+
+    server.py            serves the viewer and can run one search live
+    viewer/              the viewer (index.html, app.js) and the theory page
+    show.py              shows what is in a trained network (.pt), a scale file (.npz) or a sound
+
+**The rest.**
+
+    run_everything.command    runs all experiments, step by step
+    start_viewer.command      starts the viewer with a double click
     sounds/               8 single notes that suit the synth, 6 sounds that do not
     runs/                 the results: json and csv files, and a wav file per match
     warm*/, paper_nets*/  the trained networks, one folder per synth
     tests/                the tests
     docs/                 the experiments in full, the viewer, the limits, the status
+    .vscode/              the set up for Cursor and VS Code
+
+## Open it in Cursor
+
+Open the folder of the repo in Cursor (or VS Code). It offers to install
+the two recommended extensions, Python and Python Debugger. Say yes. The
+python of the project is the `.venv` next to the folder, picked by
+`.vscode/settings.json`. If Cursor asks for an interpreter, choose
+`../.venv/bin/python`.
+
+To step through a search:
+
+1. Open a search, for example `method/search_genetic.py`, and click left of
+   a line number inside its loop to set a breakpoint.
+2. Open Run and Debug (the play button with the bug) and pick an entry, for
+   example "2 Genetic algorithm on one sound".
+3. Press F5. The search stops at the breakpoint. The population, its losses
+   and the renders so far are in the list of variables. F10 goes one line
+   on, F5 runs to the next round.
+
+The entries: one per search on the test sound "bright FM pluck" (gradient
+descent, genetic algorithm, the two combined, CMA-ES, our final method),
+one that asks for the search, the sound and the renders in the terminal,
+the server, the tests, and two for the file that is open: run it, or show
+what is in it. The search entries start `experiments/one_search.py`, which
+runs in seconds and writes nothing into `runs/`. Good lines for a
+breakpoint:
+
+    method/search_gradient.py    loss = loss_fn(render(p), target)      one loss per start
+    method/search_genetic.py     kids = torch.where(mask, mom, dad)     the crossover
+    method/search_cmaes.py       es.tell(cand, fit.tolist())            CMA-ES gets the losses
+    method/search_warm.py        x0, sigma = (p0, 0.1) if run == 0 ...  where a restart begins
+
+The trained networks (`paper_nets*/`, `warm*/`, files ending in `.pt`) and
+the scale files (`.npz`) are binary, so the editor does not show them. Open
+one and start the entry "The open file: show what is in it". It prints the
+layers of the network, every saved tensor with its shape, and the numbers
+of its training. The same in a terminal:
+
+    python -m analysis_tool.show paper_nets/cnn.pt
+
+For a sound it prints its length and level, and which target or match of
+`runs/results.json` it is.
+
+The tests are in the test panel (the flask), and `Terminal > Run Task` has
+the tests, the viewer and the list of the experiment steps.
 
 ## More to read
 
@@ -197,8 +266,8 @@ The rest:
   4.0). The other recordings are credited in `sounds/not_ideal/CREDITS.txt`.
 - The 25 target sounds and the published scores are from the data of the
   SpiegeLib paper (https://doi.org/10.5281/zenodo.3722784, CC BY 4.0).
-  `compare_paper.py` downloads the files. Copies at 16 kHz of the targets and
+  `experiments/compare_paper.py` downloads the files. Copies at 16 kHz of the targets and
   of the published matches are in `runs/`, for the viewer.
-- `synth_fm.py` follows the source of Dexed (github.com/asb2m10/dexed) and
-  its msfa engine. `paper_search.py` and `paper_nets.py` follow the source
+- `method/synth_fm.py` follows the source of Dexed (github.com/asb2m10/dexed) and
+  its msfa engine. `paper_methods/paper_search.py` and `paper_methods/paper_nets.py` follow the source
   of SpiegeLib (github.com/spiegelib/spiegelib).

@@ -3,7 +3,7 @@
 import json
 import os
 
-from server import all_sounds
+from analysis_tool.server import all_sounds
 
 
 def test_all_sounds_packs_every_file_that_exists(tmp_path):
