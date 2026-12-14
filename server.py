@@ -10,6 +10,7 @@
 #   /api/status      progress of the search as json
 #   /api/best.wav    the best match so far as audio
 #   /api/stop
+#   /api/sounds      every sound of runs/ in one answer
 #
 # A search that runs to the end is also saved into runs/ (wav + an entry in
 # results.json), so it is still there after a reload of the page.
@@ -157,6 +158,30 @@ def save_result(target_id, target, method, measure, budget, best, history):
     return saved
 
 
+def all_sounds(folder='runs'):
+    """Every wav file that results.json names, in one answer.
+    Asked for one by one that is more than a thousand requests, which takes the
+    browser some seconds. The answer is: 4 bytes with the length of a json list, that list
+    with [file, number of bytes] per sound, then the files one after the
+    other."""
+    with open(os.path.join(folder, 'results.json')) as f:
+        results = json.load(f)
+    names = []
+    for t in results['targets']:
+        names.append(t['file'])
+        names += [r['file'] for r in t['runs']]
+    index, parts = [], []
+    for name in names:
+        path = os.path.join(folder, os.path.basename(name))
+        if os.path.isfile(path):
+            with open(path, 'rb') as f:
+                data = f.read()
+            index.append([name, len(data)])
+            parts.append(data)
+    head = json.dumps(index).encode()
+    return len(head).to_bytes(4, 'little') + head + b''.join(parts)
+
+
 class Handler(SimpleHTTPRequestHandler):
 
     def send(self, body, ctype='application/json', code=200):
@@ -164,8 +189,18 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header('Content-Type', ctype)
         self.send_header('Content-Length', str(len(body)))
         self.send_header('Cache-Control', 'no-store')
+        self.cache_set = True
         self.end_headers()
         self.wfile.write(body)
+
+    def end_headers(self):
+        # The files of viewer/ and runs/ change while one works on them. Without this line a browser
+        # keeps showing its old copy for some minutes. With it the browser asks every time if its
+        # copy is still the newest one, and only loads a file again when it has changed.
+        if not getattr(self, 'cache_set', False):
+            self.send_header('Cache-Control', 'no-cache')
+        self.cache_set = False
+        super().end_headers()
 
     def do_GET(self):
         url = urlparse(self.path)
@@ -200,6 +235,9 @@ class Handler(SimpleHTTPRequestHandler):
                 if recording is not None:
                     audio = match_level(audio, recording)    # as loud as the recording, like the saved matches
             self.send(wav_bytes(audio), ctype='audio/wav')
+
+        elif url.path == '/api/sounds':
+            self.send(all_sounds(), ctype='application/octet-stream')
 
         else:
             super().do_GET()

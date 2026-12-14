@@ -1972,3 +1972,30 @@ window.addEventListener('resize', function () {
 });
 
 loadRunsFolder();
+
+// ---------- for a page that shows this viewer inside a frame ----------
+
+// true when the sounds are loaded and one is open
+window.viewerReady = function () { return !!run && samples.length > 0 && selA >= 0; };
+
+// open one sound and one of its matches. name is the name of the run in results.json,
+// or nothing for the sound alone. mode 'over' lays target and match over each other
+window.showPair = function (targetId, name, mode) {
+  if (!run) return false;
+  var ti = -1;
+  run.targets.forEach(function (t, k) { if (t.id === targetId) ti = k; });
+  var a = -1, b = -1;
+  samples.forEach(function (s, k) {
+    if (s.tid !== ti) return;
+    if (!s.run) a = k;
+    else if (name && s.run.name === name && !s.run.rerun && !s.run.live) b = k;
+  });
+  if (a < 0) return false;
+  if (b >= 0 && /^paper_/.test(targetId) && !samples[b].run.synth && !/^paper_/.test(name)) showOwn = true;
+  choose(b >= 0 ? b : a);
+  opts.bMode = mode === 'over' && b >= 0 ? 'over' : 'spec';
+  refresh();
+  var row = document.querySelector('#list .item.' + (b >= 0 ? 'isB' : 'isA'));
+  if (row) row.scrollIntoView({ block: 'center' });
+  return true;
+};

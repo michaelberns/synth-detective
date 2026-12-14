@@ -1,5 +1,26 @@
 # Changes
 
+## 14 December 2026: all sounds in one request
+
+Changed: `server.py`. New: `tests/test_server_sounds.py`. No number of an
+experiment changed.
+
+- `server.py` has a new request `/api/sounds` that gives all sounds of
+  `runs/` in one answer, for a page that shows or plays all of them. Asked
+  for one by one that is more than a thousand requests. New test:
+  `tests/test_server_sounds.py`.
+- `server.py` sends `Cache-Control: no-cache` with every file, so a browser
+  asks each time if its copy is still the newest. Before, a browser could
+  show an old viewer for some minutes after a change.
+
+## 13 December 2026: the viewer inside another page
+
+No number changed. `viewer/app.js`.
+
+- `viewer/app.js` has two small functions at its end (`showPair`,
+  `viewerReady`) for a page that shows the viewer in a frame and picks one
+  sound and one match.
+
 ## 12 December 2026: the viewer shows what to do, and the graphs come first
 
 No number changed. `viewer/app.js`, `viewer/index.html`, `viewer/style.css`.
